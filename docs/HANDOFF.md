@@ -44,6 +44,23 @@ not here.
 
 ## Open points
 
+- NEXT (user said "mach" on 2026-11-28, then stopped the agents: quota 92 % weekly, 96 % for the
+  strongest model, reset Wed 21:00). Do both in a NEW session, inline, no agents, smallest slice
+  first, and ask for the current usage before starting:
+  1. Crash, build 145, design shapes, right after the screen was switched off:
+     `IllegalStateException: ViewTreeLifecycleOwner not found from CustomExoPlayerView{… app:id/player}`
+     in `AbstractComposeView.onAttachedToWindow`, six ViewGroups below the window root. A ComposeView
+     inside the player view was attached where no lifecycle owner is above the player view. Not the
+     floating player's root (`YtFloatingPlayer` uses its own FrameLayout). Unverified lead from a
+     stopped agent: the fullscreen dialog that takes the player view. Fix at the cause and make YT's
+     ComposeViews inside the player view safe without an owner.
+  2. Playing queue ("Warteschlange"): watched entries stay in it, already seen videos are loaded
+     again and again, clearing it does not last. Proposed to the user, not objected to: a finished
+     video leaves the queue; automatic refill skips seen (`YtSeenLedger`) and duplicate videos;
+     entries added by hand are never filtered; a cleared queue is persisted and stays cleared after
+     a restart. Look at `util/PlayingQueue.kt`, `util/YtQueueStore.kt`, `YtQueuePersist*`, the
+     autoplay refill in the player services.
+  Worktrees `crash40` and `queue40` hold nothing usable.
 - Round 39, untested on the phone: the seen ledger (a finished video keeps its mark after it is
   opened again; marks on cards without a duration; the hold menu rows; LibreTube's "mark as
   watched/unwatched"; the history's "also clear watch positions" box; seeding on the first start:
