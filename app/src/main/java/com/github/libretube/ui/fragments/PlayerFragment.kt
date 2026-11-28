@@ -1,5 +1,8 @@
 package com.github.libretube.ui.fragments
 
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
@@ -1047,6 +1050,14 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
 
     private fun openOrCloseFullscreenDialog(open: Boolean) {
         val playerView = binding.player
+        // YT: the fullscreen dialog is a plain Dialog without tree owners; a ComposeView inside the
+        // player view then crashes on attach ("ViewTreeLifecycleOwner not found", build 145)
+        runCatching {
+            val owner = viewLifecycleOwner
+            playerView.setViewTreeLifecycleOwner(owner)
+            playerView.setViewTreeViewModelStoreOwner(this)
+            (owner as? androidx.savedstate.SavedStateRegistryOwner)?.let { playerView.setViewTreeSavedStateRegistryOwner(it) }
+        }
         (playerView.parent as ViewGroup).removeView(playerView)
 
         if (open) {

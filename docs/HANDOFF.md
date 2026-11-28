@@ -47,13 +47,9 @@ not here.
 - NEXT (user said "mach" on 2026-11-28, then stopped the agents: quota 92 % weekly, 96 % for the
   strongest model, reset Wed 21:00). Do both in a NEW session, inline, no agents, smallest slice
   first, and ask for the current usage before starting:
-  1. Crash, build 145, design shapes, right after the screen was switched off:
-     `IllegalStateException: ViewTreeLifecycleOwner not found from CustomExoPlayerView{… app:id/player}`
-     in `AbstractComposeView.onAttachedToWindow`, six ViewGroups below the window root. A ComposeView
-     inside the player view was attached where no lifecycle owner is above the player view. Not the
-     floating player's root (`YtFloatingPlayer` uses its own FrameLayout). Unverified lead from a
-     stopped agent: the fullscreen dialog that takes the player view. Fix at the cause and make YT's
-     ComposeViews inside the player view safe without an owner.
+  1. DONE in the build after 145 (untested on the phone): the screen-off crash. Cause: the fullscreen
+     dialog in `PlayerFragment.openOrCloseFullscreenDialog` is a plain Dialog, the player view becomes
+     its content child and has no tree owners; the owners are now set on the player view first.
   2. Playing queue ("Warteschlange"): watched entries stay in it, already seen videos are loaded
      again and again, clearing it does not last. Proposed to the user, not objected to: a finished
      video leaves the queue; automatic refill skips seen (`YtSeenLedger`) and duplicate videos;
