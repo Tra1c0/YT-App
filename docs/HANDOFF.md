@@ -8,7 +8,7 @@ not here.
 
 ## Current state
 
-- Latest release: build 145 on `main` (per-build details: Build log below). Recent rounds built:
+- Latest release: build 147 on `main` (per-build details: Build log below). Recent rounds built:
   News overlay (pinch on the home; stories; cited summaries with a provider choice: OpenAI,
   Anthropic, Gemini, Mistral, OpenAI-compatible), update notification + UnifiedPush/ntfy push +
   watch mode, notification split (app updates vs new videos), queue survives restarts, Synthwave.
@@ -50,12 +50,13 @@ not here.
   1. DONE in the build after 145 (untested on the phone): the screen-off crash. Cause: the fullscreen
      dialog in `PlayerFragment.openOrCloseFullscreenDialog` is a plain Dialog, the player view becomes
      its content child and has no tree owners; the owners are now set on the player view first.
-  2. Playing queue ("Warteschlange"): watched entries stay in it, already seen videos are loaded
-     again and again, clearing it does not last. Proposed to the user, not objected to: a finished
-     video leaves the queue; automatic refill skips seen (`YtSeenLedger`) and duplicate videos;
-     entries added by hand are never filtered; a cleared queue is persisted and stays cleared after
-     a restart. Look at `util/PlayingQueue.kt`, `util/YtQueueStore.kt`, `YtQueuePersist*`, the
-     autoplay refill in the player services.
+  2. PARTLY DONE in build 147 (untested on the phone): a seen video leaves the queue when the player
+     goes on (`PlayingQueue.updateCurrent` → `YtQueueEdit.dropPlayed`), and a restored queue comes
+     back without seen videos (`YtQueueStore.put`, `putBackForRestore` → `YtQueueEdit.withoutSeen`).
+     NOT done, not examined: the automatic refill (autoplay/related) still offers seen videos; why
+     single removed entries came back (the user's report) was not traced; "previous" no longer
+     reaches a finished queue item; a seen video added by hand also leaves after it played and is
+     dropped at a restore. The guide has no text for this.
   Worktrees `crash40` and `queue40` hold nothing usable.
 - Round 39, untested on the phone: the seen ledger (a finished video keeps its mark after it is
   opened again; marks on cards without a duration; the hold menu rows; LibreTube's "mark as
@@ -249,6 +250,8 @@ release `screens-<run>`.
 
 ## Build log (one line per build, newest first; older builds in git)
 
+- 147: queue drops seen videos when the player goes on and at a restore.
+- 146: crash fix: the player view gets its tree owners before it moves into the fullscreen dialog.
 - 145: seen ledger (marks stay after a video is opened again, manual mark, backup, the history's "also clear watch positions" box works), update dialog pauses playback and blooms the app behind it. "Kurzfassung" for any video is built but NOT in this build (session branch, waits for the user).
 - 144: quality pass (round 38): start guards, fetch gate, SSI index health (backlog first, window + cap, vector release), storage rows, backup rules, lint fixes, Synthwave header fit, own design page background.
 - 143: SSI-3 (evidence: relations with verified quotes, comparison, timeline, report, saved research), TB-3 (vector: pen, booleans, masks, morph, motion paths, recording).

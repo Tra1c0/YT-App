@@ -72,4 +72,18 @@ object YtQueueEdit {
         list.addAll(kept)
         return true
     }
+
+    /**
+     * The player went on from [previousKey] to [currentKey]: a video that was seen leaves the
+     * list, so the queue holds what is still to come and not what was played.
+     * @return true if it went
+     */
+    fun <T> dropPlayed(list: MutableList<T>, previousKey: String?, currentKey: String?, seen: (String) -> Boolean, key: (T) -> String?): Boolean {
+        if (previousKey == null || previousKey == currentKey || !seen(previousKey)) return false
+        return list.removeAll { key(it) == previousKey }
+    }
+
+    /** A queue that comes back after a restart: without the seen videos, except the one to go on with ([resumeKey]). */
+    fun <T> withoutSeen(list: List<T>, resumeKey: String?, seen: (String) -> Boolean, key: (T) -> String?): List<T> =
+        list.filter { item -> val id = key(item); id == null || id == resumeKey || !seen(id) }
 }

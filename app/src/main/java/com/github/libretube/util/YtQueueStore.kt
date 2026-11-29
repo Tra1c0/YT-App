@@ -158,13 +158,16 @@ object YtQueueStore {
 
     /** Fills PlayingQueue with [queue], its resume item as the current one. Nothing plays. */
     private fun put(queue: YtSavedQueue) {
-        val items = queue.items.map(::toStreamItem)
-        if (items.isEmpty()) return
+        val all = queue.items.map(::toStreamItem)
+        if (all.isEmpty()) return
+        val resume = all[YtQueuePersist.resumeIndex(queue, ::key).coerceIn(0, all.size - 1)]
+        // seen videos do not come back with the queue (YtSeenLedger)
+        val items = runCatching { YtQueueEdit.withoutSeen(all, key(resume), { YtSeenLedger.contains(it) }, ::key) }.getOrDefault(all)
         PlayingQueue.queueMode = if (queue.offline) PlayingQueueMode.OFFLINE else PlayingQueueMode.ONLINE
         PlayingQueue.setStreams(items)
-        PlayingQueue.updateCurrent(items[YtQueuePersist.resumeIndex(queue, ::key).coerceIn(0, items.size - 1)])
-        // the same queue as on disk: no need to write it again
-        written = PlayingQueue.revision.value
+        PlayingQueue.updateCurrent(resume)
+        // the same queue as on disk: no need to write it again (a pruned one is written)
+        if (items.size == all.size) written = PlayingQueue.revision.value
     }
 
     /**
@@ -174,7 +177,9 @@ object YtQueueStore {
     fun putBackForRestore(): Boolean {
         ensureLoaded()
         val queue = saved ?: return false
-        val items = queue.items.map(::toStreamItem)
+        val all = queue.items.map(::toStreamItem)
+        val keep = PlayingQueue.getCurrent()?.let(::key)
+        val items = runCatching { YtQueueEdit.withoutSeen(all, keep, { YtSeenLedger.contains(it) }, ::key) }.getOrDefault(all)
         if (items.isEmpty()) return false
         PlayingQueue.setStreams(items)
         return true

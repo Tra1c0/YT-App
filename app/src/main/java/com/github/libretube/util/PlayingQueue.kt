@@ -121,6 +121,10 @@ object PlayingQueue {
     fun hasNext() = getNext() != null
 
     fun updateCurrent(streamItem: StreamItem) = synchronized(queue) {
+        // YT: the video played before leaves the queue once it counts as seen (YtSeenLedger)
+        runCatching {
+            YtQueueEdit.dropPlayed(queue, currentStream?.url?.toID(), streamItem.url?.toID(), { YtSeenLedger.contains(it) }) { it.url?.toID() }
+        }
         currentStream = streamItem
 
         // YT: a placeholder of this video (only its id, put in by YtQueueResume.join) takes the
