@@ -583,6 +583,9 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 
 > Sign-in, in-app update and release notes, settings screens, guide, crash report, storage, security.
 
+- Playback with the account: `J/util/NewPipeDownloaderImpl.kt` adds the signed-in session's cookies
+  to youtube.com requests (rule `J/util/YtAccountCookies.kt`; merged with the extractor's consent
+  cookie; decrypted at most once a minute; never to googlevideo).
 - Sign-in `J/ui/activities/YtSignInActivity.kt`; account `Y/account/` (`YtAccount` state, sheet
   behind every profile button `YtAccountSheet`, import + Takeout `YtImport`, InnerTube calls
   `YtInnerTube`); session AES-encrypted, excluded from backups (`R/xml/yt_backup_rules.xml`,
@@ -835,7 +838,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 > Generated list of every YT Kotlin file by package.
 
 <!-- gen:inventory -->
-<details><summary>All YT Kotlin files by package (548 files; generated, do not edit)</summary>
+<details><summary>All YT Kotlin files by package (549 files; generated, do not edit)</summary>
 
 - `J/helpers/` (26): YtAppearanceOptions, YtAudioTap, YtBattery, YtBatteryPreviewRules,
   YtBatteryRules, YtBuilderMode, YtChannelPause, YtChannelSpeed, YtCommentMoments, YtDeadSubs,
@@ -853,11 +856,11 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 - `J/ui/preferences/` (5): YtArchiveCapacityPreference, YtArchiveSettings,
   YtChannelSpeedsPreference, YtInteractionSettings, YtUpdateNotifyPrefs
 - `J/ui/views/` (2): YtBottomNavigationView, YtEdgeScrollView
-- `J/util/` (28): YtApkClean, YtApkCleanRules, YtCrashLog, YtCrashText, YtDiagnosis, YtFetchGate,
-  YtFetchGateRules, YtMusicRules, YtNotifyChannels, YtPush, YtPushRules, YtQueueEdit,
-  YtQueuePersist, YtQueueStore, YtReleaseNotes, YtSeenLedger, YtSeenRules, YtSelfUpdater,
-  YtStartGuard, YtStorage, YtStorageRules, YtStreamError, YtTitleCalm, YtUpdateNotifier,
-  YtUpdateNotifyRules, YtUpdateRules, YtUpdateWatch, YtUpdateWatchRules
+- `J/util/` (29): YtAccountCookies, YtApkClean, YtApkCleanRules, YtCrashLog, YtCrashText,
+  YtDiagnosis, YtFetchGate, YtFetchGateRules, YtMusicRules, YtNotifyChannels, YtPush, YtPushRules,
+  YtQueueEdit, YtQueuePersist, YtQueueStore, YtReleaseNotes, YtSeenLedger, YtSeenRules,
+  YtSelfUpdater, YtStartGuard, YtStorage, YtStorageRules, YtStreamError, YtTitleCalm,
+  YtUpdateNotifier, YtUpdateNotifyRules, YtUpdateRules, YtUpdateWatch, YtUpdateWatchRules
 - `J/workers/` (2): YtArchiveWorker, YtUpdateCheckWorker
 - `Y/` (117): AfterHome, AfterRooms, ClayHome, EditorialHome, FrequencyChrome, FrequencyHome,
   FrequencyMotion, FrequencyPillBars, FrequencyPulse, FrequencyPulseMath, FrequencyTimeBar,
