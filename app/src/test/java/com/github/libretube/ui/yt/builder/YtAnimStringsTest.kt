@@ -10,7 +10,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 /** The animator's labels are string arrays in enum order: both languages must have one item per enum value. */
 class YtAnimStringsTest {
     private fun arrays(lang: String): Map<String, Int> {
-        val f = listOf(File("src/main/res/$lang/yt_r35_builder_strings.xml"), File("app/src/main/res/$lang/yt_r35_builder_strings.xml")).first { it.exists() }
+        val f = listOf(File("src/main/res/$lang/yt_strings_builder.xml"), File("app/src/main/res/$lang/yt_strings_builder.xml")).first { it.exists() }
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f)
         val list = doc.getElementsByTagName("string-array")
         return (0 until list.length).associate { i ->
