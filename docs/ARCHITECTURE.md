@@ -425,7 +425,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `Y/YtSubscriptions.kt`; Shorts tab grid `Y/YtShorts.kt`; personal area "Du" `Y/YtLibrary.kt`,
   `Y/YouTubeLibrary.kt` (`YouTubeLibraryScreen`, continue watching), `Y/YtLibraryDesigns.kt`
   (per-design screens, `YtScreenSurface`).
-- Feed engine `Y/feed/`: `YtFeed` (sources and extras, `loadTopics`), `YtFeedEngine` (pure ranking,
+- Feed engine `Y/feed/`: `YtFeed` (sources and extras, `loadTopics`), `YtFeedEngine` (pure ranking, `YtConsumptionRanker` (reversible watch-habit ranking),
   `passes`, `rank`, `isMusic`), `YtFeedRules` (JSON pref `yt_feed_rules`, incl. `hideSeen` and
   `YtFeedPersonal.feedTopics`), `YtFeedFresh` (seen-on-top memory `yt_feed_seen`), `YtTimeBox` +
   `YtSession` (time box), intents. Sheet ("Feed-Regler") `Y/YtFeedSheet.kt`, its buttons
@@ -838,7 +838,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 > Generated list of every YT Kotlin file by package.
 
 <!-- gen:inventory -->
-<details><summary>All YT Kotlin files by package (549 files; generated, do not edit)</summary>
+<details><summary>All YT Kotlin files by package (550 files; generated, do not edit)</summary>
 
 - `J/helpers/` (26): YtAppearanceOptions, YtAudioTap, YtBattery, YtBatteryPreviewRules,
   YtBatteryRules, YtBuilderMode, YtChannelPause, YtChannelSpeed, YtCommentMoments, YtDeadSubs,
@@ -900,11 +900,11 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtThemeCodec, YtThemeEditorActivity, YtThemeEditorPreference, YtThemeModel, YtThemeRender,
   YtThemeSeeds, YtThemeValidate, YtThemeZip, YtTokensResolver, YtVector, YtVectorEditor,
   YtVectorPanel, YtVectorRender
-- `Y/feed/` (24): YtDeadSubsPreference, YtDeadSubsRules, YtDragRules, YtFeed, YtFeedEngine,
-  YtFeedFresh, YtFeedRules, YtFeedTopics, YtFeedTopicsSession, YtFeedTopicsWords, YtHideRules,
-  YtHomePreferences, YtHomeTestHooks, YtQueueRule, YtSeenHide, YtSeenMark, YtSession, YtSubsOrder,
-  YtSwipeCalibration, YtSwipeCalibrationScreen, YtSwipePhysics, YtSwipeSettings, YtSwipeTuning,
-  YtTimeBox
+- `Y/feed/` (25): YtConsumptionRanker, YtDeadSubsPreference, YtDeadSubsRules, YtDragRules, YtFeed,
+  YtFeedEngine, YtFeedFresh, YtFeedRules, YtFeedTopics, YtFeedTopicsSession, YtFeedTopicsWords,
+  YtHideRules, YtHomePreferences, YtHomeTestHooks, YtQueueRule, YtSeenHide, YtSeenMark, YtSession,
+  YtSubsOrder, YtSwipeCalibration, YtSwipeCalibrationScreen, YtSwipePhysics, YtSwipeSettings,
+  YtSwipeTuning, YtTimeBox
 - `Y/liquid/` (4): DampedDragAnimation, InteractiveHighlight, LiquidGestures, YtViewBackdrop
 - `Y/mini/` (85): YtBleedMath, YtDockMath, YtGlassLayout, YtGlassOver, YtGlassSlabShape,
   YtMiniAfter, YtMiniAfterLayout, YtMiniAfterOver, YtMiniAfterTextures, YtMiniAfterUnder,
