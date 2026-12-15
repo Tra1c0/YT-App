@@ -775,7 +775,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `float`, `lock`, … Script `scripts/crash-check.sh`, gesture checks `scripts/gestures/*.sh`
   (helpers `lib.sh`; `a.sh`…`e.sh` per package, `search.sh`, `shorts.sh`), wave check
   `scripts/wave-check.py`, test video `scripts/fixtures/yt-test.mp4`. Emulator-only test hooks:
-  `Y/YtTestHooks.kt` reads the per-package `Y/**/Yt*TestHooks.kt`; `Y/YtTestTag.kt` exposes test
+  `app/src/debug/java/com/github/libretube/ui/yt/YtTestHooks.kt` reads the per-package debug
+  `Yt*TestHooks.kt` (release builds use a no-op stub in `app/src/release/`); `Y/YtTestTag.kt` exposes test
   tags as resource-ids for uiautomator.
 - Emulator behaviour: Glas/Frost compile GPU programs over the slow GL pipe on a cold start → ANR;
   the script keeps error dialogs on and presses "Wait" (reported as a warning). Online videos do
@@ -838,7 +839,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 > Generated list of every YT Kotlin file by package.
 
 <!-- gen:inventory -->
-<details><summary>All YT Kotlin files by package (550 files; generated, do not edit)</summary>
+<details><summary>All YT Kotlin files by package (543 files; generated, do not edit)</summary>
 
 - `J/helpers/` (26): YtAppearanceOptions, YtAudioTap, YtBattery, YtBatteryPreviewRules,
   YtBatteryRules, YtBuilderMode, YtChannelPause, YtChannelSpeed, YtCommentMoments, YtDeadSubs,
@@ -862,7 +863,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtSelfUpdater, YtStartGuard, YtStorage, YtStorageRules, YtStreamError, YtTitleCalm,
   YtUpdateNotifier, YtUpdateNotifyRules, YtUpdateRules, YtUpdateWatch, YtUpdateWatchRules
 - `J/workers/` (2): YtArchiveWorker, YtUpdateCheckWorker
-- `Y/` (117): AfterHome, AfterRooms, ClayHome, EditorialHome, FrequencyChrome, FrequencyHome,
+- `Y/` (116): AfterHome, AfterRooms, ClayHome, EditorialHome, FrequencyChrome, FrequencyHome,
   FrequencyMotion, FrequencyPillBars, FrequencyPulse, FrequencyPulseMath, FrequencyTimeBar,
   FrequencyVisuals, FrostHome, GlassHome, KieselDiscover, KieselHome, MovoHome, MovoWatch, PopHome,
   ShapesHome, SideHome, SideWatch, SynthwaveChrome, SynthwaveHome, SynthwaveMath, SynthwaveScene,
@@ -876,8 +877,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtOverlays, YtPebbles, YtPipVisualizer, YtPlaybackClock, YtQueue, YtQueueResume, YtQuickSheet,
   YtRateHold, YtRatings, YtRefresh, YtRooms, YtSearchDrag, YtSearchMorph, YtSeen, YtSentiment,
   YtSettingJump, YtSettingJumpUi, YtShapes, YtShorts, YtSideFill, YtSideInsets, YtStorageUi,
-  YtSubscriptions, YtSurfaces, YtTestHooks, YtTestTag, YtTheme, YtTiltSensor, YtTimeBoxUi, YtTimeUp,
-  YtTitles, YtTopicChip, YtTopicSuggest, YtUndoPill, YtVibes, YtWatch, YtWatchDesigns, YtWatchEdge,
+  YtSubscriptions, YtSurfaces, YtTestTag, YtTheme, YtTiltSensor, YtTimeBoxUi, YtTimeUp, YtTitles,
+  YtTopicChip, YtTopicSuggest, YtUndoPill, YtVibes, YtWatch, YtWatchDesigns, YtWatchEdge,
   YtWatchPages, YtWaveShape, YtWaveView
 - `Y/account/` (4): YtAccount, YtAccountSheet, YtImport, YtInnerTube
 - `Y/ambilight/` (9): YtAmbilight, YtAmbilightFallback, YtAmbilightMath, YtAmbilightModule,
@@ -900,13 +901,13 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtThemeCodec, YtThemeEditorActivity, YtThemeEditorPreference, YtThemeModel, YtThemeRender,
   YtThemeSeeds, YtThemeValidate, YtThemeZip, YtTokensResolver, YtVector, YtVectorEditor,
   YtVectorPanel, YtVectorRender
-- `Y/feed/` (25): YtConsumptionRanker, YtDeadSubsPreference, YtDeadSubsRules, YtDragRules, YtFeed,
+- `Y/feed/` (24): YtConsumptionRanker, YtDeadSubsPreference, YtDeadSubsRules, YtDragRules, YtFeed,
   YtFeedEngine, YtFeedFresh, YtFeedRules, YtFeedTopics, YtFeedTopicsSession, YtFeedTopicsWords,
-  YtHideRules, YtHomePreferences, YtHomeTestHooks, YtQueueRule, YtSeenHide, YtSeenMark, YtSession,
-  YtSubsOrder, YtSwipeCalibration, YtSwipeCalibrationScreen, YtSwipePhysics, YtSwipeSettings,
-  YtSwipeTuning, YtTimeBox
+  YtHideRules, YtHomePreferences, YtQueueRule, YtSeenHide, YtSeenMark, YtSession, YtSubsOrder,
+  YtSwipeCalibration, YtSwipeCalibrationScreen, YtSwipePhysics, YtSwipeSettings, YtSwipeTuning,
+  YtTimeBox
 - `Y/liquid/` (4): DampedDragAnimation, InteractiveHighlight, LiquidGestures, YtViewBackdrop
-- `Y/mini/` (85): YtBleedMath, YtDockMath, YtGlassLayout, YtGlassOver, YtGlassSlabShape,
+- `Y/mini/` (83): YtBleedMath, YtDockMath, YtGlassLayout, YtGlassOver, YtGlassSlabShape,
   YtMiniAfter, YtMiniAfterLayout, YtMiniAfterOver, YtMiniAfterTextures, YtMiniAfterUnder,
   YtMiniBleed, YtMiniClay, YtMiniClayLayout, YtMiniClayOver, YtMiniClayTextures, YtMiniClayUnder,
   YtMiniCustom, YtMiniCustomUnder, YtMiniDesign, YtMiniDesigns, YtMiniDockBar, YtMiniEditorial,
@@ -919,27 +920,26 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtMiniPopUnder, YtMiniRestore, YtMiniRestoreRules, YtMiniRiseRules, YtMiniShapes,
   YtMiniShapesMath, YtMiniShapesOver, YtMiniShapesTextures, YtMiniShapesUnder, YtMiniSide,
   YtMiniSideLayout, YtMiniSideParts, YtMiniSideTextures, YtMiniStandard, YtMiniSynthwave,
-  YtMiniSynthwaveTextures, YtMiniTestHooks, YtMiniTextures, YtMiniTouch, YtMiniYouTube,
-  YtMiniYoutubeLayout, YtMiniYoutubeParts, YtMiniYoutubeTextures, YtMinimizeDrag,
-  YtMinimizeGeometry, YtMinimizeModule, YtMinimizeTestHooks, YtPageStart, YtSoftClose,
-  YtSoftCloseRules, YtUnderFinger
+  YtMiniSynthwaveTextures, YtMiniTextures, YtMiniTouch, YtMiniYouTube, YtMiniYoutubeLayout,
+  YtMiniYoutubeParts, YtMiniYoutubeTextures, YtMinimizeDrag, YtMinimizeGeometry, YtMinimizeModule,
+  YtPageStart, YtSoftClose, YtSoftCloseRules, YtUnderFinger
 - `Y/news/` (30): YtNews, YtNewsChannelRules, YtNewsChannels, YtNewsChatCompletions, YtNewsGemini,
   YtNewsGestureRules, YtNewsGestures, YtNewsHome, YtNewsHttp, YtNewsLayer, YtNewsMerge, YtNewsModel,
   YtNewsMotion, YtNewsOpenAi, YtNewsQuotes, YtNewsSeen, YtNewsStories, YtNewsStory,
   YtNewsStoryEdits, YtNewsStoryPage, YtNewsSummary, YtNewsSummaryApi, YtNewsSummaryKey,
   YtNewsSummaryKeyPreference, YtNewsSummaryModel, YtNewsSummaryProvider, YtNewsSummaryUi,
   YtNewsText, YtNewsTextures, YtNewsTranscript
-- `Y/player/` (35): YtBatteryCapLabel, YtBatteryCueModule, YtBatteryCueView, YtChapterTap,
+- `Y/player/` (34): YtBatteryCapLabel, YtBatteryCueModule, YtBatteryCueView, YtChapterTap,
   YtChapterTapLabel, YtHoldDirection, YtHoldGesture, YtHoldLayout, YtHoldTileStyle, YtHoldTilesView,
   YtLoopChipView, YtLoopController, YtLoopPlan, YtLoopSheet, YtLoops, YtPageLayoutRules,
-  YtPlayerGestureModule, YtPlayerGesturePrefs, YtPlayerGestureTestHooks, YtPlayerHost,
-  YtPlayerHudStyle, YtPlayerModules, YtPlayerTouch, YtReturnChipView, YtRewindChip, YtRewindMemory,
-  YtScrubLensView, YtScrubLive, YtScrubPrecision, YtSharePlan, YtShareScrub, YtShareScrubSource,
-  YtShareTokenView, YtSpring, YtStreamErrorModule
-- `Y/scene/` (4): YtSceneCompose, YtSceneModule, YtSceneSheet, YtSceneTestHooks
+  YtPlayerGestureModule, YtPlayerGesturePrefs, YtPlayerHost, YtPlayerHudStyle, YtPlayerModules,
+  YtPlayerTouch, YtReturnChipView, YtRewindChip, YtRewindMemory, YtScrubLensView, YtScrubLive,
+  YtScrubPrecision, YtSharePlan, YtShareScrub, YtShareScrubSource, YtShareTokenView, YtSpring,
+  YtStreamErrorModule
+- `Y/scene/` (3): YtSceneCompose, YtSceneModule, YtSceneSheet
 - `Y/search/` (6): YtSearchData, YtSearchEntry, YtSearchInks, YtSearchRules, YtSearchUi, YtSeenRow
-- `Y/shorts/` (10): YtShortsLook, YtShortsMath, YtShortsPlayer, YtShortsPrefs, YtShortsScreen,
-  YtShortsSource, YtShortsStyle, YtShortsTestHooks, YtShortsTimeline, YtShortsView
+- `Y/shorts/` (9): YtShortsLook, YtShortsMath, YtShortsPlayer, YtShortsPrefs, YtShortsScreen,
+  YtShortsSource, YtShortsStyle, YtShortsTimeline, YtShortsView
 - `Y/sound/` (3): YtSound, YtSoundEngine, YtSoundShaping
 - `Y/ssi/` (47): YtSsi, YtSsiAiPlan, YtSsiArchiveCheck, YtSsiBenchRunner, YtSsiBenchmark,
   YtSsiBoundary, YtSsiCalibration, YtSsiCaptions, YtSsiChain, YtSsiCharsMap, YtSsiChronology,

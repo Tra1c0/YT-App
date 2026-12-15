@@ -1,5 +1,6 @@
 package com.github.libretube.util
 
+import okhttp3.Interceptor
 import java.net.URI
 
 /**
@@ -22,4 +23,21 @@ object YtAccountCookies {
         (own.map { it.trim().trimEnd(';') } + session.trim().trimEnd(';'))
             .filter { it.isNotBlank() }
             .joinToString("; ")
+
+    /**
+     * Network interceptor that attaches the session cookies only on hops targeting an allowed
+     * youtube.com HTTPS host. Because it runs at the network layer, redirects to other hosts
+     * rebuild from the original cookie-free request and never leak the session.
+     */
+    fun networkInterceptor(sessionProvider: () -> String?): Interceptor = Interceptor { chain ->
+        val req = chain.request()
+        if (!wanted(req.url.toString())) return@Interceptor chain.proceed(req)
+        val session = sessionProvider()?.takeIf { it.isNotBlank() } ?: return@Interceptor chain.proceed(req)
+        val own = req.headers("Cookie")
+        val updated = req.newBuilder()
+            .removeHeader("Cookie")
+            .addHeader("Cookie", merge(own, session))
+            .build()
+        chain.proceed(updated)
+    }
 }

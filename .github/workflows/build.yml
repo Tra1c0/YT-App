@@ -50,15 +50,13 @@ jobs:
           # the docs check compares with the previous commit for its warnings
           fetch-depth: 2
 
-      # the docs check (scripts/docs_sync.py, rules in docs/HANDOFF.md → How to work): generated
-      # blocks current, every YT Kotlin file in the code map, design counts. Hard errors fail the
-      # build on main; on test branches they only show as annotations. String parity runs as its
-      # own step below.
+      # the docs check (scripts/docs_sync.py) is non-blocking for release builds so a stale
+      # documentation inventory never prevents shipping a hotfix APK; strict checks live in
+      # docs-check.yml. String parity still runs as its own blocking step below.
       - name: Check the docs
         run: |
           if python3 -I scripts/docs_sync.py --check --no-commands; then exit 0; fi
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then exit 1; fi
-          echo "::warning::The docs check failed (not blocking outside main)"
+          echo "::warning::The docs check reported drift (non-blocking for release builds)"
 
       - uses: gradle/actions/wrapper-validation@v5
 

@@ -1,11 +1,15 @@
 package com.github.libretube.util
 
 import android.util.Log
+import com.github.libretube.BuildConfig
+import kotlinx.coroutines.CancellationException
 
 /**
- * YT: keeps one failing YT part from crashing the app at every start. Each YT call in the app's
- * and the main activity's onCreate runs through [ytStart]; a failure is logged and remembered
- * (in memory, for the diagnosis line "Start") and the start goes on.
+ * YT: keeps one failing YT part from crashing the app at every start in release builds. Each YT
+ * call in the app's and the main activity's onCreate runs through [ytStart]; a non-fatal exception
+ * is logged and remembered (in memory, for the diagnosis line "Start") and the start goes on.
+ * Fatal JVM [Error]s and coroutine [CancellationException]s are never swallowed; debug builds
+ * fail fast so startup bugs are surfaced immediately.
  */
 object YtStartGuard {
     private const val TAG = "YtStartGuard"
@@ -38,6 +42,10 @@ object YtStartGuard {
 
     val record = Record()
 
+    /** In debug builds, rethrow startup exceptions instead of hiding them. */
+    @Volatile
+    var failFast: Boolean = BuildConfig.DEBUG
+
     fun failed(part: String, error: Throwable) {
         runCatching { Log.e(TAG, "start part failed: $part", error) }
         record.add(part, error)
@@ -46,11 +54,18 @@ object YtStartGuard {
     fun diagnosis(): String = record.describe()
 }
 
-/** Runs [block] (one YT part of the start); a Throwable is recorded, never thrown. */
+/**
+ * Runs [block] (one YT part of the start). Fatal [Error]s and [CancellationException] always
+ * propagate; other exceptions are recorded and swallowed in release builds, or rethrown when
+ * [YtStartGuard.failFast] is true.
+ */
 inline fun ytStart(part: String, block: () -> Unit) {
     try {
         block()
-    } catch (t: Throwable) {
-        YtStartGuard.failed(part, t)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        YtStartGuard.failed(part, e)
+        if (YtStartGuard.failFast) throw e
     }
 }

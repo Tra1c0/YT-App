@@ -1,6 +1,6 @@
 # YT
 
-Eigene YouTube-App für Android: werbefrei, ohne Google-Konto, mit eigenem Design und eigenen Funktionen.
+Eigene YouTube-App für Android: werbefrei, ohne Google-Konto nutzbar (optional mit YouTube-Anmeldung für Import und Livestreams), mit eigenem Design und eigenen Funktionen.
 
 YT basiert auf [LibreTube](https://github.com/libre-tube/LibreTube) (GPLv3) und übernimmt dessen
 Fixes regelmäßig. Alles, was YT gegenüber LibreTube ändert, steht in [MODIFICATIONS.md](MODIFICATIONS.md).

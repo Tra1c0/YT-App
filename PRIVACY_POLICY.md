@@ -1,11 +1,15 @@
-<h2 align="left">
-<sub>
-<img  src="fastlane/metadata/android/en-US/images/readme/privacy.svg"
-      height="30"
-      width="30">
-</sub>
-LibreTube - Privacy Policy
-</h2>
+# YT – Privacy Policy
+
+**YT** is a fork of [LibreTube](https://github.com/libre-tube/LibreTube). In addition to LibreTube's baseline behavior below, YT includes optional features that store or transmit data when enabled by the user:
+
+- **Optional YouTube account sign-in:** If you choose to sign in via the embedded Google sign-in window, your `youtube.com` session cookies are stored locally in encrypted form (Android Keystore AES-GCM, excluded from backups) and are sent only to `youtube.com` HTTPS hosts for imports, feeds, and login-gated playback (such as livestreams). You can use YT without signing in and sign out at any time.
+- **In-app update checks:** YT checks GitHub Releases (`Tra1c0/YT-App`) for new builds and optionally supports UnifiedPush notifications if configured.
+- **Optional AI / News / Return YouTube Dislike features:** If enabled, optional features such as Return YouTube Dislike or News/AI summaries contact their respective third-party endpoints.
+- **Local feed ranking:** Watch-habit ranking and feed rules are computed and stored locally on your device.
+
+---
+
+## Upstream LibreTube Privacy Policy (Baseline)
 
 **LibreTube aims to protect the privacy of its users. Our Privacy Policy gives detailed information on which data the app stores in order to work, how it is being used, and how the project protects your personal information. It is recommended to read the privacy policy of LibreTube as well as the privacy policy of the instance you have chosen inside the app.**
 

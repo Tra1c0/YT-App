@@ -19,7 +19,7 @@
     ],
     "exclude": [],
     "match_stem": true,
-    "search_roots": ["app/src", "scripts", ".github", ".claude/hooks", "docs", "third_party", "fonts", "release-notes", "templates", "CLAUDE.md", "MODIFICATIONS.md"],
+    "search_roots": ["app/src", "scripts", ".github", ".claude/hooks", "docs", "third_party", "fonts", "release-notes", "CLAUDE.md", "MODIFICATIONS.md"],
     "extensions": [".kt", ".kts", ".xml", ".sh", ".py", ".yml", ".md"]
   },
 
@@ -63,11 +63,7 @@
     }
   ],
 
-  "copies": [
-    {"from": "scripts/docs_sync.py", "to": "templates/ai-workflow/scripts/docs_sync.py"},
-    {"from": "scripts/install-hooks.sh", "to": "templates/ai-workflow/scripts/install-hooks.sh"},
-    {"from": ".claude/hooks/session-start.sh", "to": "templates/ai-workflow/.claude/hooks/session-start.sh"}
-  ],
+  "copies": [],
 
   "base_branch": "main",
 

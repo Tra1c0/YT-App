@@ -161,6 +161,7 @@ object YtAccount {
     }
 
     private fun clearLocal() {
+        com.github.libretube.util.NewPipeDownloaderImpl.clearAccountSessionCache()
         prefs().edit {
             remove(SESSION)
             remove(NAME)
