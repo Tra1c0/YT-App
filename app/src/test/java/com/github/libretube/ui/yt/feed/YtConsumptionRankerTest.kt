@@ -248,7 +248,7 @@ class YtConsumptionRankerTest {
             YtWatchEntry("h$it", "Rust Compiler Internals $it", channelKey = "rust", durationSec = 900, finished = true)
         }
         val profile = YtConsumptionRanker.buildProfile(history)
-        val item = video("v1", channelKey = "rust")
+        val item = video("v1", channelId = "rust")
 
         val strict = YtRankingConfig(minAffinity = 100.0)
         assertEquals(0.0, YtConsumptionRanker.channelScore(item, profile, strict), 1e-6)
