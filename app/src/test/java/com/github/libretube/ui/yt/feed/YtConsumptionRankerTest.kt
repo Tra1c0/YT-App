@@ -241,4 +241,19 @@ class YtConsumptionRankerTest {
         assertEquals(2_500_000L, parseViewCount("2.5M views"))
         assertEquals(null, parseViewCount("No views"))
     }
+
+    @Test
+    fun `custom YtRankingConfig controls channel boost cap and affinity threshold`() {
+        val history = (1..4).map {
+            YtWatchEntry("h$it", "Rust Compiler Internals $it", channelKey = "rust", durationSec = 900, finished = true)
+        }
+        val profile = YtConsumptionRanker.buildProfile(history)
+        val item = video("v1", channelKey = "rust")
+
+        val strict = YtRankingConfig(minAffinity = 100.0)
+        assertEquals(0.0, YtConsumptionRanker.channelScore(item, profile, strict), 1e-6)
+
+        val capped = YtRankingConfig(minAffinity = 0.5, maxChannelBoost = 0.25)
+        assertEquals(0.25, YtConsumptionRanker.channelScore(item, profile, capped), 1e-6)
+    }
 }

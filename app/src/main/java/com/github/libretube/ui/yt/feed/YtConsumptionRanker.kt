@@ -82,15 +82,26 @@ data class YtCommunityScore(
  * 6. Dynamic suppression of zero-affinity chart categories in default Browse + score-first
  *    unified ranking with an 80/20 discovery interleave to prevent filter bubbles.
  */
+/**
+ * Typed configuration for [YtConsumptionRanker] thresholds, caps, and recency decay.
+ * Centralizes tuning parameters so they are documented, inspectable, and testable.
+ */
+data class YtRankingConfig(
+    val minAffinity: Double = 1.35,
+    val maxChannelBoost: Double = 1.85,
+    val maxChannelPenalty: Double = 0.85,
+    val maxKeywordBoost: Double = 0.95,
+    val maxKeywords: Int = 48,
+    val recencyHalfSteps: Double = 25.0,
+    val minWatchWeightForTopic: Double = 0.8,
+    val minKeywordVideos: Int = 2,
+) {
+    companion object {
+        val DEFAULT = YtRankingConfig()
+    }
+}
+
 object YtConsumptionRanker {
-    private const val MIN_AFFINITY = 1.35
-    private const val MAX_CHANNEL_BOOST = 1.85
-    private const val MAX_CHANNEL_PENALTY = 0.85
-    private const val MAX_KEYWORD_BOOST = 0.95
-    private const val MAX_KEYWORDS = 48
-    private const val RECENCY_HALF_STEPS = 25.0
-    private const val MIN_WATCH_WEIGHT_FOR_TOPIC = 0.8
-    private const val MIN_KEYWORD_VIDEOS = 2
     private const val HOUR_MS = 3_600_000.0
     private const val DAY_HOURS = 24.0
 
@@ -244,7 +255,10 @@ object YtConsumptionRanker {
     }
 
     /** Builds a local consumption profile from [history] (oldest first, as WatchHistoryDao.getAll returns). */
-    fun buildProfile(history: List<YtWatchEntry>): YtConsumptionProfile {
+    fun buildProfile(
+        history: List<YtWatchEntry>,
+        config: YtRankingConfig = YtRankingConfig.DEFAULT,
+    ): YtConsumptionProfile {
         if (history.isEmpty()) return YtConsumptionProfile()
         val channelScores = HashMap<String, Double>()
         val nameScores = HashMap<String, Double>()
@@ -263,7 +277,7 @@ object YtConsumptionRanker {
             val depth = watchWeight(entry)
             // index = total - 1 is newest (age = 0)
             val age = (total - 1 - index).coerceAtLeast(0)
-            val recency = 0.35 + 0.65 * exp(-age / RECENCY_HALF_STEPS)
+            val recency = 0.35 + 0.65 * exp(-age / config.recencyHalfSteps)
             val weight = depth * recency
             val key = entry.channelKey?.takeIf { it.isNotBlank() }
             val foldedName = foldName(entry.channelName)
@@ -297,7 +311,7 @@ object YtConsumptionRanker {
                 logDurations += ln(entry.durationSec.toDouble()) to weight
             }
 
-            if (depth >= MIN_WATCH_WEIGHT_FOR_TOPIC && entry.title.isNotBlank()) {
+            if (depth >= config.minWatchWeightForTopic && entry.title.isNotBlank()) {
                 for ((termKey, display, specMult) in extractTerms(entry.title)) {
                     wordWeights[termKey] = (wordWeights[termKey] ?: 0.0) + weight * specMult
                     wordVideoCount[termKey] = (wordVideoCount[termKey] ?: 0) + 1
@@ -322,14 +336,14 @@ object YtConsumptionRanker {
         }
 
         // Convert repeated fast bounces into explicit negative channel penalties
-        val penalties = computePenalties(channelBounces, channelScores)
-        val namePenalties = computePenalties(nameBounces, nameScores)
+        val penalties = computePenalties(channelBounces, channelScores, config)
+        val namePenalties = computePenalties(nameBounces, nameScores, config)
 
         // Filter and cap recurring organic keywords/bigrams
         val keywords = wordWeights.entries
-            .filter { (word, _) -> (wordVideoCount[word] ?: 0) >= MIN_KEYWORD_VIDEOS }
+            .filter { (word, _) -> (wordVideoCount[word] ?: 0) >= config.minKeywordVideos }
             .sortedByDescending { it.value }
-            .take(MAX_KEYWORDS)
+            .take(config.maxKeywords)
             .associate { (word, score) -> (wordDisplay[word] ?: word) to score }
 
         // Weighted mean & spread of preferred log-duration (needs >= 3 non-short watches)
@@ -359,6 +373,7 @@ object YtConsumptionRanker {
     private fun computePenalties(
         bounces: Map<String, Double>,
         positives: Map<String, Double>,
+        config: YtRankingConfig,
     ): Map<String, Double> {
         val out = HashMap<String, Double>()
         for ((key, bounce) in bounces) {
@@ -366,7 +381,7 @@ object YtConsumptionRanker {
             // Require >= ~2 fast bounces and bounces outweighing positive watch history
             if (bounce >= 0.55 && bounce > pos * 0.6) {
                 val net = bounce - pos * 0.35
-                out[key] = (0.35 * ln(1.0 + net * 2.2)).coerceAtMost(MAX_CHANNEL_PENALTY)
+                out[key] = (0.35 * ln(1.0 + net * 2.2)).coerceAtMost(config.maxChannelPenalty)
             }
         }
         return out
@@ -433,11 +448,15 @@ object YtConsumptionRanker {
         return maxOf(byKey, byName)
     }
 
-    /** Additive score boost for a frequently watched channel (0 if below [MIN_AFFINITY]). */
-    fun channelScore(item: YtFeedItem, profile: YtConsumptionProfile): Double {
+    /** Additive score boost for a frequently watched channel (0 if below [YtRankingConfig.minAffinity]). */
+    fun channelScore(
+        item: YtFeedItem,
+        profile: YtConsumptionProfile,
+        config: YtRankingConfig = YtRankingConfig.DEFAULT,
+    ): Double {
         val affinity = channelAffinityOf(item, profile)
-        if (affinity < MIN_AFFINITY) return 0.0
-        return (0.48 * ln(1.0 + affinity)).coerceAtMost(MAX_CHANNEL_BOOST)
+        if (affinity < config.minAffinity) return 0.0
+        return (0.48 * ln(1.0 + affinity)).coerceAtMost(config.maxChannelBoost)
     }
 
     /**
@@ -449,6 +468,7 @@ object YtConsumptionRanker {
         item: YtFeedItem,
         profile: YtConsumptionProfile,
         context: YtFeedContext? = null,
+        config: YtRankingConfig = YtRankingConfig.DEFAULT,
     ): Pair<String, Double>? {
         if (profile.keywordAffinity.isEmpty()) return null
         if (item.title.isBlank() && item.description.isBlank()) return null
@@ -481,7 +501,7 @@ object YtConsumptionRanker {
             fw !in firstFolded && firstFolded !in fw
         }
         val combinedWeight = first.second + if (second != null) 0.45 * second.second else 0.0
-        val boost = (0.24 * ln(1.0 + combinedWeight)).coerceAtMost(MAX_KEYWORD_BOOST)
+        val boost = (0.24 * ln(1.0 + combinedWeight)).coerceAtMost(config.maxKeywordBoost)
         return first.first to boost
     }
 
@@ -539,7 +559,7 @@ object YtConsumptionRanker {
         }
 
         // 3. Adaptive clickbait guard: only dampens ALL-CAPS/excessive punctuation on unfamiliar channels
-        if (channelAffinityOf(item, profile) < MIN_AFFINITY && isClickbaitTitle(item.title)) {
+        if (channelAffinityOf(item, profile) < YtRankingConfig.DEFAULT.minAffinity && isClickbaitTitle(item.title)) {
             boost -= 0.22
         }
 
@@ -633,7 +653,7 @@ object YtConsumptionRanker {
                 if (chart == chosenChart) continue
                 val hasOverlap = items.any { item ->
                     item.source == chart && (
-                        channelAffinityOf(item, profile) >= MIN_AFFINITY ||
+                        channelAffinityOf(item, profile) >= YtRankingConfig.DEFAULT.minAffinity ||
                             topicMatch(item, profile) != null
                         )
                 }
@@ -677,7 +697,7 @@ object YtConsumptionRanker {
         val rest = ArrayList<YtRanked>(ranked.size / 4)
 
         for (entry in ranked) {
-            val isCore = channelAffinityOf(entry.item, profile) >= MIN_AFFINITY ||
+            val isCore = channelAffinityOf(entry.item, profile) >= YtRankingConfig.DEFAULT.minAffinity ||
                 entry.item.source == YtFeedSource.SUBSCRIPTIONS ||
                 entry.item.source == YtFeedSource.CONTINUE ||
                 entry.reasons.any { it.kind == YtReasonKind.BOOSTED || it.kind == YtReasonKind.HEARTED }
@@ -748,7 +768,7 @@ object YtConsumptionRanker {
             val depth = watchWeight(entry)
             if (depth < 0.5) return@mapIndexedNotNull null
             val age = (total - 1 - index).coerceAtLeast(0)
-            val recency = 0.4 + 0.6 * exp(-age / RECENCY_HALF_STEPS)
+            val recency = 0.4 + 0.6 * exp(-age / YtRankingConfig.DEFAULT.recencyHalfSteps)
             val chAff = maxOf(
                 entry.channelKey?.let { profile.channelAffinity[it] } ?: 0.0,
                 foldName(entry.channelName)?.let { profile.channelNameAffinity[it] } ?: 0.0,
