@@ -186,6 +186,12 @@ data class YtFeedPersonal(
     /** "Gesehenes ausblenden": videos seen to the end (YtSeenHide) leave every home list and the Abos tab. */
     val hideSeen: Boolean = false,
     /**
+     * "Nach Sehgewohnheit ordnen": weights channels and recurring title topics by actual watch
+     * depth & recency and activates related videos in Browse. Turning this off restores legacy
+     * feed ranking immediately.
+     */
+    val consumptionRanking: Boolean = true,
+    /**
      * The user's own topics (YtFeedTopic), for every intent: a focus that survives a preset or
      * "Zurücksetzen" of the rules and keeps the keywords it learned.
      */

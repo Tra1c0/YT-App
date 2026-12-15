@@ -8,4 +8,8 @@
     <!-- Feed-Regler: hide what was watched -->
     <string name="yt_feed_hide_seen">Gesehenes ausblenden</string>
     <string name="yt_feed_hide_seen_note" formatted="false">Für alle Startseiten und den Abos-Tab: Videos, die zu 90 % oder bis in die letzten 30 Sekunden gesehen sind, verschwinden. Angefangene bleiben.</string>
+    <!-- Feed-Regler: reversible consumption-aware ranking -->
+    <string name="yt_feed_consumption_ranking">Nach Sehgewohnheit ordnen</string>
+    <string name="yt_feed_consumption_ranking_note">Bevorzugt Kanäle, Themen und ähnliche Videos, die du wirklich oft und lange schaust. Ausschalten stellt sofort die alte Sortierung wieder her.</string>
+    <string name="yt_feed_reason_consumed_topic">Passt zu „%1$s“ aus deinem Verlauf</string>
 </resources>

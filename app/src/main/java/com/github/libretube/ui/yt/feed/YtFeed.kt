@@ -66,6 +66,7 @@ data class YtLocalSignals(
     val positionsMs: Map<String, Long> = emptyMap(),
     val channelViews: Map<String, Int> = emptyMap(),
     val groups: Map<String, Set<String>> = emptyMap(),
+    val consumption: YtConsumptionProfile = YtConsumptionProfile(),
 )
 
 /**
@@ -283,11 +284,17 @@ object YtFeed {
      * videos (one full lookup each) and the live chart. Each part that fails is just left out.
      */
     fun loadExtras(context: Context, force: Boolean = false) {
-        val rules = rules()
+        val personal = profileFlow.value.personal
+        val baseRules = rules()
+        val rules = if (personal.consumptionRanking) {
+            YtConsumptionRanker.effectiveWeights(baseRules, signalsFlow.value.consumption)
+        } else {
+            baseRules
+        }
         val topics = if (rules.weight(YtFeedSource.TOPICS) > 0) rules.topics.take(YtFeedRules.MAX_TOPICS) else emptyList()
         val related = rules.weight(YtFeedSource.RELATED) > 0
         val live = rules.weight(YtFeedSource.LIVE) > 0
-        val key = "${topics.joinToString("|") { it.query }}#$related#$live"
+        val key = "${topics.joinToString("|") { it.query }}#$related#$live#${personal.consumptionRanking}"
         val now = System.currentTimeMillis()
         // the user's own topics keep their own cache: loaded again on a pull or new keywords
         loadTopics(force)
@@ -432,12 +439,25 @@ object YtFeed {
      * ones at first, on each forced reload ([round]) two others of the last [RELATED_POOL].
      */
     private suspend fun loadRelated(round: Int): List<Pair<StreamItem, String?>> {
-        val recent = runCatching { Database.watchHistoryDao().getAll() }.getOrDefault(emptyList())
-            .filter { !it.isShort }
-            .distinctBy { it.videoId }
-            .takeLast(RELATED_POOL)
-            .reversed()
-        val last = YtRotation.window(recent, round, RELATED_FROM)
+        val history = runCatching { Database.watchHistoryDao().getAll() }.getOrDefault(emptyList())
+        val last = if (profileFlow.value.personal.consumptionRanking) {
+            val positions = signalsFlow.value.positionsMs.ifEmpty {
+                runCatching { Database.watchPositionDao().getAll() }.getOrDefault(emptyList())
+                    .associate { it.videoId to it.position }
+            }
+            val entries = toWatchEntries(history, positions)
+            val profile = YtConsumptionRanker.buildProfile(entries)
+            val pickedIds = YtConsumptionRanker.pickRelatedSeeds(entries, profile, round).mapTo(LinkedHashSet()) { it.videoId }
+            val byId = history.associateBy { it.videoId }
+            pickedIds.mapNotNull { byId[it] }
+        } else {
+            val recent = history
+                .filter { !it.isShort }
+                .distinctBy { it.videoId }
+                .takeLast(RELATED_POOL)
+                .reversed()
+            YtRotation.window(recent, round, RELATED_FROM)
+        }
         return coroutineScope {
             last.map { watched ->
                 async {
@@ -457,20 +477,46 @@ object YtFeed {
         }
     }
 
-    /** Watch positions, how often each channel was watched and the groups' channels. */
+    /** Watch positions, how often each channel was watched, consumption profile and the groups' channels. */
     fun loadSignals() {
         if (signalsJob?.isActive == true) return
         signalsJob = scope.launch {
             signalsFlow.value = withContext(Dispatchers.IO) {
                 val positions = runCatching { Database.watchPositionDao().getAll() }.getOrDefault(emptyList())
                     .associate { it.videoId to it.position }
-                val views = runCatching { Database.watchHistoryDao().getAll() }.getOrDefault(emptyList())
-                    .mapNotNull { it.uploaderUrl?.takeIf { url -> url.isNotBlank() }?.toID() }
+                val history = runCatching { Database.watchHistoryDao().getAll() }.getOrDefault(emptyList())
+                val views = history
+                    .mapNotNull { YtChannelPause.channelId(it.uploaderUrl) ?: it.uploader?.takeIf(String::isNotBlank) }
                     .groupingBy { it }.eachCount()
+                val consumption = YtConsumptionRanker.buildProfile(toWatchEntries(history, positions))
                 val groups = runCatching { Database.subscriptionGroupsDao().getAll() }.getOrDefault(emptyList())
                     .associate { it.name to it.channels.toSet() }
-                YtLocalSignals(positions, views, groups)
+                YtLocalSignals(positions, views, groups, consumption)
             }
+        }
+    }
+
+    private fun toWatchEntries(
+        history: List<com.github.libretube.db.obj.WatchHistoryItem>,
+        positions: Map<String, Long>,
+    ): List<YtWatchEntry> {
+        val ledger = com.github.libretube.util.YtSeenLedger.entries.value
+        val hearts = YtHearts.all()
+        return history.map { item ->
+            val pos = positions[item.videoId]
+            val dur = item.duration ?: 0L
+            val ledgerSeen = ledger[item.videoId]?.let(com.github.libretube.util.YtSeenRules::finished) == true
+            YtWatchEntry(
+                videoId = item.videoId,
+                title = item.title.orEmpty(),
+                channelKey = YtChannelPause.channelId(item.uploaderUrl) ?: item.uploader?.takeIf(String::isNotBlank),
+                channelName = item.uploader,
+                durationSec = dur,
+                positionMs = pos,
+                finished = YtSeenHide.finished(pos, dur, ledgerSeen),
+                hearted = item.videoId in hearts,
+                isShort = item.isShort,
+            )
         }
     }
 
@@ -582,6 +628,7 @@ object YtFeed {
             seen = fresh.seen.within(now),
             shuffle = fresh.shuffle,
             finished = finished,
+            consumption = local.consumption,
         )
         val ranked = YtFeedEngine.rank(items, rules, personal, signals, topicPools)
         return YtFeedResult(
@@ -618,12 +665,15 @@ fun rememberYtFeed(input: YtFeedInput): List<StreamItem>? {
     val fresh by YtFeed.freshness.collectAsState()
     val pools by YtFeed.topicPools.collectAsState()
     val session by YtTopicSession.current.collectAsState()
+    val seenLedger by com.github.libretube.util.YtSeenLedger.entries.collectAsState()
     val rules = profile.rulesFor(intent ?: YtIntent.BROWSE)
-    LaunchedEffect(rules.topics, rules.weights) { YtFeed.loadExtras(context) }
+    LaunchedEffect(rules.topics, rules.weights, profile.personal.consumptionRanking, signals.consumption.hasHistory) {
+        YtFeed.loadExtras(context)
+    }
     // the user's own topics: a new topic, keyword, share or session loads what is missing
     val topicKey = profile.personal.feedTopics.map { Triple(it.id, it.keywords, it.share > 0 && it.enabled) } to session
     LaunchedEffect(topicKey) { YtFeed.loadTopics() }
-    LaunchedEffect(Unit) { YtFeed.loadSignals() }
+    LaunchedEffect(seenLedger.size) { YtFeed.loadSignals() }
     if (input.subscriptions == null && input.charts.isEmpty() && input.trending == null) return null
     // ranked again at once on new rules (the Feed-Regler) and on a pull to refresh (fresh)
     val result = remember(input, rules, profile.personal, extras, signals, fresh, pools, session) {

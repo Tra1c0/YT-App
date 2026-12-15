@@ -48,6 +48,8 @@ data class YtFeedSignals(
     val shuffle: Long = 0L,
     /** The videos seen to the end by YtSeenHide's rule, for [YtFeedPersonal.hideSeen]. */
     val finished: Set<String> = emptySet(),
+    /** Local watch-depth & topic affinity profile (YtConsumptionRanker), active when [YtFeedPersonal.consumptionRanking] is on. */
+    val consumption: YtConsumptionProfile = YtConsumptionProfile(),
 )
 
 /** Why a video is where it is; YtFeedSheet and the quick sheet word it ("Warum sehe ich das?"). */
@@ -72,6 +74,9 @@ enum class YtReasonKind {
 
     /** One of the user's own topics (YtFeedTopic): [YtReason.detail] its name, [YtReason.extra] the keyword. */
     FOCUS,
+
+    /** Matches a recurring topic keyword from videos the user frequently watched ([YtConsumptionRanker]). */
+    CONSUMED_TOPIC,
 }
 
 /** One reason; [detail] is the source name, topic, title or word it is about, [extra] a second word (FOCUS: the keyword). */
@@ -137,28 +142,30 @@ object YtFeedEngine {
         signals: YtFeedSignals,
         topics: List<YtTopicPool> = emptyList(),
     ): List<YtRanked> {
+        val useConsumption = personal.consumptionRanking && signals.consumption.hasHistory
+        val effectiveRules = if (useConsumption) YtConsumptionRanker.effectiveWeights(rules, signals.consumption) else rules
         val never = YtFeedRules.cleanWords(personal.neverWords).map { it.lowercase() }
-        val wanted = YtFeedRules.cleanWords(rules.includeWords).map { it.lowercase() }
+        val wanted = YtFeedRules.cleanWords(effectiveRules.includeWords).map { it.lowercase() }
 
         // 1. filters, and the same video once (from the source with the higher weight)
         val kept = LinkedHashMap<String, YtFeedItem>()
         for (item in items) {
-            if (rules.weight(item.source) == 0) continue
-            if (!passes(item, rules, personal, signals, never, wanted)) continue
+            if (effectiveRules.weight(item.source) == 0) continue
+            if (!passes(item, effectiveRules, personal, signals, never, wanted)) continue
             val before = kept[item.id]
-            if (before == null || rules.weight(item.source) > rules.weight(before.source)) kept[item.id] = item
+            if (before == null || effectiveRules.weight(item.source) > effectiveRules.weight(before.source)) kept[item.id] = item
         }
 
         // 2. each source on its own
         val bySource = kept.values.groupBy { it.source }.mapValues { (_, list) ->
-            list.map { score(it, rules, personal, signals, wanted) }.let { sortSource(it, rules) }
+            list.map { score(it, effectiveRules, personal, signals, wanted) }.let { sortSource(it, effectiveRules) }
         }
 
         // 3. mixed by weight
-        val mixed = mix(bySource, rules)
+        val mixed = mix(bySource, effectiveRules)
 
         // 5. watched to the end goes last (split before the diversity pass, so it never waits for them)
-        val (fresh, watched) = if (rules.watched == YtWatchedMode.LAST) {
+        val (fresh, watched) = if (effectiveRules.watched == YtWatchedMode.LAST) {
             mixed.partition { (signals.watched[it.item.id] ?: 0f) < WATCHED }
         } else {
             mixed to emptyList()
@@ -166,7 +173,11 @@ object YtFeedEngine {
         val lastly = watched.map { it.copy(reasons = it.reasons + YtReason(YtReasonKind.WATCHED_LAST)) }
 
         // 6. a new top after a refresh (before the diversity pass, which then keeps its rules)
-        val renewed = if (rules.order == YtFeedOrder.NEWEST) fresh else YtFreshTop.apply(fresh, signals.seen)
+        val renewed = if (effectiveRules.order == YtFeedOrder.NEWEST) {
+            fresh
+        } else {
+            YtFreshTop.apply(fresh, signals.seen, avoidSourceRun = !useConsumption)
+        }
 
         // 7. the user's own topics, after the same filters; what is watched to the end, from a
         // channel the user wants less of, or already further down stays out
@@ -182,7 +193,7 @@ object YtFeedEngine {
                             (signals.watched[item.id] ?: 0f) < WATCHED &&
                             item.id !in signals.finished &&
                             item.channelKey?.let { personal.channels[it] } != YtChannelRule.LESS &&
-                            passes(item, rules, personal, signals, never, wanted)
+                            passes(item, effectiveRules, personal, signals, never, wanted)
                     },
                 )
             }
@@ -190,7 +201,7 @@ object YtFeedEngine {
         }
 
         // 4. diversity
-        return spread(withTopics, rules) + spread(lastly, rules)
+        return spread(withTopics, effectiveRules) + spread(lastly, effectiveRules)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -295,11 +306,23 @@ object YtFeedEngine {
             score += 0.4
             reasons += YtReason(YtReasonKind.HEARTED)
         }
-        val views = key?.let { signals.channelViews[it] } ?: 0
-        if (views >= 3) {
-            // a channel watched often goes up, but less with each more video
-            score += (0.15 * ln(views.toDouble())).coerceAtMost(0.5)
-            reasons += YtReason(YtReasonKind.OFTEN_WATCHED, item.channelName)
+        if (personal.consumptionRanking && signals.consumption.hasHistory) {
+            val chBoost = YtConsumptionRanker.channelScore(item, signals.consumption)
+            if (chBoost > 0.0) {
+                score += chBoost
+                reasons += YtReason(YtReasonKind.OFTEN_WATCHED, item.channelName)
+            }
+            YtConsumptionRanker.topicMatch(item, signals.consumption)?.let { (word, boost) ->
+                score += boost
+                reasons += YtReason(YtReasonKind.CONSUMED_TOPIC, word)
+            }
+        } else {
+            val views = key?.let { signals.channelViews[it] } ?: 0
+            if (views >= 3) {
+                // a channel watched often goes up, but less with each more video
+                score += (0.15 * ln(views.toDouble())).coerceAtMost(0.5)
+                reasons += YtReason(YtReasonKind.OFTEN_WATCHED, item.channelName)
+            }
         }
         if (item.uploadedMs > 0 && signals.nowMs - item.uploadedMs in 0..FRESH_DAYS * DAY_MS) {
             score += 0.2

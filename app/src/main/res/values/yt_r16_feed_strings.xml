@@ -8,4 +8,8 @@
     <!-- Feed-Regler: hide what was watched -->
     <string name="yt_feed_hide_seen">Hide watched</string>
     <string name="yt_feed_hide_seen_note" formatted="false">For all home screens and the Subscriptions tab: videos watched to 90 % or to the last 30 seconds disappear. Started videos stay.</string>
+    <!-- Feed-Regler: reversible consumption-aware ranking -->
+    <string name="yt_feed_consumption_ranking">Rank by watch habits</string>
+    <string name="yt_feed_consumption_ranking_note">Prioritises channels, recurring title topics and related videos you genuinely watch often. Turn off anytime to restore the previous ranking.</string>
+    <string name="yt_feed_reason_consumed_topic">Matches “%1$s” from your watch history</string>
 </resources>

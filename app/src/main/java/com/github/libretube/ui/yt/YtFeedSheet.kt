@@ -171,6 +171,7 @@ fun ytReasonText(reason: YtReason): String {
         YtReasonKind.SPACED -> stringResource(R.string.yt_feed_reason_spaced, channel)
         YtReasonKind.NEW_ON_TOP -> stringResource(R.string.yt_feed_reason_new_on_top)
         YtReasonKind.FOCUS -> stringResource(R.string.yt_feed_reason_focus, reason.detail.orEmpty(), reason.extra.orEmpty())
+        YtReasonKind.CONSUMED_TOPIC -> stringResource(R.string.yt_feed_reason_consumed_topic, reason.detail.orEmpty())
     }
 }
 
@@ -512,6 +513,12 @@ private fun SheetBody(palette: YtPalette, preview: () -> YtFeedInput, onClose: (
                 Choice(palette, stringResource(R.string.yt_feed_order_newest), rules.order == YtFeedOrder.NEWEST) { edit { it.copy(order = YtFeedOrder.NEWEST) } }
                 Choice(palette, stringResource(R.string.yt_feed_order_popular), rules.order == YtFeedOrder.POPULAR) { edit { it.copy(order = YtFeedOrder.POPULAR) } }
             }
+            Chips {
+                Toggle(palette, stringResource(R.string.yt_feed_consumption_ranking), personal.consumptionRanking, "yt_feed_consumption_ranking") { v ->
+                    YtFeed.updatePersonal { it.copy(consumptionRanking = v) }
+                }
+            }
+            Note(palette, stringResource(R.string.yt_feed_consumption_ranking_note))
 
             Section(palette, stringResource(R.string.yt_feed_diversity))
             Label(palette, stringResource(R.string.yt_feed_per_channel))

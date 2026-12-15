@@ -101,7 +101,13 @@ object YtFreshTop {
     /** How far down the unseen videos are looked through for one place, so the order keeps its sense. */
     private const val LOOK = 40
 
-    fun apply(list: List<YtRanked>, seen: YtSeenMemory, size: Int = TOP, perChannel: Int = 2): List<YtRanked> {
+    fun apply(
+        list: List<YtRanked>,
+        seen: YtSeenMemory,
+        size: Int = TOP,
+        perChannel: Int = 2,
+        avoidSourceRun: Boolean = true,
+    ): List<YtRanked> {
         if (seen.isEmpty || list.isEmpty() || size <= 0) return list
         val pool = list.filterTo(ArrayList()) { !seen.contains(it.item) }
         if (pool.isEmpty()) return list
@@ -115,7 +121,7 @@ object YtFreshTop {
         }
 
         fun sourceRun(candidate: YtRanked): Boolean =
-            top.size >= 2 && top[top.size - 1].item.source == candidate.item.source && top[top.size - 2].item.source == candidate.item.source
+            avoidSourceRun && top.size >= 2 && top[top.size - 1].item.source == candidate.item.source && top[top.size - 2].item.source == candidate.item.source
 
         while (top.size < size && pool.isNotEmpty()) {
             val window = pool.take(LOOK)
