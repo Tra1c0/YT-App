@@ -285,16 +285,28 @@ object YtFeed {
      */
     fun loadExtras(context: Context, force: Boolean = false) {
         val personal = profileFlow.value.personal
+        val consumption = signalsFlow.value.consumption
         val baseRules = rules()
         val rules = if (personal.consumptionRanking) {
-            YtConsumptionRanker.effectiveWeights(baseRules, signalsFlow.value.consumption)
+            YtConsumptionRanker.effectiveWeights(baseRules, consumption)
         } else {
             baseRules
         }
-        val topics = if (rules.weight(YtFeedSource.TOPICS) > 0) rules.topics.take(YtFeedRules.MAX_TOPICS) else emptyList()
+        val manualTopics = if (rules.weight(YtFeedSource.TOPICS) > 0) rules.topics.take(YtFeedRules.MAX_TOPICS) else emptyList()
+        val signedInHome = personal.consumptionRanking &&
+            rules.weight(YtFeedSource.RELATED) > 0 &&
+            com.github.libretube.ui.yt.account.YtAccount.signedIn
+        val round = if (force) turn else 0
+        // When no manual legacy topics are set, auto-search top recurring consumed topics for fresh discovery
+        val autoTopics = if (personal.consumptionRanking && manualTopics.isEmpty() && rules.weight(YtFeedSource.TOPICS) > 0) {
+            YtConsumptionRanker.pickAutoTopicQueries(consumption, round).map { YtTopic(it, weight = 3) }
+        } else {
+            emptyList()
+        }
+        val topics = if (manualTopics.isNotEmpty()) manualTopics else autoTopics
         val related = rules.weight(YtFeedSource.RELATED) > 0
         val live = rules.weight(YtFeedSource.LIVE) > 0
-        val key = "${topics.joinToString("|") { it.query }}#$related#$live#${personal.consumptionRanking}"
+        val key = "${topics.joinToString("|") { it.query }}#$related#$live#${personal.consumptionRanking}#$signedInHome"
         val now = System.currentTimeMillis()
         // the user's own topics keep their own cache: loaded again on a pull or new keywords
         loadTopics(force)
@@ -304,7 +316,6 @@ object YtFeed {
         extrasJob?.cancel()
         val app = context.applicationContext
         // a forced reload takes another part of each search and of the history than the last one
-        val round = if (force) turn else 0
         extrasJob = scope.launch {
             val found = HashMap<String, StreamItem>()
             val lists = withContext(Dispatchers.IO) {
@@ -312,7 +323,18 @@ object YtFeed {
                     val topicLists = topics.map { topic ->
                         async { withTimeoutOrNull(LOAD_TIMEOUT_MS) { searchTopic(topic, round) }.orEmpty() }
                     }
-                    val relatedList = async { if (related) withTimeoutOrNull(LOAD_TIMEOUT_MS * 2) { loadRelated(round) }.orEmpty() else emptyList() }
+                    val relatedList = async {
+                        if (related) withTimeoutOrNull(LOAD_TIMEOUT_MS * 2) { loadRelated(round) }.orEmpty() else emptyList()
+                    }
+                    val homeList = async {
+                        if (signedInHome) {
+                            withTimeoutOrNull(LOAD_TIMEOUT_MS) {
+                                com.github.libretube.ui.yt.account.YtAccount.homeFeed()
+                            }.orEmpty()
+                        } else {
+                            emptyList()
+                        }
+                    }
                     val liveList = async {
                         if (!live) {
                             emptyList()
@@ -324,7 +346,24 @@ object YtFeed {
                             }.orEmpty()
                         }
                     }
-                    Triple(topicLists.awaitAll(), relatedList.await(), liveList.await())
+                    val homePairs = homeList.await().map { it to (null as String?) }
+                    val relPairs = relatedList.await()
+                    // Interleave signed-in YouTube Home candidates with local watch-history related videos
+                    val mergedRelated = buildList(homePairs.size + relPairs.size) {
+                        val seenIds = HashSet<String>()
+                        val maxSize = maxOf(homePairs.size, relPairs.size)
+                        for (i in 0 until maxSize) {
+                            homePairs.getOrNull(i)?.let { pair ->
+                                val id = pair.first.url?.toID()
+                                if (id != null && seenIds.add(id)) add(pair)
+                            }
+                            relPairs.getOrNull(i)?.let { pair ->
+                                val id = pair.first.url?.toID()
+                                if (id != null && seenIds.add(id)) add(pair)
+                            }
+                        }
+                    }
+                    Triple(topicLists.awaitAll(), mergedRelated, liveList.await())
                 }
             }
             val (topicLists, relatedList, liveList) = lists
@@ -666,8 +705,9 @@ fun rememberYtFeed(input: YtFeedInput): List<StreamItem>? {
     val pools by YtFeed.topicPools.collectAsState()
     val session by YtTopicSession.current.collectAsState()
     val seenLedger by com.github.libretube.util.YtSeenLedger.entries.collectAsState()
+    val account by com.github.libretube.ui.yt.account.YtAccount.state.collectAsState()
     val rules = profile.rulesFor(intent ?: YtIntent.BROWSE)
-    LaunchedEffect(rules.topics, rules.weights, profile.personal.consumptionRanking, signals.consumption.hasHistory) {
+    LaunchedEffect(rules.topics, rules.weights, profile.personal.consumptionRanking, signals.consumption.hasHistory, account != null) {
         YtFeed.loadExtras(context)
     }
     // the user's own topics: a new topic, keyword, share or session loads what is missing

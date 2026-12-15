@@ -26,6 +26,17 @@ class YtSeenMemory(val refreshes: List<YtSeenRefresh> = emptyList()) {
     fun contains(item: YtFeedItem): Boolean =
         item.id in ids || key(item.channelName ?: item.channelId, item.title)?.let { it in keys } == true
 
+    /** In how many remembered refreshes this video appeared on top (for impression fatigue). */
+    fun appearances(item: YtFeedItem): Int {
+        if (refreshes.isEmpty()) return 0
+        val k = key(item.channelName ?: item.channelId, item.title)
+        return refreshes.count { refresh ->
+            refresh.items.any { seen ->
+                seen.id == item.id || (k != null && key(seen.channel, seen.title) == k)
+            }
+        }
+    }
+
     /** [top] (only its first [TOP]) as the newest refresh at [nowMs]; the oldest beyond [KEEP] is forgotten. */
     fun remember(top: List<YtSeen>, nowMs: Long): YtSeenMemory {
         val cut = top.distinctBy { it.id }.take(TOP)

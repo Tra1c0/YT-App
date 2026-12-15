@@ -10,6 +10,7 @@ import android.webkit.WebStorage
 import androidx.activity.ComponentActivity
 import androidx.core.content.edit
 import com.github.libretube.LibreTubeApp
+import com.github.libretube.api.obj.StreamItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -116,6 +117,35 @@ object YtAccount {
         }
         _state.value = info
         info
+    }
+
+    /**
+     * Reads signed-in YouTube Home recommendations (FEwhat_to_watch) as candidate videos for the
+     * local feed engine. Returns empty when signed out or on any network error; respects [epoch].
+     */
+    suspend fun homeFeed(): List<StreamItem> = withContext(Dispatchers.IO) {
+        if (!signedIn) return@withContext emptyList()
+        val startEpoch = epoch
+        val cookies = session() ?: return@withContext emptyList()
+        runCatching {
+            val api = YtInnerTube(cookies) { renewed ->
+                if (epoch == startEpoch) saveSession(renewed)
+            }
+            if (!api.prepare()) return@withContext emptyList()
+            api.homeFeed().map { v ->
+                StreamItem(
+                    url = "/watch?v=${v.id}",
+                    type = StreamItem.TYPE_STREAM,
+                    title = v.title,
+                    thumbnail = v.thumbnail,
+                    uploaderName = v.channel,
+                    uploaderUrl = v.channelId?.let { "/channel/$it" },
+                    duration = v.seconds,
+                    views = v.views,
+                    isShort = false,
+                )
+            }
+        }.getOrDefault(emptyList())
     }
 
     /** Signs out: forgets the session here and ends it at YouTube. */

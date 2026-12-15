@@ -12,4 +12,6 @@
     <string name="yt_feed_consumption_ranking">Nach Sehgewohnheit ordnen</string>
     <string name="yt_feed_consumption_ranking_note">Bevorzugt Kanäle, Themen und ähnliche Videos, die du wirklich oft und lange schaust. Ausschalten stellt sofort die alte Sortierung wieder her.</string>
     <string name="yt_feed_reason_consumed_topic">Passt zu „%1$s“ aus deinem Verlauf</string>
+    <string name="yt_feed_reason_community_hit">Kommt in der Community besonders gut an</string>
+    <string name="yt_feed_reason_discovery">Entdeckung passend zu deinem Verlauf</string>
 </resources>

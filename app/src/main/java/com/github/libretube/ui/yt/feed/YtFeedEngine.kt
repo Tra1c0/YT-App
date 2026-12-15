@@ -77,6 +77,12 @@ enum class YtReasonKind {
 
     /** Matches a recurring topic keyword from videos the user frequently watched ([YtConsumptionRanker]). */
     CONSUMED_TOPIC,
+
+    /** External community breakout signal (high velocity / outperforming its channel median). */
+    COMMUNITY_HIT,
+
+    /** Quality discovery item interleaved to broaden the feed beyond familiar channels. */
+    DISCOVERY,
 }
 
 /** One reason; [detail] is the source name, topic, title or word it is about, [extra] a second word (FOCUS: the keyword). */
@@ -143,7 +149,12 @@ object YtFeedEngine {
         topics: List<YtTopicPool> = emptyList(),
     ): List<YtRanked> {
         val useConsumption = personal.consumptionRanking && signals.consumption.hasHistory
-        val effectiveRules = if (useConsumption) YtConsumptionRanker.effectiveWeights(rules, signals.consumption) else rules
+        val defaultBrowse = YtConsumptionRanker.isDefaultBrowseMix(rules)
+        val effectiveRules = if (useConsumption) {
+            YtConsumptionRanker.effectiveWeights(rules, signals.consumption, items, signals.chosenChart)
+        } else {
+            rules
+        }
         val never = YtFeedRules.cleanWords(personal.neverWords).map { it.lowercase() }
         val wanted = YtFeedRules.cleanWords(effectiveRules.includeWords).map { it.lowercase() }
 
@@ -156,13 +167,23 @@ object YtFeedEngine {
             if (before == null || effectiveRules.weight(item.source) > effectiveRules.weight(before.source)) kept[item.id] = item
         }
 
-        // 2. each source on its own
-        val bySource = kept.values.groupBy { it.source }.mapValues { (_, list) ->
-            list.map { score(it, effectiveRules, personal, signals, wanted) }.let { sortSource(it, effectiveRules) }
+        val feedContext = if (useConsumption) {
+            YtConsumptionRanker.buildFeedContext(kept.values.toList(), signals.nowMs)
+        } else {
+            null
         }
 
-        // 3. mixed by weight
-        val mixed = mix(bySource, effectiveRules)
+        // 2. & 3. score & combine: in default Browse with consumption ranking, use score-first
+        // unified ranking + 80/20 discovery interleave so weak charts never leapfrog strong hits
+        val mixed = if (useConsumption && defaultBrowse && effectiveRules.order == YtFeedOrder.MIXED) {
+            val scored = kept.values.map { score(it, effectiveRules, personal, signals, wanted, feedContext) }
+            YtConsumptionRanker.rankWithExploration(scored, signals.consumption)
+        } else {
+            val bySource = kept.values.groupBy { it.source }.mapValues { (_, list) ->
+                list.map { score(it, effectiveRules, personal, signals, wanted, feedContext) }.let { sortSource(it, effectiveRules) }
+            }
+            mix(bySource, effectiveRules)
+        }
 
         // 5. watched to the end goes last (split before the diversity pass, so it never waits for them)
         val (fresh, watched) = if (effectiveRules.watched == YtWatchedMode.LAST) {
@@ -271,7 +292,14 @@ object YtFeedEngine {
         return rules.learnMinMinutes > 0 && item.durationSec >= rules.learnMinMinutes * 60L
     }
 
-    private fun score(item: YtFeedItem, rules: YtFeedRules, personal: YtFeedPersonal, signals: YtFeedSignals, wanted: List<String>): YtRanked {
+    private fun score(
+        item: YtFeedItem,
+        rules: YtFeedRules,
+        personal: YtFeedPersonal,
+        signals: YtFeedSignals,
+        wanted: List<String>,
+        feedContext: YtFeedContext? = null,
+    ): YtRanked {
         val reasons = ArrayList<YtReason>(4)
         when (item.source) {
             YtFeedSource.TOPICS -> reasons += YtReason(YtReasonKind.TOPIC, item.topic)
@@ -306,16 +334,36 @@ object YtFeedEngine {
             score += 0.4
             reasons += YtReason(YtReasonKind.HEARTED)
         }
+        val progress = signals.watched[item.id] ?: 0f
         if (personal.consumptionRanking && signals.consumption.hasHistory) {
             val chBoost = YtConsumptionRanker.channelScore(item, signals.consumption)
+            val chPenalty = YtConsumptionRanker.channelPenaltyOf(item, signals.consumption)
             if (chBoost > 0.0) {
                 score += chBoost
                 reasons += YtReason(YtReasonKind.OFTEN_WATCHED, item.channelName)
             }
-            YtConsumptionRanker.topicMatch(item, signals.consumption)?.let { (word, boost) ->
-                score += boost
-                reasons += YtReason(YtReasonKind.CONSUMED_TOPIC, word)
+            if (chPenalty > 0.0) {
+                score -= chPenalty
             }
+            val topicHit = YtConsumptionRanker.topicMatch(item, signals.consumption, feedContext)
+            if (topicHit != null) {
+                score += topicHit.second
+                reasons += YtReason(YtReasonKind.CONSUMED_TOPIC, topicHit.first)
+            }
+            if (feedContext != null) {
+                val community = YtConsumptionRanker.communityScore(item, feedContext, signals.consumption)
+                score += community.boost
+                if (community.isCommunityHit) {
+                    reasons += YtReason(YtReasonKind.COMMUNITY_HIT)
+                }
+            }
+            val strongPersonal = chBoost > 0.0 || topicHit != null
+            score += YtConsumptionRanker.freshnessScore(item, signals.nowMs, strongPersonal)
+            if (item.uploadedMs > 0 && signals.nowMs - item.uploadedMs in 0..FRESH_DAYS * DAY_MS) {
+                reasons += YtReason(YtReasonKind.FRESH)
+            }
+            score += YtConsumptionRanker.lengthFitScore(item, signals.consumption)
+            score -= YtConsumptionRanker.fatiguePenalty(signals.seen.appearances(item), progress)
         } else {
             val views = key?.let { signals.channelViews[it] } ?: 0
             if (views >= 3) {
@@ -323,12 +371,11 @@ object YtFeedEngine {
                 score += (0.15 * ln(views.toDouble())).coerceAtMost(0.5)
                 reasons += YtReason(YtReasonKind.OFTEN_WATCHED, item.channelName)
             }
+            if (item.uploadedMs > 0 && signals.nowMs - item.uploadedMs in 0..FRESH_DAYS * DAY_MS) {
+                score += 0.2
+                reasons += YtReason(YtReasonKind.FRESH)
+            }
         }
-        if (item.uploadedMs > 0 && signals.nowMs - item.uploadedMs in 0..FRESH_DAYS * DAY_MS) {
-            score += 0.2
-            reasons += YtReason(YtReasonKind.FRESH)
-        }
-        val progress = signals.watched[item.id] ?: 0f
         if (progress >= STARTED && progress < WATCHED && item.source != YtFeedSource.CONTINUE) {
             score += 0.2
             reasons += YtReason(YtReasonKind.STARTED)

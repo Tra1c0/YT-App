@@ -172,6 +172,8 @@ fun ytReasonText(reason: YtReason): String {
         YtReasonKind.NEW_ON_TOP -> stringResource(R.string.yt_feed_reason_new_on_top)
         YtReasonKind.FOCUS -> stringResource(R.string.yt_feed_reason_focus, reason.detail.orEmpty(), reason.extra.orEmpty())
         YtReasonKind.CONSUMED_TOPIC -> stringResource(R.string.yt_feed_reason_consumed_topic, reason.detail.orEmpty())
+        YtReasonKind.COMMUNITY_HIT -> stringResource(R.string.yt_feed_reason_community_hit)
+        YtReasonKind.DISCOVERY -> stringResource(R.string.yt_feed_reason_discovery)
     }
 }
 

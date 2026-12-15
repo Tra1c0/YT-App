@@ -177,6 +177,9 @@ internal class YtInnerTube(cookies: String, private val onCookies: (String) -> U
     fun likeStatus(videoId: String): String? =
         (post("next") { put("videoId", videoId) }.find("likeStatus") as? JsonPrimitive)?.contentOrNull
 
+    /** Signed-in YouTube Home feed candidates (FEwhat_to_watch) for local ranking. */
+    fun homeFeed(): List<YtHomeVideo> = browse("FEwhat_to_watch").homeVideos()
+
     fun logout() {
         execute(Request.Builder().url("$ORIGIN/logout").session().get().build())
     }
@@ -213,6 +216,17 @@ internal class YtInnerTube(cookies: String, private val onCookies: (String) -> U
 
 /** A channel of the account's subscriptions. */
 internal data class YtChannel(val id: String, val name: String, val avatar: String?, val verified: Boolean)
+
+/** A candidate video from the signed-in YouTube Home feed (FEwhat_to_watch). */
+internal data class YtHomeVideo(
+    val id: String,
+    val title: String,
+    val channel: String?,
+    val channelId: String?,
+    val thumbnail: String?,
+    val seconds: Long?,
+    val views: Long?,
+)
 
 /** A video of one of the account's lists. */
 internal data class YtVideo(
@@ -354,4 +368,89 @@ internal fun JsonElement.playlists(): List<YtPlaylistRef> {
     // watch later and liked videos come separately; mixes are generated, not saved
     return out.filter { (id, _) -> id != "WL" && id != "LL" && !id.startsWith("RD") }
         .map { (id, title) -> YtPlaylistRef(id, title) }
+}
+
+
+/** Parses compact or full view counts in English and German ("1.2M views", "1,2 Mio. Aufrufe", "850 Tsd.", "12.345"). */
+internal fun parseViewCount(text: String?): Long? {
+    if (text.isNullOrBlank()) return null
+    val lower = text.lowercase(Locale.ROOT)
+    val match = Regex("(\\d+(?:[.,]\\d+)*)\\s*(mrd|bn|b|mio|m|tsd|k)?").find(lower) ?: return null
+    val rawNum = match.groupValues[1]
+    val suffix = match.groupValues[2]
+    val mult = when (suffix) {
+        "mrd", "bn", "b" -> 1_000_000_000.0
+        "mio", "m" -> 1_000_000.0
+        "tsd", "k" -> 1_000.0
+        else -> 1.0
+    }
+    val value = if (mult > 1.0) {
+        rawNum.replace(',', '.').toDoubleOrNull()
+    } else {
+        // Without suffix, dots/commas are thousands separators ("12.345" or "12,345")
+        rawNum.replace(".", "").replace(",", "").toDoubleOrNull()
+    } ?: return null
+    return (value * mult).toLong().takeIf { it > 0L }
+}
+
+/** Extracts regular (non-Short) home feed candidates from a FEwhat_to_watch browse response. */
+internal fun JsonElement.homeVideos(): List<YtHomeVideo> {
+    val out = LinkedHashMap<String, YtHomeVideo>()
+    for (key in listOf("videoRenderer", "gridVideoRenderer")) {
+        for (renderer in findAll(key)) {
+            val obj = renderer as? JsonObject ?: continue
+            val id = obj.str("videoId") ?: continue
+            val title = obj["title"].text()?.takeIf { it.isNotBlank() } ?: continue
+            if ((obj["isPlayable"] as? JsonPrimitive)?.booleanOrNull == false) continue
+            val byline = obj["shortBylineText"] ?: obj["ownerText"] ?: obj["longBylineText"]
+            val seconds = obj.str("lengthSeconds")?.toLongOrNull() ?: obj["lengthText"].text()?.let(::parseDuration)
+            val views = parseViewCount(obj["viewCountText"].text() ?: obj["shortViewCountText"].text())
+            out.putIfAbsent(
+                id,
+                YtHomeVideo(
+                    id = id,
+                    title = title,
+                    channel = byline.text(),
+                    channelId = byline.find("browseEndpoint").str("browseId")?.takeIf { YtInnerTube.CHANNEL_ID.matches(it) },
+                    thumbnail = renderer.thumbnail() ?: "https://i.ytimg.com/vi/$id/hqdefault.jpg",
+                    seconds = seconds,
+                    views = views,
+                ),
+            )
+        }
+    }
+    for (renderer in findAll("lockupViewModel")) {
+        val obj = renderer as? JsonObject ?: continue
+        if (obj.str("contentType")?.contains("VIDEO") != true) continue
+        val id = obj.str("contentId") ?: continue
+        val meta = obj.find("lockupMetadataViewModel")
+        val title = (meta as? JsonObject)?.get("title").text()?.takeIf { it.isNotBlank() } ?: continue
+        val metadataRows = (meta.find("metadataRows") as? JsonArray).orEmpty()
+        val parts = metadataRows.flatMap { row ->
+            ((row as? JsonObject)?.get("metadataParts") as? JsonArray).orEmpty()
+        }
+        val channel = (parts.firstOrNull() as? JsonObject)?.get("text").text()
+        val views = parts.drop(1).firstNotNullOfOrNull { part ->
+            val t = (part as? JsonObject)?.get("text").text()
+            if (t != null && (t.contains("view", ignoreCase = true) || t.contains("aufruf", ignoreCase = true))) {
+                parseViewCount(t)
+            } else {
+                null
+            }
+        }
+        val seconds = (obj.find("thumbnailBadgeViewModel") as? JsonObject)?.get("text").text()?.let(::parseDuration)
+        out.putIfAbsent(
+            id,
+            YtHomeVideo(
+                id = id,
+                title = title,
+                channel = channel,
+                channelId = obj.find("browseEndpoint").str("browseId")?.takeIf { YtInnerTube.CHANNEL_ID.matches(it) },
+                thumbnail = renderer.thumbnail() ?: "https://i.ytimg.com/vi/$id/hqdefault.jpg",
+                seconds = seconds,
+                views = views,
+            ),
+        )
+    }
+    return out.values.toList()
 }

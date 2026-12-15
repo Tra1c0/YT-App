@@ -12,4 +12,6 @@
     <string name="yt_feed_consumption_ranking">Rank by watch habits</string>
     <string name="yt_feed_consumption_ranking_note">Prioritises channels, recurring title topics and related videos you genuinely watch often. Turn off anytime to restore the previous ranking.</string>
     <string name="yt_feed_reason_consumed_topic">Matches “%1$s” from your watch history</string>
+    <string name="yt_feed_reason_community_hit">Performing strongly in the community</string>
+    <string name="yt_feed_reason_discovery">Discovery matching your watch habits</string>
 </resources>
