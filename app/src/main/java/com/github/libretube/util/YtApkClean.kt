@@ -121,10 +121,13 @@ object YtApkClean {
 
     // ---------------------------------------------------------------- access
 
-    /** Whether YT may read and delete other apps' files in shared storage. */
+    /**
+     * Whether YT has the storage access it uses on this Android version. On Android 11+, YT uses
+     * Scoped Storage (app cache + MediaStore) without requesting MANAGE_EXTERNAL_STORAGE.
+     */
     fun hasAccess(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
+            true
         } else {
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
                 PackageManager.PERMISSION_GRANTED
@@ -136,17 +139,8 @@ object YtApkClean {
         Manifest.permission.WRITE_EXTERNAL_STORAGE,
     )
 
-    /** Android 11+: the system page with YT's own "All files access" switch (or the list of apps). */
-    fun accessIntent(context: Context): Intent? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val own = Intent(
-            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-            "package:${context.packageName}".toUri()
-        )
-        if (own.resolveActivity(context.packageManager) != null) return own
-        val list = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-        return list.takeIf { it.resolveActivity(context.packageManager) != null }
-    }
+    /** Android 11+ no longer requests All Files Access; returns null. */
+    fun accessIntent(context: Context): Intent? = null
 
     // ---------------------------------------------------------------- scan
 
