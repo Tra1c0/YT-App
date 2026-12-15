@@ -774,7 +774,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   (use `default`, the plain image is much lighter), `screens`, `test_video`, `gestures`, `pip`,
   `float`, `lock`, … Script `scripts/crash-check.sh`, gesture checks `scripts/gestures/*.sh`
   (helpers `lib.sh`; `a.sh`…`e.sh` per package, `search.sh`, `shorts.sh`), wave check
-  `scripts/wave-check.py`, test video `scripts/fixtures/yt-test.mp4`. Emulator-only test hooks:
+  `scripts/wave-check.py`, test video generated on demand via `ffmpeg` in `scripts/crash-check.sh`. Emulator-only test hooks:
   `app/src/debug/java/com/github/libretube/ui/yt/YtTestHooks.kt` reads the per-package debug
   `Yt*TestHooks.kt` (release builds use a no-op stub in `app/src/release/`); `Y/YtTestTag.kt` exposes test
   tags as resource-ids for uiautomator.

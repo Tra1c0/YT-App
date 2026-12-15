@@ -203,11 +203,26 @@ trap 'kill "$ANR_WATCH" 2>/dev/null || true' EXIT
 # the local test video: into the app's private files after its first start (pm clear wipes them,
 # so once per design), with the owner and SELinux label of the app's own files, so the app reads
 # it like one of its downloads. Needs adb root, which the emulator images allow.
-TEST_VIDEO_SRC="scripts/fixtures/yt-test.mp4"
+TEST_VIDEO_SRC="${YT_TEST_VIDEO_SRC:-/tmp/yt-test.mp4}"
 TEST_VIDEO=""
+ensure_test_video() {
+  [ -f "$TEST_VIDEO_SRC" ] && return 0
+  if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "::warning::ffmpeg not found and $TEST_VIDEO_SRC missing: no test video"
+    return 1
+  fi
+  ffmpeg -nostdin -loglevel error -y \
+    -f lavfi -i "testsrc2=size=640x360:rate=15:duration=180" \
+    -f lavfi -i "sine=frequency=440:duration=180" \
+    -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -shortest \
+    "$TEST_VIDEO_SRC"
+}
 push_test_video() {
   local dir="/data/user/0/$PKG/files" ref owner label
   TEST_VIDEO=""
+  if ! ensure_test_video; then
+    return 1
+  fi
   if ! is_root; then
     # adbd restarts for root, which ends the running log capture: start it again, appending
     if ! get_root; then
