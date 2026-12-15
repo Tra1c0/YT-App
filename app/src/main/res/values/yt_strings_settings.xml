@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_0_strings.xml -->
+    <string name="yt_interaction">Gestures &amp; interaction</string>
+    <string name="yt_interaction_summary">Mini player, minimizing, player gestures, home, news and comments</string>
+    <string name="yt_haptics">Custom haptics</string>
+    <string name="yt_haptics_summary">Each design’s own vibration patterns</string>
+
+    <!-- merged from yt_r12_updater_strings.xml -->
+    <string name="yt_update_connecting">Connecting…</string>
+    <string name="yt_update_progress">%1$s of %2$s MB · %3$d%%</string>
+    <string name="yt_update_progress_unknown">%1$s MB</string>
+    <string name="yt_update_verifying">Checking the download…</string>
+    <string name="yt_update_installing">Installing…</string>
+    <string name="yt_update_confirm">Please confirm the installation.</string>
+    <string name="yt_update_install">Install</string>
+    <string name="yt_update_in_background">In background</string>
+    <string name="yt_update_retry">Try again</string>
+    <string name="yt_update_allow">Allow</string>
+    <string name="yt_update_allow_hint">To update itself, YT needs permission to install apps. Allow it in the settings, then come back here.</string>
+    <string name="yt_update_error_download">Download failed: %1$s</string>
+    <string name="yt_update_error_size">The download is incomplete and was deleted.</string>
+    <string name="yt_update_error_checksum">The download is damaged (checksum mismatch) and was deleted.</string>
+    <string name="yt_update_error_package">The file is not an update of this app and was deleted.</string>
+    <string name="yt_update_error_signature">The APK is not signed with this app\'s key and was deleted.</string>
+    <string name="yt_update_error_no_permission">YT is not allowed to install apps.</string>
+    <string name="yt_update_error_install">Installation failed: %1$s</string>
+    <string name="yt_update_error_aborted">Installation cancelled.</string>
+    <string name="yt_update_installing_hint">Installing… If Play Protect checks the app, wait for the result and tap “Install” there.</string>
+    <string name="yt_update_retrying">New attempt (%1$d of %2$d)… Confirm with “Update” in a moment.</string>
+    <string name="yt_update_retrying_play_protect">Play Protect interrupted the installation. New attempt (%1$d of %2$d)…</string>
+    <string name="yt_update_system_installer">Android\'s installer takes over. Tap “Install” or “Update” there; YT reopens afterwards via a notification.</string>
+    <string name="yt_update_open_installer">Open with Android installer</string>
+    <string name="yt_update_channel_name">Update installation</string>
+    <string name="yt_update_channel_description">Confirming an update and reopening YT after it</string>
+    <string name="yt_update_ready_title">YT update ready – tap to install</string>
+    <string name="yt_update_done_title">YT was updated – tap to open</string>
+
+    <!-- merged from yt_r16_diag_strings.xml -->
+    <string name="yt_crash_title">YT crashed last time</string>
+    <string name="yt_crash_message">A report was saved on this device only. Copy it and send it along to help fix the crash.</string>
+    <string name="yt_crash_copy">Copy report</string>
+    <string name="yt_diag_share">Share</string>
+    <string name="yt_diag_close">Close</string>
+    <string name="yt_diag_title">Diagnosis</string>
+    <string name="yt_diag_summary">Build, update, network and last crash as text to copy</string>
+    <string name="yt_diag_copy">Copy</string>
+    <string name="yt_diag_crashes">Crash reports</string>
+
+    <!-- merged from yt_r18_battery_strings.xml -->
+    <string name="yt_battery_category">Battery</string>
+    <string name="yt_battery_quality">Lower quality on low battery</string>
+    <string name="yt_battery_quality_summary">Below the threshold (not charging) the video plays at a lower resolution and at most 30 fps. The full quality is back 5 % above it or on the charger (unless battery saver keeps it, see below). A quality you pick in the player wins until the next video. Also in the Shorts feed; not for downloads (they have only one quality). With 720p, 60 fps videos play at 480p: their 720p exists only at 60 fps.</string>
+    <string name="yt_battery_threshold">Battery threshold</string>
+    <string name="yt_battery_cap">Resolution on low battery</string>
+    <string name="yt_battery_power_save">Also in battery saver</string>
+    <string name="yt_battery_power_save_summary">Lower the quality while the system\'s battery saver is on, whatever the battery level, on the charger too.</string>
+    <string name="yt_battery_cue">Battery cue in the player</string>
+    <string name="yt_battery_cue_summary">At 20, 15, 10 and 5 % the video moves in briefly and shows the level\'s colour around it, with a vibration of its own per level (only with \"Custom haptics\" on).</string>
+    <string name="yt_battery_percent_15">15 %</string>
+    <string name="yt_battery_percent_20">20 %</string>
+    <string name="yt_battery_percent_30">30 %</string>
+    <string name="yt_battery_res_360">360p</string>
+    <string name="yt_battery_res_480">480p</string>
+    <string name="yt_battery_res_720">720p (60 fps videos: 480p)</string>
+    <string name="yt_battery_cap_now">Battery limit: %1$dp · %2$d fps</string>
+
+    <!-- merged from yt_r18_storage_strings.xml -->
+    <string name="yt_storage_title">Storage</string>
+    <string name="yt_storage_summary">Clear cache, thumbnails and old update files</string>
+    <string name="yt_storage_computing">Calculating…</string>
+    <string name="yt_storage_total">The app uses %1$s in total</string>
+    <string name="yt_storage_total_unknown">Total size of the app unknown</string>
+    <string name="yt_storage_images">Thumbnails (image cache)</string>
+    <string name="yt_storage_web">Web cache (the sign-in stays)</string>
+    <string name="yt_storage_update">Old update files</string>
+    <string name="yt_storage_update_held">%1$s · the update being installed stays</string>
+    <string name="yt_storage_other">Other cache</string>
+    <string name="yt_storage_crash">Crash reports</string>
+    <plurals name="yt_storage_crash_detail">
+        <item quantity="one">%1$d report · %2$s</item>
+        <item quantity="other">%1$d reports · %2$s</item>
+    </plurals>
+    <string name="yt_storage_downloads">Downloads (not deleted here)</string>
+    <string name="yt_storage_clear">Clear</string>
+    <string name="yt_storage_open">Open</string>
+    <string name="yt_storage_clear_all">Clear everything unneeded</string>
+    <string name="yt_storage_clear_all_confirm">Delete thumbnails, web cache, old update files and other cache (%1$s)? Downloads, crash reports, subscriptions, playlists, history, settings and the sign-in stay.</string>
+    <string name="yt_storage_crash_confirm">Delete all crash reports?</string>
+    <string name="yt_storage_delete">Delete</string>
+    <string name="yt_storage_freed">%1$s freed</string>
+
+    <!-- merged from yt_r19_notes_strings.xml -->
+    <string name="yt_notes_fallback">New version available.</string>
+    <string name="yt_notes_build">Build %1$d</string>
+    <string name="yt_notes_details">Details</string>
+    <string name="yt_notes_details_hide">Hide details</string>
+    <string name="yt_notes_commit">Build %1$d · commit %2$s</string>
+    <string name="yt_notes_signed_by_you">Signed by you ✓</string>
+    <string name="yt_notes_signer_mismatch">⚠ Not signed with your key. YT checks the download and refuses a file signed by someone else.</string>
+    <string name="yt_notes_signer_unknown">⚠ Signer not stated. YT checks the download and refuses a file signed by someone else.</string>
+
+    <!-- merged from yt_r27_updnotify_strings.xml -->
+    <string name="yt_r27_updnotify_channel_name">YT updates</string>
+    <string name="yt_r27_updnotify_channel_description">Tells you once when a new YT build is out</string>
+    <string name="yt_r27_updnotify_title">YT build %1$d is out</string>
+    <string name="yt_r27_updnotify_action">Download now</string>
+    <string name="yt_r27_updnotify_title_setting">Notify about new versions</string>
+    <string name="yt_r27_updnotify_summary">Looks for a new build in the background, only with internet and enough battery</string>
+    <string name="yt_r27_updnotify_summary_blocked">Android does not let YT show notifications right now – allow them below</string>
+    <string name="yt_r27_updnotify_allow_title">Allow notifications</string>
+    <string name="yt_r27_updnotify_allow_permission">YT may not show notifications yet. Tap to allow.</string>
+    <string name="yt_r27_updnotify_allow_app">Notifications of YT are off in Android. Tap to open the setting.</string>
+    <string name="yt_r27_updnotify_allow_channel">The category “YT updates” is off in Android. Tap to open it.</string>
+    <string name="yt_r27_updnotify_interval_title">How often to check</string>
+    <string name="yt_r27_updnotify_every_3">Every 3 hours</string>
+    <string name="yt_r27_updnotify_every_6">Every 6 hours</string>
+    <string name="yt_r27_updnotify_every_12">Every 12 hours</string>
+    <string name="yt_r27_updnotify_every_24">Once a day</string>
+    <string name="yt_r27_updnotify_check_failed">The update check failed. Please try again later.</string>
+    <string name="yt_r27_guide_updnotify_t">Notification for new versions</string>
+    <string name="yt_r27_guide_updnotify_b">Every few hours YT looks for a new build in the background and tells you once with a notification. Tapping it opens the update window. No Google service needed.</string>
+    <string name="yt_r27_guide_where_updnotify">Settings → Notifications → Notify about new versions</string>
+
+    <!-- merged from yt_r30_push_strings.xml -->
+    <string name="yt_r30_notify_entry_summary">App updates and new videos of channels – set separately</string>
+    <string name="yt_r30_group_updates">App updates</string>
+    <string name="yt_r30_group_updates_summary">New YT builds. Independent of the video notifications further down.</string>
+    <string name="yt_r30_group_videos">New videos of channels</string>
+    <string name="yt_r30_group_videos_summary">New videos of your subscriptions. Off stops this check completely; app updates are not affected.</string>
+    <string name="yt_r30_group_videos_time">Time window for new videos</string>
+    <string name="yt_r30_channel_videos_name">New videos</string>
+    <string name="yt_r30_channel_videos_description">Tells you about new videos of subscribed channels</string>
+    <string name="yt_r30_channel_open_title">Open Android setting</string>
+    <string name="yt_r30_channel_updates_open_summary">Sound, vibration and display of the category “YT updates”</string>
+    <string name="yt_r30_channel_videos_open_summary">Sound, vibration and display of the category “New videos”</string>
+    <string name="yt_r30_push_registration_label">YT updates</string>
+    <string name="yt_r30_push_title">Instant push for new builds (UnifiedPush/ntfy)</string>
+    <string name="yt_r30_push_summary">Tells you about a new build right after it is out, through the ntfy app instead of Google. The push only starts the normal check.</string>
+    <string name="yt_r30_push_status_title">Push status</string>
+    <string name="yt_r30_push_status_none">No push distributor – tap to get ntfy</string>
+    <string name="yt_r30_push_status_found">Distributor found (%1$s), not registered yet – tap to try again</string>
+    <string name="yt_r30_push_status_failed">Registration failed – tap to try again</string>
+    <string name="yt_r30_push_status_registered">Registered with %1$s</string>
+    <string name="yt_r30_push_status_changed">Registered with %1$s – the push address changed: copy it again and replace the GitHub secret</string>
+    <string name="yt_r30_push_copy_title">Copy push address</string>
+    <string name="yt_r30_push_copy_summary">Store it once as the GitHub secret YT_PUSH_URL, then every build reports itself. Keep the address secret.</string>
+    <string name="yt_r30_push_copied_title">Push address copied</string>
+    <string name="yt_r30_push_copied_message">Next steps (only once):\n\n1. On github.com, open the repository Tra1c0/YT-App.\n2. Settings → Secrets and variables → Actions → “New repository secret”.\n3. Name: YT_PUSH_URL, Secret: paste the copied address, tap “Add secret”.\n\nFrom the next build on, the notification comes at once. The address works like a key: do not share it.</string>
+    <string name="yt_r30_push_none_title">No push distributor</string>
+    <string name="yt_r30_push_none_message">For the instant push, YT needs a UnifiedPush distributor app, for example ntfy (free, without Google). After installing it, come back here: YT then registers.\n\nOn Xiaomi phones, allow autostart for ntfy and set its battery saver to “No restrictions”, or pushes arrive late.</string>
+    <string name="yt_r30_push_none_get">Get ntfy</string>
+    <string name="yt_r30_guide_push_t">Instant push for new builds</string>
+    <string name="yt_r30_guide_push_b">With the ntfy app, a new build reports itself at once instead of at the next check. Copy the push address once and store it as the GitHub secret YT_PUSH_URL. Without push, YT checks a few extra times while a build is running.</string>
+    <string name="yt_r30_guide_where_push">Settings → Notifications → App updates</string>
+    <string name="yt_r30_guide_videos_t">Notifications for new videos</string>
+    <string name="yt_r30_guide_videos_b">Separate from the app updates: own switch, own category “New videos” in Android. Off stops checking the subscriptions completely.</string>
+    <string name="yt_r30_guide_where_videos">Settings → Notifications → New videos of channels</string>
+
+    <!-- merged from yt_r32_apkclean_strings.xml -->
+    <string name="yt_apkclean_title">Old YT installation files</string>
+    <string name="yt_apkclean_searching">Searching…</string>
+    <string name="yt_apkclean_access_line">To find APKs saved by the browser, YT needs “All files access”.</string>
+    <string name="yt_apkclean_access_line_legacy">To find APKs in the Download folder, YT needs access to storage.</string>
+    <string name="yt_apkclean_access_button">Allow access</string>
+    <string name="yt_apkclean_none">No old YT files found</string>
+    <string name="yt_apkclean_build">Build %1$d</string>
+    <string name="yt_apkclean_version_unknown">version unknown</string>
+    <string name="yt_apkclean_current">installed version</string>
+    <string name="yt_apkclean_newer">newer than installed</string>
+    <string name="yt_apkclean_newer_foreign">newer, other signing key · stays</string>
+    <string name="yt_apkclean_newer_zip">newer (ZIP) · stays, unzip to install</string>
+    <string name="yt_apkclean_install">Install</string>
+    <string name="yt_apkclean_install_failed">The installer could not be opened</string>
+    <string name="yt_apkclean_app_cache">App cache</string>
+    <string name="yt_apkclean_apps_title">Old YT apps</string>
+    <string name="yt_apkclean_libretube">LibreTube (original)</string>
+    <string name="yt_apkclean_libretube_note">not from YT · only if you tick it</string>
+    <string name="yt_apkclean_selected">Selected: %1$s</string>
+    <plurals name="yt_apkclean_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="yt_apkclean_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="yt_apkclean_delete_all">Delete all old</string>
+    <string name="yt_apkclean_confirm">Delete %1$s? Android asks before each app is uninstalled.</string>
+    <plurals name="yt_apkclean_files_deleted">
+        <item quantity="one">%1$d file deleted</item>
+        <item quantity="other">%1$d files deleted</item>
+    </plurals>
+    <string name="yt_apkclean_freed">%1$s freed</string>
+    <plurals name="yt_apkclean_apps_removed">
+        <item quantity="one">%1$d old app uninstalled</item>
+        <item quantity="other">%1$d old apps uninstalled</item>
+    </plurals>
+    <plurals name="yt_apkclean_files_failed">
+        <item quantity="one">%1$d file not deleted</item>
+        <item quantity="other">%1$d files not deleted</item>
+    </plurals>
+    <plurals name="yt_apkclean_apps_kept">
+        <item quantity="one">%1$d app kept</item>
+        <item quantity="other">%1$d apps kept</item>
+    </plurals>
+    <string name="yt_apkclean_nothing">Nothing deleted</string>
+    <string name="yt_apkclean_auto">Clean up automatically</string>
+    <string name="yt_apkclean_auto_detail">After an update, quietly delete old YT APKs that YT may access</string>
+    <string name="yt_apkclean_keep_current">Keep the APK of the installed version</string>
+</resources>

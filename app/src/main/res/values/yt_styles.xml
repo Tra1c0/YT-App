@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_e_styles.xml -->
+    <style name="ThemeOverlay.YT.R12e.SceneChips" parent="">
+        <item name="chipStyle">@style/Widget.Material3.Chip.Filter</item>
+    </style>
+
+    <!-- merged from yt_r33_builder_styles.xml -->
+    <!-- YT: "Eigenes" (theme builder). The classic screens take the overlay of the design the
+         theme started from (YtBuilderMode.classicOverlay); this one only names the design. -->
+    <style name="YtDesign.Custom" parent="YtDesign.YouTube" />
+</resources>

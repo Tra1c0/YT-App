@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r21_frequency_strings.xml -->
+    <string name="yt_design_frequency">Frequency: dark, moves with the sound</string>
+    <string name="yt_frequency_headline">Tune in.</string>
+    <string name="yt_frequency_continue">Pick up again</string>
+    <string name="yt_frequency_more">More for you</string>
+    <string name="yt_frequency_shorts">Shorts</string>
+
+    <!-- merged from yt_r24_synthwave_strings.xml -->
+    <string name="yt_design_synthwave">Synthwave: neon chrome, retro sun and grid</string>
+    <string name="yt_synthwave_headline">NIGHT DRIVE</string>
+    <string name="yt_synthwave_subline">Your videos, out on the neon road.</string>
+    <string name="yt_synthwave_continue">Continue</string>
+    <string name="yt_synthwave_more">More for you</string>
+    <string name="yt_synthwave_shorts">Shorts</string>
+    <string name="yt_synthwave_library_headline">Your mixtapes.</string>
+
+    <!-- merged from yt_r33_ambilight_strings.xml -->
+    <!-- YT round 33: ambilight (ui/yt/ambilight) -->
+    <string name="yt_ambilight">Ambilight</string>
+    <string name="yt_ambilight_summary">Edges, bar and background glow softly in the colours of the playing video</string>
+    <string name="yt_ambilight_intensity">Ambilight strength</string>
+    <string name="yt_ambilight_chrome">Also bar &amp; background</string>
+    <string name="yt_ambilight_chrome_summary">The navigation bar, the screen edges and the page background glow too (not in the standard design)</string>
+    <string name="yt_ambilight_bars">Black bars glow too</string>
+    <string name="yt_ambilight_bars_summary">Bars beside or above the video, also in fullscreen</string>
+    <string name="yt_ambilight_beat">In time with the music</string>
+    <string name="yt_ambilight_beat_summary">Synthwave and Frequency: the glow pulses gently with the sound</string>
+</resources>

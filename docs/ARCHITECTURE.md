@@ -44,7 +44,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `MODIFICATIONS.md` (German GPL change list; columns date, change, `**LibreTube:**` files /
   `**YT:**` files).
 - Strings: `R/values/yt_*.xml` and the same file with the same keys in `R/values-de/` (checked by
-  `scripts/check-strings.sh`). Newer files are named per round and topic (`yt_r24_synthwave_strings.xml`).
+  `scripts/check-strings.sh`), grouped by domain (`yt_strings_player.xml`, `yt_strings_feed.xml`, etc.).
 - Page modules (player page side): `Y/player/YtPlayerHost.kt` (PlayerFragment implements it),
   `Y/player/YtPlayerModules.kt` (fixed module list: mini `YtMiniModule`, minimize
   `YtMinimizeModule`, player gestures `YtPlayerGestureModule`, scene `YtSceneModule`, stream error card `YtStreamErrorModule`, battery cue
@@ -615,7 +615,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 - Guide ("Anleitung"): content as data in `Y/YtGuide.kt` (sections → items, string ids, path
   text, target; stable keys, meant for the later first-start screen), pure filter/grouping
   `Y/YtGuideRules.kt`, screen `Y/YtGuideFragment.kt` (`R/layout/yt_guide_fragment.xml`) in
-  `nav_settings` (`ytGuide`), strings `yt_r19_guide_strings.xml`. Items may carry a preference key
+  `nav_settings` (`ytGuide`), strings `yt_strings_guide.xml`. Items may carry a preference key
   (`setting`): passed as fragment arg `yt_jump_key`, consumed once in
   `BasePreferenceFragment.onViewCreated` → `Y/YtSettingJumpUi.kt` (scroll to centre, overlay pulse;
   pure `Y/YtSettingJump.kt`; a test checks every key exists in `res/xml`).

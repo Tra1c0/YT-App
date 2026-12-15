@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r33_ssi_strings.xml -->
+    <!-- Runde 33: SSI (Stellen in Videos suchen) -->
+    <string name="yt_r33_ssi_title">SSI-Suche</string>
+    <string name="yt_r33_ssi_entry_summary">Stellen in Videos finden: Zitate, Aussagen, Erklärungen</string>
+    <string name="yt_r33_ssi_open">Stellen suchen (SSI)</string>
+    <string name="yt_r33_ssi_hint">Stelle, Zitat oder Frage beschreiben</string>
+    <string name="yt_r33_ssi_back">Zurück</string>
+    <string name="yt_r33_ssi_search">Suchen</string>
+    <string name="yt_r33_ssi_clear">Leeren</string>
+    <string name="yt_r33_ssi_voice">Spracheingabe</string>
+    <string name="yt_r33_ssi_voice_listening">Ich höre zu …</string>
+    <string name="yt_r33_ssi_voice_on_device">Ich höre zu (auf dem Gerät) …</string>
+    <string name="yt_r33_ssi_voice_failed">Spracheingabe ging nicht (Fehler %1$d)</string>
+    <string name="yt_r33_ssi_voice_missing">Keine Spracherkennung auf diesem Gerät</string>
+    <string name="yt_r33_ssi_voice_denied">Mikrofonzugriff wurde nicht erlaubt</string>
+    <string name="yt_r33_ssi_instant">Sofort</string>
+    <string name="yt_r33_ssi_deep">Tief</string>
+    <string name="yt_r33_ssi_instant_hint">Nur was schon im Index ist</string>
+    <string name="yt_r33_ssi_deep_hint">Sucht auch bei YouTube und liest bis zu %1$d neue Videos</string>
+    <string name="yt_r33_ssi_phase_local">Durchsuche den Index …</string>
+    <string name="yt_r33_ssi_phase_ai">Frage die KI nach Suchbegriffen …</string>
+    <string name="yt_r33_ssi_phase_discover">Suche bei YouTube …</string>
+    <string name="yt_r33_ssi_phase_fetch">Lese Untertitel: %1$d von %2$d Videos …</string>
+    <string name="yt_r33_ssi_phase_done">%1$d Treffer · %2$d Videos im Index</string>
+    <string name="yt_r33_ssi_phase_done_deep">%1$d Treffer · %2$d neue Videos gelesen · %3$d im Index</string>
+    <string name="yt_r33_ssi_stop">Stopp</string>
+    <string name="yt_r33_ssi_note_lexical_only">Nur Wortsuche: Das Bedeutungsmodell ist nicht geladen (Einstellungen → SSI-Suche)</string>
+    <string name="yt_r33_ssi_note_unsupported">Nur Wortsuche: Das Bedeutungsmodell läuft auf diesem Gerät nicht</string>
+    <string name="yt_r33_ssi_note_vectors_pending">Einige Passagen haben noch keinen Bedeutungsvektor; den bekommen sie beim Laden</string>
+    <string name="yt_r33_ssi_note_ai_used">Die KI hat Suchbegriffe vorgeschlagen</string>
+    <string name="yt_r33_ssi_note_ai_cached">KI-Suchbegriffe von vorhin</string>
+    <string name="yt_r33_ssi_note_ai_failed">Der KI-Schritt ging nicht; ohne ihn gesucht</string>
+    <string name="yt_r33_ssi_note_blocked">YouTube hat eine Bot-Prüfung verlangt: „Tief“ hat aufgehört und pausiert eine Weile</string>
+    <string name="yt_r33_ssi_note_paused">YouTube wird nach einer Bot-Prüfung gerade nicht gefragt; nur der Index wurde durchsucht</string>
+    <string name="yt_r33_ssi_note_failed">Die Suche ist fehlgeschlagen</string>
+    <string name="yt_r33_ssi_note_empty_index">Der Index ist leer: Nutze „Tief“ oder lass SSI beim Laden indexieren</string>
+    <string name="yt_r33_ssi_none">Keine passende Stelle gefunden</string>
+    <string name="yt_r33_ssi_none_deep">Probier „Tief“: Es sucht bei YouTube und liest die Untertitel</string>
+    <string name="yt_r33_ssi_chip_exact">Wörtliches Zitat</string>
+    <string name="yt_r33_ssi_chip_question">Frage: Bedeutung zuerst</string>
+    <string name="yt_r33_ssi_chip_time">Hochgeladen %1$s</string>
+    <string name="yt_r33_ssi_chip_channel">Kanal: %1$s</string>
+    <string name="yt_r33_ssi_chip_channel_guess">Kanal %1$s (bevorzugt)</string>
+    <string name="yt_r33_ssi_chip_without">Ohne: %1$s</string>
+    <string name="yt_r33_ssi_chip_not_channel">Nicht von: %1$s</string>
+    <string name="yt_r33_ssi_chip_language">Sprache: %1$s</string>
+    <string name="yt_r33_ssi_play_all">Alle als Clip-Folge abspielen (%1$d)</string>
+    <string name="yt_r33_ssi_before">−30 s</string>
+    <string name="yt_r33_ssi_after">+30 s</string>
+    <string name="yt_r33_ssi_why">Warum dieser Treffer?</string>
+    <string name="yt_r33_ssi_precision_word">wortgenau</string>
+    <string name="yt_r33_ssi_precision_line">zeilengenau</string>
+    <string name="yt_r33_ssi_precision_span">ungefähr</string>
+    <string name="yt_r33_ssi_vanished">Archiv-Kopie</string>
+    <string name="yt_r33_ssi_window">Ausschnitt %1$s – %2$s</string>
+    <string name="yt_r33_ssi_title_match">Im Titel oder in der Beschreibung</string>
+    <string name="yt_r33_ssi_reason_rank">Relevanz: Platz %1$d von %2$d (fusionierter Rang, keine Prozentzahl)</string>
+    <string name="yt_r33_ssi_reason_lexical">Volltexttreffer (BM25), Platz %1$d: %2$s</string>
+    <string name="yt_r33_ssi_reason_semantic">Ähnliche Bedeutung (%2$s), Platz %1$d</string>
+    <string name="yt_r33_ssi_reason_title">Passt zu Titel oder Beschreibung, Platz %1$d</string>
+    <string name="yt_r33_ssi_reason_chapter">Passt zu einem Kapiteltitel</string>
+    <string name="yt_r33_ssi_reason_exact">Das Zitat kommt wörtlich vor</string>
+    <string name="yt_r33_ssi_reason_time">Im Zeitraum hochgeladen</string>
+    <string name="yt_r33_ssi_reason_channel">Vom genannten Kanal</string>
+    <string name="yt_r33_ssi_reason_channel_guess">Kanal in der Anfrage genannt (höher gereiht, nicht gefiltert)</string>
+    <string name="yt_r33_ssi_reason_language_unknown">Sprache des Videos unbekannt, daher behalten</string>
+    <string name="yt_r33_ssi_reason_vanished">Das Original ist weg; das ist die Kopie aus dem Archiv</string>
+    <string name="yt_r33_ssi_reason_ai">Gefunden mit Wörtern, die die KI vorgeschlagen hat</string>
+    <string name="yt_r33_ssi_reason_youtube">Bei der YouTube-Suche von „Tief“ gefunden und eben gelesen</string>
+    <string name="yt_r33_ssi_reason_timing_word">Zeit aus den Wortzeitstempeln der Spracherkennung</string>
+    <string name="yt_r33_ssi_reason_timing_line">Zeit aus Untertitelzeilen: ein paar Sekunden Abweichung möglich</string>
+    <string name="yt_r33_ssi_reason_timing_span">Kein gesprochener Moment: ein Kapitel, der Titel oder die Beschreibung</string>
+    <string name="yt_r33_ssi_model">Bedeutungsmodell</string>
+    <string name="yt_r33_ssi_model_missing">%1$s · etwa %2$d MB · nicht geladen. Ohne es sucht SSI nur nach Wörtern.</string>
+    <string name="yt_r33_ssi_model_ready">%1$s · %2$s auf dem Gerät · bereit</string>
+    <string name="yt_r33_ssi_model_downloading">Wird geladen … %1$s</string>
+    <string name="yt_r33_ssi_model_unsupported">Läuft auf diesem Gerät nicht (braucht 64-Bit-ARM); SSI sucht nur nach Wörtern</string>
+    <string name="yt_r33_ssi_model_failed">Laden fehlgeschlagen: %1$s</string>
+    <string name="yt_r33_ssi_model_download_title">Bedeutungsmodell laden?</string>
+    <string name="yt_r33_ssi_model_download_text">%1$s (Lizenz %2$s), etwa %3$d MB von huggingface.co. Es läuft nur auf deinem Gerät; die Dateien werden vor der Nutzung per SHA-256 geprüft. Besser im WLAN.</string>
+    <string name="yt_r33_ssi_model_download">Laden</string>
+    <string name="yt_r33_ssi_model_delete">Modell löschen</string>
+    <string name="yt_r33_ssi_model_cancel">Laden abbrechen</string>
+    <string name="yt_r33_ssi_index">Index</string>
+    <string name="yt_r33_ssi_index_summary">%1$d Videos · %2$d Passagen · %3$d mit Bedeutungsvektor · %4$s</string>
+    <string name="yt_r33_ssi_index_now">Jetzt indexieren</string>
+    <string name="yt_r33_ssi_index_now_summary">Archiv, neue Feed-Videos und Bedeutungsvektoren – jetzt statt beim Laden</string>
+    <string name="yt_r33_ssi_index_started">Indexierung gestartet</string>
+    <string name="yt_r33_ssi_rebuild">Index neu aufbauen</string>
+    <string name="yt_r33_ssi_rebuild_summary">Löscht den Index und baut ihn aus dem Archiv neu auf; andere Videos werden bei Bedarf neu gelesen</string>
+    <string name="yt_r33_ssi_clear_index">Index löschen</string>
+    <string name="yt_r33_ssi_clear_index_summary">Löscht alle indexierten Videos, Passagen und Vektoren</string>
+    <string name="yt_r33_ssi_clear_confirm">Den ganzen SSI-Index löschen?</string>
+    <string name="yt_r33_ssi_background">Beim Laden indexieren</string>
+    <string name="yt_r33_ssi_background_summary">Alle 12 Stunden, während das Gerät lädt: Archiv-Transkripte, Untertitel neuer Feed-Videos und Bedeutungsvektoren</string>
+    <string name="yt_r33_ssi_feed">Neue Feed-Videos lesen</string>
+    <string name="yt_r33_ssi_feed_summary">Holt pro Lauf die Untertitel von bis zu 12 neuen Abo-Videos, langsam wie das Archiv</string>
+    <string name="yt_r33_ssi_budget">Tief: Videos pro Suche</string>
+    <string name="yt_r33_ssi_allow_ai">KI bei „Tief“ erlauben</string>
+    <string name="yt_r33_ssi_allow_ai_summary">Schickt nur die Anfrage an den KI-Dienst der Nachrichten-Kurzfassungen, für Suchbegriffe und Synonyme; Antworten werden je Anfrage 30 Tage behalten. Treffer stammen immer aus Untertiteln, die SSI gelesen hat.</string>
+
+    <!-- merged from yt_r35_ssi_strings.xml -->
+    <string name="yt_r35_ssi_rerank">KI-Nachsortierung (Tief)</string>
+    <string name="yt_r35_ssi_rerank_summary">Am Ende einer tiefen Suche bewertet die KI die 20 besten Passagen; ihre Bewertung wird mit der lokalen Reihenfolge verrechnet. Sendet die Anfrage und diese Passagen (mit etwas Kontext) an den Anbieter der News-Zusammenfassungen; höchstens 40 Anfragen am Tag, Antworten werden wiederverwendet.</string>
+    <string name="yt_r35_ssi_learn">Aus Feedback lernen</string>
+    <string name="yt_r35_ssi_learn_summary">Deine Bewertungen von Treffern verschieben leicht, wie stark Wortlaut, Bedeutung und Titel je Art der Anfrage zählen, und die Schwelle der Bedeutungssuche. Begrenzt, verblasst über einen Monat, bleibt auf dem Handy.</string>
+    <string name="yt_r35_ssi_learn_reset">Gelerntes zurücksetzen</string>
+    <string name="yt_r35_ssi_learn_reset_confirm">Die gelernten Gewichte und alle gespeicherten Bewertungen werden gelöscht.</string>
+    <string name="yt_r35_ssi_learn_none">Noch nichts gelernt</string>
+    <string name="yt_r35_ssi_learn_state">%1$d Bewertungen. %2$s. Bedeutungsschwelle %3$s</string>
+    <string name="yt_r35_ssi_learn_kind">%1$s: Wortlaut ×%2$s, Bedeutung ×%3$s, Titel ×%4$s</string>
+    <string name="yt_r35_ssi_kind_quote">Zitate</string>
+    <string name="yt_r35_ssi_kind_question">Fragen</string>
+    <string name="yt_r35_ssi_kind_video">Videosuche</string>
+    <string name="yt_r35_ssi_kind_statement">Aussagen</string>
+
+    <string name="yt_r35_ssi_phase_rerank">Die KI prüft die besten Passagen …</string>
+    <string name="yt_r35_ssi_note_rerank_used">Die KI hat die besten Passagen bewertet; ihre Bewertung ist mit der lokalen Reihenfolge verrechnet</string>
+    <string name="yt_r35_ssi_note_rerank_cached">KI-Bewertung dieser Passagen von früher</string>
+    <string name="yt_r35_ssi_note_rerank_failed">Die KI-Nachsortierung hat nicht geklappt; die lokale Reihenfolge bleibt</string>
+    <string name="yt_r35_ssi_note_rerank_budget">Das heutige Budget der KI-Nachsortierung ist aufgebraucht; die lokale Reihenfolge bleibt</string>
+
+    <string name="yt_r35_ssi_relevance">Relevanz: %1$s</string>
+    <string name="yt_r35_ssi_band_high">hoch</string>
+    <string name="yt_r35_ssi_band_medium">mittel</string>
+    <string name="yt_r35_ssi_band_low">niedrig</string>
+    <string name="yt_r35_ssi_timing">Zeit: %1$s</string>
+
+    <string name="yt_r35_ssi_reason_band_high">Relevanz hoch: eine Methode hat sie ganz nach oben gesetzt, und Wortlaut oder Bedeutung stimmen überein</string>
+    <string name="yt_r35_ssi_reason_band_medium">Relevanz mittel: unter den ersten zehn gefunden oder die meisten Suchwörter darin</string>
+    <string name="yt_r35_ssi_reason_band_low">Relevanz niedrig: weiter unten oder nur über ein schwaches Signal gefunden</string>
+    <string name="yt_r35_ssi_reason_band_high_ai">Relevanz hoch: die KI hat sie als genau die gesuchte Stelle bewertet</string>
+    <string name="yt_r35_ssi_reason_band_medium_ai">Relevanz mittel: die KI hat sie als teilweise passend bewertet</string>
+    <string name="yt_r35_ssi_reason_band_low_ai">Relevanz niedrig: die KI hat sie als unpassend oder nur thematisch bewertet</string>
+    <string name="yt_r35_ssi_reason_ai_grade">KI-Nachsortierung: Stufe %1$d von 3 (%2$s); vorher Platz %3$d, jetzt %4$d</string>
+    <string name="yt_r35_ssi_reason_ai_grade_cached">KI-Nachsortierung (von früher): Stufe %1$d von 3 (%2$s); vorher Platz %3$d, jetzt %4$d</string>
+    <string name="yt_r35_ssi_reason_ai_span">Die KI hat die Aussage innerhalb der Passage benannt; Start und Ende wurden darum herum geprüft.</string>
+    <string name="yt_r35_ssi_grade_0">passt nicht</string>
+    <string name="yt_r35_ssi_grade_1">nur das Thema</string>
+    <string name="yt_r35_ssi_grade_2">passt teilweise</string>
+    <string name="yt_r35_ssi_grade_3">genau die Stelle</string>
+    <string name="yt_r35_ssi_reason_bounds_ok">Start und Ende an Satzgrenzen geprüft: die ganze Aussage ist im Ausschnitt</string>
+    <string name="yt_r35_ssi_reason_bounds_qualifier">Start und Ende geprüft; der folgende Satz schränkt ein (z. B. „aber“, „nicht“) und ist mit drin</string>
+    <string name="yt_r35_ssi_reason_bounds_cut">Keine Satzgrenze in Reichweite: der Ausschnitt beginnt kurz vor dem Treffer</string>
+    <string name="yt_r35_ssi_reason_bounds_approx">Grenzen hier nicht prüfbar (keine Wort- oder Zeilenzeiten): ungefähr</string>
+
+    <string name="yt_r35_ssi_feedback">Bewerten</string>
+    <string name="yt_r35_ssi_feedback_given">Bewertet</string>
+    <string name="yt_r35_ssi_feedback_title">Wie gut ist dieser Treffer? Bleibt auf dem Handy.</string>
+    <string name="yt_r35_ssi_feedback_saved">Bewertung gespeichert</string>
+    <string name="yt_r35_ssi_verdict_perfect">Perfekte Stelle</string>
+    <string name="yt_r35_ssi_verdict_wrong_spot">Richtiges Video, falsche Stelle</string>
+    <string name="yt_r35_ssi_verdict_wrong_context">Falscher Kontext</string>
+    <string name="yt_r35_ssi_verdict_not_relevant">Passt nicht</string>
+    <string name="yt_r35_ssi_verdict_time_off">Zeit ungenau</string>
+
+    <string name="yt_r35_ssi_bench_title">Benchmark</string>
+    <string name="yt_r35_ssi_bench_import">Testbeispiele importieren</string>
+    <string name="yt_r35_ssi_bench_import_summary">Eine JSON-Datei mit eigenen, geprüften Beispielen (siehe Format)</string>
+    <string name="yt_r35_ssi_bench_imported">%1$d Beispiele importiert, %2$d übersprungen</string>
+    <string name="yt_r35_ssi_bench_skipped">Übersprungen:\n%1$s</string>
+    <string name="yt_r35_ssi_bench_import_failed">Die Datei ist nicht verwendbar: %1$s</string>
+    <string name="yt_r35_ssi_bench_no_picker">Keine Dateiauswahl auf diesem Handy</string>
+    <string name="yt_r35_ssi_bench_examples">%1$d Beispiele (%2$d Zitate, %3$d Fragen)</string>
+    <string name="yt_r35_ssi_bench_run">Benchmark ausführen</string>
+    <string name="yt_r35_ssi_bench_run_none">Zuerst Testbeispiele importieren</string>
+    <string name="yt_r35_ssi_bench_run_summary">Fragt jedes Beispiel gegen den Index ab; fehlende Videos werden vorher gelesen</string>
+    <string name="yt_r35_ssi_bench_last">Letzter Lauf %1$s: Recall@3 %2$s (auf SSI-1-Art %3$s)</string>
+    <string name="yt_r35_ssi_bench_running">Startet …</string>
+    <string name="yt_r35_ssi_bench_fetching">Lese Beispielvideo %1$d …</string>
+    <string name="yt_r35_ssi_bench_progress">Beispiel %1$d von %2$d …</string>
+    <string name="yt_r35_ssi_bench_failed">Der Benchmark wurde abgebrochen: %1$s</string>
+    <string name="yt_r35_ssi_bench_result">Benchmark-Ergebnis</string>
+    <string name="yt_r35_ssi_bench_head">%1$d Beispiele: %2$d Zitate, %3$d Fragen, %4$d ohne Fundstelle</string>
+    <string name="yt_r35_ssi_bench_videos">%1$d Beispielvideos jetzt gelesen, %2$d nicht im Index (zählen als Fehltreffer)</string>
+    <string name="yt_r35_ssi_bench_blocked">YouTube hat das Lesen gestoppt (Bot-Prüfung); später noch einmal versuchen.</string>
+    <string name="yt_r35_ssi_bench_current">SSI-2 (wie jetzt eingestellt):</string>
+    <string name="yt_r35_ssi_bench_baseline">Auf SSI-1-Art (gleicher Index, ohne Lernen, ohne KI, Startregel von SSI-1):</string>
+    <string name="yt_r35_ssi_bench_recall">Recall@1 / @3 / @5: %1$s / %2$s / %3$s</string>
+    <string name="yt_r35_ssi_bench_recall_kinds">Recall@3 Zitate / Fragen: %1$s / %2$s</string>
+    <string name="yt_r35_ssi_bench_ndcg">nDCG@5: %1$s</string>
+    <string name="yt_r35_ssi_bench_deviation">Abweichung des Starts (P50 / P95): %1$s / %2$s</string>
+    <string name="yt_r35_ssi_bench_nomatch">Ganz ohne Treffer: %1$s</string>
+    <string name="yt_r35_ssi_bench_empty_right">Richtig leer („none“-Beispiele): %1$s</string>
+    <string name="yt_r35_ssi_bench_latency">Suchzeit (P50 / P95): %1$d / %2$d ms</string>
+    <string name="yt_r35_ssi_bench_ai">KI-Nachsortierung: %1$d von %2$d Anfragen, Median %3$s</string>
+    <string name="yt_r35_ssi_bench_first">Erster Lauf: der nächste wird hiermit verglichen.</string>
+    <string name="yt_r35_ssi_bench_other_examples">Der letzte Lauf hatte andere Beispiele: kein Vergleich.</string>
+    <string name="yt_r35_ssi_bench_since">Änderung seit dem Lauf vom %1$s (SSI-2):</string>
+    <string name="yt_r35_ssi_bench_delta">%1$s: %2$s → %3$s %4$s</string>
+    <string name="yt_r35_ssi_bench_format">Format der Testbeispiele</string>
+    <string name="yt_r35_ssi_bench_format_summary">Wie die JSON-Datei aussieht und was gemessen wird</string>
+    <string name="yt_r35_ssi_bench_format_text">Eine JSON-Datei mit eigenen, geprüften Beispielen:\n\n{\"name\": \"Meine Beispiele\", \"toleranceMs\": 3000, \"examples\": [\n {\"query\": \"„genau dieser Satz“\", \"videoId\": \"dQw4w9WgXcQ\", \"startMs\": 61000, \"endMs\": 68000, \"kind\": \"quote\"},\n {\"query\": \"Warum macht Kaffee wach?\", \"videoId\": \"https://youtu.be/dQw4w9WgXcQ\", \"start\": \"2:05\", \"end\": \"2:20\", \"kind\": \"question\"}\n]}\n\n• query: die Suchanfrage, wie du sie eintippen würdest\n• videoId: die Video-ID oder ein YouTube-Link\n• startMs / endMs: wo die richtige Stelle beginnt und endet, in Millisekunden (oder start / end in Sekunden oder als „m:ss“)\n• kind: „quote“ (Zitat) oder „question“ (Frage); „none“ = keine Fundstelle erwartet (ohne videoId)\n• toleranceMs (optional, Standard 3000): so weit darf ein Treffer danebenliegen\n\nRichtig ist ein Treffer im erwarteten Video, dessen Zeit in der Stelle ± Toleranz liegt oder dessen geprüfte Grenzen die Stelle überlappen. Gemessen werden Recall@1/3/5, nDCG@5, Abweichung des Wiedergabestarts (P50/P95), Anteil ganz ohne Treffer und Suchzeit (P50/P95), jeweils für SSI-2 und auf SSI-1-Art. Videos, die nicht im Index sind, werden vor dem Lauf gelesen.</string>
+
+    <!-- merged from yt_r36_ssi_strings.xml -->
+    <string name="yt_r36_ssi_classic_action">Stellen suchen (SSI)</string>
+    <string name="yt_r36_ssi_calibrate">Schwelle kalibrieren</string>
+    <string name="yt_r36_ssi_calibrate_default">Bedeutungs-Schwelle %1$s (Standard). Probiert %2$d Werte an deinen Beispielen aus und lässt dich den besten übernehmen.</string>
+    <string name="yt_r36_ssi_calibrate_set">Bedeutungs-Schwelle %1$s (kalibriert am %2$s). Probiert %3$d Werte erneut an deinen Beispielen aus.</string>
+    <string name="yt_r36_ssi_calibrate_no_model">Die Schwelle wirkt nur auf die Bedeutungssuche: zuerst das Bedeutungsmodell laden.</string>
+    <string name="yt_r36_ssi_calibrate_running">Beispiel %1$d von %2$d (je %3$d Werte) …</string>
+    <string name="yt_r36_ssi_calibrate_failed">Die Kalibrierung wurde abgebrochen: %1$s</string>
+    <string name="yt_r36_ssi_calibrate_result">Schwelle je Wert</string>
+    <string name="yt_r36_ssi_calibrate_head">%1$d Beispiele auf dem Index, wie er ist (ohne KI-Nachsortierung). Der gelernte Versatz %2$s kommt auf jeden Wert.</string>
+    <string name="yt_r36_ssi_calibrate_missing">%1$d Beispielvideos sind nicht im Index (einmal den Benchmark ausführen, dann werden sie gelesen).</string>
+    <string name="yt_r36_ssi_calibrate_row">%1$s: Recall@3 %2$s · ohne Treffer %3$s</string>
+    <string name="yt_r36_ssi_calibrate_row_none">%1$s: Recall@3 %2$s · ohne Treffer %3$s · richtig leer %4$s</string>
+    <string name="yt_r36_ssi_calibrate_best">(beste)</string>
+    <string name="yt_r36_ssi_calibrate_now">(jetzt)</string>
+    <string name="yt_r36_ssi_calibrate_rule">Beste = die meisten Beispiele richtig (richtige Stelle unter den ersten 3, oder kein Treffer, wo keiner erwartet ist). Erlaubt ist %1$s bis %2$s.</string>
+    <string name="yt_r36_ssi_calibrate_apply">%1$s übernehmen</string>
+    <string name="yt_r36_ssi_calibrate_reset">Auf Standard zurück</string>
+    <string name="yt_r36_ssi_calibrate_applied">Bedeutungs-Schwelle ist jetzt %1$s</string>
+
+    <!-- merged from yt_r37_ssi_strings.xml -->
+    <!-- Ansichten -->
+    <string name="yt_r37_ssi_view_hits">Treffer</string>
+    <string name="yt_r37_ssi_view_evidence">Belege</string>
+    <string name="yt_r37_ssi_view_compare">Vergleich</string>
+    <string name="yt_r37_ssi_view_timeline">Zeitleiste</string>
+    <string name="yt_r37_ssi_view_report">Bericht</string>
+    <string name="yt_r37_ssi_view_saved">Recherchen</string>
+    <string name="yt_r37_ssi_chip_routed">Gegenargumente, Vergleiche, Widersprüche und Verläufe ordnet SSI in den Ansichten oben ein, jeweils mit geprüftem Zitat</string>
+    <string name="yt_r37_ssi_reason_routed">Wie diese Stelle zur Behauptung steht, zeigt die Ansicht „Belege“ (nur mit geprüftem Zitat)</string>
+    <string name="yt_r37_ssi_note_restored">Gespeicherte Recherche: Treffer wie gespeichert</string>
+    <string name="yt_r37_ssi_empty">Noch keine Stellen zum Zeigen.</string>
+    <string name="yt_r37_ssi_no_ai">Einordnungen brauchen die KI: in den SSI-Einstellungen „KI erlauben“ und „Belege einordnen“ einschalten und bei den Kurzfassungen einen Anbieter einrichten. Ohne KI zeigt SSI die Treffer ohne Einordnung.</string>
+    <string name="yt_r37_ssi_neutral">SSI beschreibt nur, was die Stellen sagen: es prüft nicht, wer recht hat. Ein Widerspruch ist keine Widerlegung, und viele Videos mit derselben Aussage sind kein Beweis.</string>
+
+    <!-- Einordnungen -->
+    <string name="yt_r37_ssi_rel_supports">stützt</string>
+    <string name="yt_r37_ssi_rel_contradicts">widerspricht</string>
+    <string name="yt_r37_ssi_rel_refutes_reasoned">widerlegt mit Begründung</string>
+    <string name="yt_r37_ssi_rel_qualifies">schränkt ein</string>
+    <string name="yt_r37_ssi_rel_quotes">zitiert</string>
+    <string name="yt_r37_ssi_rel_discusses">bespricht</string>
+    <string name="yt_r37_ssi_rel_uncertain">unklar</string>
+    <string name="yt_r37_ssi_not_evidenced">nicht belegt</string>
+    <string name="yt_r37_ssi_cached">gespeicherte Antwort</string>
+    <string name="yt_r37_ssi_unsure_not_found">Die KI sagte „%1$s“, aber ihr Zitat steht nicht in dieser Stelle: als unklar gezeigt.</string>
+    <string name="yt_r37_ssi_unsure_no_quote">Die KI sagte „%1$s“ ohne Zitat: als unklar gezeigt.</string>
+    <string name="yt_r37_ssi_unsure_ai">Die KI konnte die Haltung aus dieser Stelle nicht erkennen.</string>
+    <string name="yt_r37_ssi_reason">Begründung: „%1$s“</string>
+    <string name="yt_r37_ssi_contradicts_note">Sagt das Gegenteil, ohne selbst einen Grund zu nennen; wer recht hat, bleibt offen.</string>
+    <string name="yt_r37_ssi_flag_ironic">ironisch</string>
+    <string name="yt_r37_ssi_flag_hypothetical">hypothetisch</string>
+    <string name="yt_r37_ssi_flag_quoting">zitiert jemand anderen</string>
+    <string name="yt_r37_ssi_flag_critical">kritisch</string>
+    <string name="yt_r37_ssi_stance_pending">Wird eingeordnet …</string>
+
+    <!-- Gruppen -->
+    <string name="yt_r37_ssi_group_supports">Stützt die Behauptung</string>
+    <string name="yt_r37_ssi_group_refutes_reasoned">Widerlegt sie mit Begründung</string>
+    <string name="yt_r37_ssi_group_contradicts">Widerspricht ihr</string>
+    <string name="yt_r37_ssi_group_qualifies">Schränkt sie ein</string>
+    <string name="yt_r37_ssi_group_quotes">Zitiert sie</string>
+    <string name="yt_r37_ssi_group_discusses">Bespricht das Thema</string>
+    <string name="yt_r37_ssi_group_uncertain">Unklar oder nicht belegt</string>
+    <string name="yt_r37_ssi_group_unchecked">Nicht geprüft</string>
+
+    <!-- Einordnung -->
+    <string name="yt_r37_ssi_claim">Behauptung</string>
+    <string name="yt_r37_ssi_stance_start">Belege einordnen</string>
+    <string name="yt_r37_ssi_stance_again">Neu einordnen</string>
+    <string name="yt_r37_ssi_stance_stop">Stopp</string>
+    <string name="yt_r37_ssi_stance_nothing">Nur Treffer im Titel: keine Stelle zum Einordnen.</string>
+    <string name="yt_r37_ssi_stance_running">Ordne ein … %1$d eingeordnet, Anfrage %2$d</string>
+    <string name="yt_r37_ssi_budget_line">Bis zu %1$d Stellen je Einordnung, %2$d Anfragen am Tag</string>
+    <string name="yt_r37_ssi_note_no_ai">KI aus oder nicht eingerichtet: keine Einordnung</string>
+    <string name="yt_r37_ssi_note_used">Die KI hat die Stellen eingeordnet; jedes Zitat wurde in der Stelle nachgeprüft</string>
+    <string name="yt_r37_ssi_note_cached">Manche Einordnungen stammen aus früheren Antworten zur selben Behauptung (erneut geprüft)</string>
+    <string name="yt_r37_ssi_note_failed">Eine Anfrage hat nicht geklappt: diese Stellen bleiben ungeprüft</string>
+    <string name="yt_r37_ssi_note_budget_search">Das Budget dieser Einordnung ist aufgebraucht: der Rest bleibt ungeprüft</string>
+    <string name="yt_r37_ssi_note_budget_day">Das heutige Budget für Einordnungen ist aufgebraucht</string>
+    <string name="yt_r37_ssi_note_nothing">Keine Stelle zum Einordnen</string>
+    <string name="yt_r37_ssi_play">Abspielen</string>
+    <string name="yt_r37_ssi_play_before">Ab −30 s</string>
+    <string name="yt_r37_ssi_choose">Vergleichen</string>
+    <string name="yt_r37_ssi_choose_full">Höchstens %1$d Stellen lassen sich vergleichen</string>
+
+    <!-- Ursprünge -->
+    <string name="yt_r37_ssi_origins">%1$d Videos, %2$d Ursprünge</string>
+    <string name="yt_r37_ssi_origin_first">Frühestes von %1$d weiteren Videos mit demselben Ursprung</string>
+    <string name="yt_r37_ssi_origin_same">Gleicher Ursprung wie „%1$s“ (zählt einmal)</string>
+    <string name="yt_r37_ssi_origin_title">Zählt einmal</string>
+    <string name="yt_r37_ssi_origin_row">%1$d Videos, 1 Ursprung: %2$s</string>
+    <string name="yt_r37_ssi_origin_text">fast dieselben Worte</string>
+    <string name="yt_r37_ssi_origin_link">dieselbe Quelle verlinkt</string>
+    <string name="yt_r37_ssi_origin_links_video">eines verlinkt das andere</string>
+    <string name="yt_r37_ssi_origin_reupload">Re-Upload</string>
+
+    <!-- Vergleich -->
+    <string name="yt_r37_ssi_compare_chosen">Deine gewählten Stellen nebeneinander (bis zu %1$d)</string>
+    <string name="yt_r37_ssi_compare_auto">Wähle 2 bis %1$d Stellen mit „Vergleichen“; bis dahin zeigt SSI je Einordnung eine</string>
+    <string name="yt_r37_ssi_compare_few">Weniger als 2 Stellen: noch nichts zu vergleichen.</string>
+    <string name="yt_r37_ssi_passage">Stelle</string>
+    <string name="yt_r37_ssi_before30">30 s davor</string>
+    <string name="yt_r37_ssi_after30">30 s danach</string>
+
+    <!-- Zeitleiste -->
+    <string name="yt_r37_ssi_timeline_all">Alle</string>
+    <string name="yt_r37_ssi_timeline_hint">Nach Upload-Datum, älteste zuerst. Wähle einen Kanal, um einer Person zu folgen.</string>
+    <string name="yt_r37_ssi_person_note">Ein Kanal nach Upload-Datum. Fakten und Fragestellung können sich dazwischen geändert haben: eine frühere Aussage ist nicht falsch, weil eine spätere anders lautet.</string>
+    <string name="yt_r37_ssi_undated">Ohne Datum</string>
+    <string name="yt_r37_ssi_shift_changed">Änderte Position? %1$s: %2$s → %3$s: %4$s</string>
+    <string name="yt_r37_ssi_shift_narrowed">Position eingeschränkt? %1$s: %2$s → %3$s: %4$s</string>
+    <string name="yt_r37_ssi_shift_note">Nur ein Hinweis aus zwei geprüften Zitaten; Fakten und Zusammenhang können sich geändert haben.</string>
+
+    <!-- Bericht -->
+    <string name="yt_r37_ssi_report_title">Belegbericht</string>
+    <string name="yt_r37_ssi_report_question">Frage</string>
+    <string name="yt_r37_ssi_report_created">Erstellt</string>
+    <string name="yt_r37_ssi_report_reason">Begründung</string>
+    <string name="yt_r37_ssi_report_passage">Stelle, nicht eingeordnet</string>
+    <string name="yt_r37_ssi_report_same_origin">Gleicher Ursprung</string>
+    <string name="yt_r37_ssi_report_uncertain">Unsicherheiten</string>
+    <string name="yt_r37_ssi_report_u_not_verified">%1$d Einordnungen der KI hatten kein Zitat, das in der Stelle steht: als unklar gezeigt</string>
+    <string name="yt_r37_ssi_report_u_ai">%1$d Stellen konnte die KI nicht einordnen</string>
+    <string name="yt_r37_ssi_report_u_unchecked">%1$d Stellen wurden nicht geprüft</string>
+    <string name="yt_r37_ssi_report_u_no_ai">Ohne KI: der Bericht nennt die Treffer ohne Einordnung</string>
+    <string name="yt_r37_ssi_report_u_approx">%1$d Zeiten sind nicht wortgenau (≈)</string>
+    <string name="yt_r37_ssi_report_u_undated">%1$d Videos ohne Upload-Datum</string>
+    <string name="yt_r37_ssi_report_shift">%1$s: mögliche Positionsänderung zwischen %2$s und %3$s.</string>
+    <string name="yt_r37_ssi_report_none">Keine vermerkt</string>
+    <string name="yt_r37_ssi_export_md">Als Markdown exportieren</string>
+    <string name="yt_r37_ssi_export_json">Als JSON exportieren</string>
+    <string name="yt_r37_ssi_export_done">Bericht gespeichert</string>
+    <string name="yt_r37_ssi_export_failed">Der Bericht konnte nicht gespeichert werden</string>
+
+    <!-- gespeicherte Recherchen -->
+    <string name="yt_r37_ssi_notes">Notizen</string>
+    <string name="yt_r37_ssi_notes_hint">Deine Notizen zu dieser Recherche</string>
+    <string name="yt_r37_ssi_save">Recherche speichern</string>
+    <string name="yt_r37_ssi_save_update">Recherche aktualisieren</string>
+    <string name="yt_r37_ssi_save_hint">Speichert Suchanfrage, Behauptung, die gewählten Stellen (oder alle eingeordneten), ihre Einordnungen mit Zitat und deine Notizen, nur auf diesem Handy.</string>
+    <string name="yt_r37_ssi_saved_done">Recherche gespeichert</string>
+    <string name="yt_r37_ssi_saved_failed">Die Recherche konnte nicht gespeichert werden</string>
+    <string name="yt_r37_ssi_saved_title">Gespeicherte Recherchen (%1$d)</string>
+    <string name="yt_r37_ssi_saved_none">Noch keine Recherche gespeichert.</string>
+    <string name="yt_r37_ssi_saved_meta">%1$s · %2$d Stellen · %3$d belegt · %4$d unklar</string>
+    <string name="yt_r37_ssi_saved_open">Öffnen</string>
+    <string name="yt_r37_ssi_saved_continue">Fortsetzen</string>
+    <string name="yt_r37_ssi_saved_delete">Löschen</string>
+    <string name="yt_r37_ssi_saved_delete_sure">Wirklich löschen?</string>
+
+    <!-- Einstellungen -->
+    <string name="yt_r37_ssi_settings_title">Belege (Einordnung)</string>
+    <string name="yt_r37_ssi_stance">Belege einordnen</string>
+    <string name="yt_r37_ssi_stance_summary">Die KI sagt je Stelle, ob sie die Behauptung stützt, ihr widerspricht, sie einschränkt, zitiert oder bespricht. Eine Einordnung zählt nur mit einem Zitat, das wörtlich in der Stelle gefunden wird.</string>
+    <string name="yt_r37_ssi_per_search">Anfragen je Einordnung</string>
+    <string name="yt_r37_ssi_per_day">Anfragen pro Tag</string>
+    <string name="yt_r37_ssi_stance_info">Einordnungen heute</string>
+    <string name="yt_r37_ssi_stance_info_summary">Heute %1$d von %2$d Anfragen genutzt (je 6 Stellen) · %3$d gespeicherte Recherchen</string>
+
+    <!-- merged from yt_r38_engines_strings.xml -->
+    <string name="yt_r38_archive_load_more">Mehr laden (%1$d weitere)</string>
+
+    <!-- merged from yt_r38_ssiindex_strings.xml -->
+    <!-- round 38: bounded SSI index -->
+    <string name="yt_r38_ssi_window">Zeitraum im Index</string>
+    <string-array name="yt_r38_ssi_window_entries">
+        <item>14 Tage</item>
+        <item>30 Tage</item>
+        <item>60 Tage</item>
+        <item>90 Tage</item>
+        <item>Unbegrenzt</item>
+    </string-array>
+</resources>

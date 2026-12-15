@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r21_frequency_strings.xml -->
+    <string name="yt_design_frequency">Frequency: dunkel, bewegt sich mit dem Klang</string>
+    <string name="yt_frequency_headline">Hör rein.</string>
+    <string name="yt_frequency_continue">Weiterschauen</string>
+    <string name="yt_frequency_more">Mehr für dich</string>
+    <string name="yt_frequency_shorts">Shorts</string>
+
+    <!-- merged from yt_r24_synthwave_strings.xml -->
+    <string name="yt_design_synthwave">Synthwave: Neon-Chrom, Retro-Sonne und Gitter</string>
+    <string name="yt_synthwave_headline">NACHTFAHRT</string>
+    <string name="yt_synthwave_subline">Deine Videos auf der Neon-Straße.</string>
+    <string name="yt_synthwave_continue">Weiterschauen</string>
+    <string name="yt_synthwave_more">Mehr für dich</string>
+    <string name="yt_synthwave_shorts">Shorts</string>
+    <string name="yt_synthwave_library_headline">Deine Mixtapes.</string>
+
+    <!-- merged from yt_r33_ambilight_strings.xml -->
+    <!-- YT Runde 33: Ambilight (ui/yt/ambilight) -->
+    <string name="yt_ambilight">Ambilight</string>
+    <string name="yt_ambilight_summary">Ränder, Leiste und Hintergrund leuchten sanft in den Farben des laufenden Videos</string>
+    <string name="yt_ambilight_intensity">Ambilight-Stärke</string>
+    <string name="yt_ambilight_chrome">Auch Leiste &amp; Hintergrund</string>
+    <string name="yt_ambilight_chrome_summary">Auch Navigationsleiste, Bildschirmränder und Seitenhintergrund leuchten (nicht im Standard-Design)</string>
+    <string name="yt_ambilight_bars">Auch schwarze Balken leuchten</string>
+    <string name="yt_ambilight_bars_summary">Balken neben oder über dem Video, auch im Vollbild</string>
+    <string name="yt_ambilight_beat">Im Takt</string>
+    <string name="yt_ambilight_beat_summary">Synthwave und Frequency: das Leuchten pulsiert sanft mit dem Ton</string>
+</resources>

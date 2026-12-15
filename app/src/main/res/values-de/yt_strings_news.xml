@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r27_news_strings.xml -->
+    <string name="yt_r27_news_title">News</string>
+    <string name="yt_r27_news_position">%1$d / %2$d</string>
+    <string name="yt_r27_news_close">News schließen</string>
+    <string name="yt_r27_news_empty_title">Noch keine News</string>
+    <string name="yt_r27_news_empty_body">Markiere Nachrichtenkanäle: Videokarte lange drücken und „Als Nachrichtenkanal markieren“ wählen; ihre neuesten Videos erscheinen hier. Oder lege im Feed-Regler ein Thema an: seine neuesten Videos kommen auch.</string>
+    <string name="yt_r27_news_empty_feed">Feed-Regler öffnen</string>
+    <string name="yt_r27_news_mark">Als Nachrichtenkanal markieren</string>
+    <string name="yt_r27_news_unmark">Kein Nachrichtenkanal mehr</string>
+    <string name="yt_r27_news_feed_channel">Nachrichten</string>
+    <string name="yt_r27_news_watch">Ansehen</string>
+    <string name="yt_r27_news_queue">Ans Ende</string>
+    <string name="yt_r27_news_queued">Ans Ende der Warteschlange</string>
+    <string name="yt_r27_news_drafted">In der Warteschlange · %1$d</string>
+    <string name="yt_r27_news_rejected">Läuft gerade</string>
+    <string name="yt_r27_news_gestures">Tippen: ansehen · hoch: Warteschlange · runter: schließen</string>
+    <string name="yt_r27_news_topic">Thema: %1$s</string>
+    <string name="yt_r27_news_channel_tag">Nachrichtenkanal</string>
+    <string name="yt_r27_news_hint">Neu: Mit zwei Fingern auf der Startseite aufziehen für die News</string>
+    <string name="yt_r27_news_hint_open">Zeigen</string>
+    <string name="yt_r27_news_hint_dismiss">Hinweis ausblenden</string>
+    <string name="yt_r27_guide_news_t">News: mit zwei Fingern auf der Startseite aufziehen</string>
+    <string name="yt_r27_guide_news_b">Zieh auf der Startseite zwei Finger auseinander, und die News öffnen sich als Diashow: die neuesten Videos deiner Nachrichtenkanäle und deiner Themen, eine Karte pro Video. Seitlich wischen für die nächste, tippen zum Ansehen, nach oben wischen für das Ende der Warteschlange; zusammenziehen, nach unten wischen oder Zurück schließt. Die Karte unter deinen Fingern wächst dabei zum Fenster. Dieselbe Nachricht von mehreren Kanälen wird eine Geschichte mit Verlauf; was seit deinem letzten Blick dazukam, ist markiert. Karten zusammenlegen oder trennen über ⋮ oben. Mit eigenem API-Schlüssel (OpenAI, Anthropic, Gemini, Mistral oder kompatibel; Einstellungen → Gesten &amp; Interaktion → News) zeigt „Kurzfassung“ die Kernaussagen aus den Untertiteln, jede mit der Sekunde, aus der sie stammt. Einen Nachrichtenkanal markierst du, indem du eine Videokarte lange drückst.</string>
+
+    <!-- merged from yt_r28_newsstory_strings.xml -->
+    <plurals name="yt_r28_news_story_sources">
+        <item quantity="one">%d Quelle</item>
+        <item quantity="other">%d Quellen</item>
+    </plurals>
+    <plurals name="yt_r28_news_story_videos">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
+    </plurals>
+    <string name="yt_r28_news_story_new">Neu</string>
+    <string name="yt_r28_news_story_new_count">%1$d neu</string>
+    <string name="yt_r28_news_story_queue_all">Alle anhängen</string>
+    <string name="yt_r28_news_story_timeline">Verlauf der Geschichte</string>
+    <string name="yt_r28_news_story_detach">Aus Geschichte lösen</string>
+    <string name="yt_r28_news_story_detach_named">„%1$s“ lösen</string>
+    <string name="yt_r28_news_story_merge_next">Mit nächster Karte zusammenlegen</string>
+    <string name="yt_r28_news_story_merge_previous">Mit voriger Karte zusammenlegen</string>
+    <string name="yt_r28_news_story_menu">Karten zusammenlegen oder trennen</string>
+
+    <!-- merged from yt_r28_newssum_strings.xml -->
+    <!-- die Karte -->
+    <string name="yt_r28_newssum_button">Kurzfassung</string>
+    <string name="yt_r28_newssum_label">Kurzfassung · Quellen-Sekunden</string>
+    <string name="yt_r28_newssum_loading">Transkript wird gelesen…</string>
+    <string name="yt_r28_newssum_cut">Nur der Anfang eines langen Transkripts wurde gelesen.</string>
+    <string name="yt_r28_newssum_open">Ab %1$s abspielen</string>
+    <string name="yt_r28_newssum_back">Beschreibung</string>
+    <string name="yt_r28_newssum_no_subtitles">Keine Untertitel</string>
+    <string name="yt_r28_newssum_invalid_key">Schlüssel ungültig</string>
+    <string name="yt_r28_newssum_rate_limited">Gerade zu viele Anfragen, später erneut</string>
+    <string name="yt_r28_newssum_no_credit">Kein Guthaben auf dem API-Konto</string>
+    <string name="yt_r28_newssum_model_unknown">Modell unbekannt</string>
+    <string name="yt_r28_newssum_offline">Offline</string>
+    <string name="yt_r28_newssum_refused">Keine Kurzfassung möglich</string>
+    <string name="yt_r28_newssum_unverified">Keine belegbare Kurzfassung</string>
+    <string name="yt_r28_newssum_service">Dienst gerade nicht erreichbar</string>
+
+    <!-- Einstellungen -->
+    <string name="yt_r28_newssum_category">News</string>
+    <string name="yt_r28_newssum_setting">Belegte Kurzfassungen</string>
+    <string name="yt_r28_newssum_summary_off">Aus. Mit eigenem API-Schlüssel (OpenAI, Anthropic, Gemini, Mistral oder kompatibel) bekommen News-Karten den Knopf „Kurzfassung“: 3 bis 5 Kernaussagen aus den Untertiteln, jede mit der Sekunde, in der sie fällt. Aus schickt nichts irgendwohin.</string>
+    <string name="yt_r28_newssum_provider">Anbieter</string>
+    <string name="yt_r28_newssum_provider_is">Anbieter: %1$s</string>
+    <string name="yt_r28_newssum_provider_off">Aus</string>
+    <string name="yt_r28_newssum_provider_anthropic">Anthropic (Claude)</string>
+    <string name="yt_r28_newssum_provider_openai">OpenAI (ChatGPT)</string>
+    <string name="yt_r28_newssum_provider_gemini">Google Gemini</string>
+    <string name="yt_r28_newssum_provider_mistral">Mistral</string>
+    <string name="yt_r28_newssum_provider_compatible">OpenAI-kompatibel (eigene Adresse)</string>
+    <string name="yt_r28_newssum_key_named">%1$s-API-Schlüssel</string>
+    <string name="yt_r28_newssum_key_unset">Nicht gesetzt. %1$s</string>
+    <string name="yt_r28_newssum_hint_anthropic">Den Schlüssel gibt es auf console.anthropic.com.</string>
+    <string name="yt_r28_newssum_hint_openai">Den Schlüssel gibt es auf platform.openai.com, mit separat aufgeladenem Guthaben. Ein ChatGPT-Plus-Abo enthält keinen API-Zugang.</string>
+    <string name="yt_r28_newssum_hint_gemini">Den Schlüssel gibt es auf aistudio.google.com.</string>
+    <string name="yt_r28_newssum_hint_mistral">Den Schlüssel gibt es auf console.mistral.ai.</string>
+    <string name="yt_r28_newssum_hint_compatible">Nur wenn dein Server einen verlangt (z. B. Groq, DeepSeek, OpenRouter); ein lokaler Server wie Ollama braucht meist keinen.</string>
+    <string name="yt_r28_newssum_summary_on">Gesetzt. Nur wenn du auf einer Karte „Kurzfassung“ tippst; die Kosten laufen über deinen Schlüssel.</string>
+    <string name="yt_r28_newssum_dialog_title">API-Schlüssel für Kurzfassungen</string>
+    <string name="yt_r28_newssum_dialog_message">Trage deinen eigenen %1$s ein. %2$s Er wird verschlüsselt nur auf diesem Gerät gespeichert, nicht in Backups übernommen und nur an den Anbieter geschickt. Die Untertitel eines Videos gehen dorthin, wenn du „Kurzfassung“ tippst.</string>
+    <string name="yt_r28_newssum_dialog_hint">API-Schlüssel</string>
+    <string name="yt_r28_newssum_wrong_key">Das ist ein Schlüssel für %1$s</string>
+    <string name="yt_r28_newssum_model">Modell</string>
+    <string name="yt_r28_newssum_model_default">Standard: %1$s</string>
+    <string name="yt_r28_newssum_model_needed">Nicht gesetzt (nötig)</string>
+    <string name="yt_r28_newssum_model_hint">Leer = %1$s</string>
+    <string name="yt_r28_newssum_model_hint_own">Modellname auf deinem Server</string>
+    <string name="yt_r28_newssum_address">Adresse</string>
+    <string name="yt_r28_newssum_address_unset">Nicht gesetzt, z. B. https://api.groq.com/openai/v1</string>
+    <string name="yt_r28_newssum_address_message">Die Basisadresse des Servers, bis /v1. HTTPS; einfaches HTTP nur auf diesem Gerät oder im eigenen Netz (z. B. http://192.168.1.20:11434/v1).</string>
+    <string name="yt_r28_newssum_address_hint">https://…/v1</string>
+    <string name="yt_r28_newssum_address_invalid">Nur HTTPS, oder HTTP im eigenen Netz</string>
+    <string name="yt_r28_newssum_address_first">Gespeichert; zum Testen die Adresse eintragen</string>
+    <string name="yt_r28_newssum_ok">OK</string>
+    <string name="yt_r28_newssum_save">Speichern und testen</string>
+    <string name="yt_r28_newssum_test">Testen</string>
+    <string name="yt_r28_newssum_remove">Entfernen</string>
+    <string name="yt_r28_newssum_replace">Ersetzen</string>
+    <string name="yt_r28_newssum_key_set">Schlüssel gesetzt</string>
+    <string name="yt_r28_newssum_testing">Schlüssel wird getestet…</string>
+    <string name="yt_r28_newssum_test_ok">Schlüssel funktioniert</string>
+    <string name="yt_r28_newssum_test_invalid">Schlüssel ungültig, nicht gespeichert</string>
+    <string name="yt_r28_newssum_test_invalid_set">Schlüssel ungültig</string>
+    <string name="yt_r28_newssum_test_offline">Gespeichert; Test offline nicht möglich</string>
+    <string name="yt_r28_newssum_test_offline_set">Test offline nicht möglich</string>
+    <string name="yt_r28_newssum_test_model">Gespeichert; das Modell ist unbekannt, bitte prüfen</string>
+    <string name="yt_r28_newssum_test_busy">Gespeichert; der Dienst ist ausgelastet, später testen</string>
+    <string name="yt_r28_newssum_test_busy_set">Der Dienst ist ausgelastet, später testen</string>
+    <string name="yt_r28_newssum_removed">Schlüssel entfernt</string>
+</resources>

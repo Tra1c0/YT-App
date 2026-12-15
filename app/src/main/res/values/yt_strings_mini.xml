@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_a_strings.xml -->
+    <string name="yt_r12_a_category">Mini player</string>
+    <string name="yt_mini_peek">Preview on long press</string>
+    <string name="yt_mini_peek_summary">Hold the picture of the docked player to see it larger, with the next video</string>
+    <string name="yt_mini_peek_playing">Playing</string>
+    <string name="yt_mini_peek_paused">Paused</string>
+    <string name="yt_mini_peek_next">Up next</string>
+    <string name="yt_mini_drop_next">Up next</string>
+    <string name="yt_mini_drop_end">At the end · No. %1$d</string>
+    <string name="yt_mini_a11y_play_pause">Play or pause</string>
+    <string name="yt_mini_a11y_play_next">Play the next video</string>
+    <string name="yt_mini_a11y_prev">Play the previous video</string>
+    <string name="yt_mini_glass_prev">Previous video</string>
+    <string name="yt_mini_glass_next">Next video</string>
+
+    <!-- merged from yt_r12_b_strings.xml -->
+    <string name="yt_r12_b_category">Minimizing</string>
+    <string name="yt_minimize_follow">Video follows your finger</string>
+    <string name="yt_minimize_follow_summary">Pull the video down and it shrinks under your finger onto the bar; pull the mini player up and it opens the same way. Off: the classic minimizing</string>
+
+    <!-- merged from yt_r12_m_after_strings.xml -->
+    <!-- After mini player ("Filmvorführung"): the preview's credits line, its ticket, the drop label -->
+    <string name="yt_mini_after_next_showing">NEXT SHOWING</string>
+    <string name="yt_mini_after_now_showing">NOW SHOWING</string>
+    <string name="yt_mini_after_intermission">INTERMISSION</string>
+    <string name="yt_mini_after_drop_next">ON THE PROGRAMME · NEXT</string>
+    <string name="yt_mini_after_drop_end">ON THE PROGRAMME · NO. %1$d</string>
+
+    <!-- merged from yt_r12_m_editorial_strings.xml -->
+    <!-- Editorial mini player ("Druckspalte"): the preview's skybox and play slip, the drop label -->
+    <string name="yt_mini_editorial_next">Next</string>
+    <string name="yt_mini_editorial_pause">Pause</string>
+    <string name="yt_mini_editorial_play">Play</string>
+    <string name="yt_mini_editorial_drop_next">Up next</string>
+    <string name="yt_mini_editorial_drop_end">At the end · No. %1$s</string>
+
+    <!-- merged from yt_r12_m_kiesel_strings.xml -->
+    <!-- Kiesel mini player: the counter capsule a dropped video pops on the pebble -->
+    <string name="yt_mini_kiesel_plus_one">+1</string>
+
+    <!-- merged from yt_r12_m_movo_strings.xml -->
+    <!-- The small lime tile of the long-press preview: how many videos are still to come. -->
+    <string name="yt_mini_movo_queue">Queue: %1$d</string>
+
+    <!-- merged from yt_r12_m_shapes_strings.xml -->
+    <!-- The next video's row of the long-press preview while the finger is on it. -->
+    <string name="yt_mini_shapes_release">Let go to play it</string>
+
+    <!-- merged from yt_r12_m_side_strings.xml -->
+    <!-- Side mini player: the next video as a reply bubble in the long-press preview -->
+    <string name="yt_mini_side_next_from">Up next · %1$s</string>
+    <!-- Side mini player: the badge a dropped video pops on the bubble -->
+    <string name="yt_mini_side_plus_one">+1</string>
+
+    <!-- merged from yt_r12_m_youtube_strings.xml -->
+    <!-- YouTube neu mini player: the preview's pill names what letting go on it does -->
+    <string name="yt_mini_youtube_pause">Pause</string>
+    <string name="yt_mini_youtube_resume">Resume</string>
+    <!-- shown on the "Up next" row while the finger is on it -->
+    <string name="yt_mini_youtube_release">Let go to play</string>
+
+    <!-- merged from yt_r38_shell_strings.xml -->
+    <string name="yt_r38_storage_archive">Archive (vanished videos)</string>
+    <string name="yt_r38_storage_ssi_model">Semantic model (SSI)</string>
+    <string name="yt_r38_storage_ssi_index">Moment index (SSI)</string>
+    <string name="yt_r38_storage_themes">Own designs (size only)</string>
+    <string name="yt_r38_storage_ssi_model_confirm">Delete the semantic model? The search then works on keywords only until it is downloaded again.</string>
+    <string name="yt_r38_storage_ssi_index_confirm">Empty the moment index? It is rebuilt in the background.</string>
+</resources>

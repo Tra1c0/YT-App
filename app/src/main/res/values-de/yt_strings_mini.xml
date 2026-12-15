@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_a_strings.xml -->
+    <string name="yt_r12_a_category">Miniplayer</string>
+    <string name="yt_mini_peek">Vorschau beim Gedrückthalten</string>
+    <string name="yt_mini_peek_summary">Bild des angedockten Players gedrückt halten: größer, mit dem nächsten Video</string>
+    <string name="yt_mini_peek_playing">Wiedergabe</string>
+    <string name="yt_mini_peek_paused">Pausiert</string>
+    <string name="yt_mini_peek_next">Als Nächstes</string>
+    <string name="yt_mini_drop_next">Als Nächstes</string>
+    <string name="yt_mini_drop_end">Am Ende · Nr. %1$d</string>
+    <string name="yt_mini_a11y_play_pause">Wiedergabe oder Pause</string>
+    <string name="yt_mini_a11y_play_next">Nächstes Video abspielen</string>
+    <string name="yt_mini_a11y_prev">Vorheriges Video abspielen</string>
+    <string name="yt_mini_glass_prev">Vorheriges Video</string>
+    <string name="yt_mini_glass_next">Nächstes Video</string>
+
+    <!-- merged from yt_r12_b_strings.xml -->
+    <string name="yt_r12_b_category">Minimieren</string>
+    <string name="yt_minimize_follow">Video folgt dem Finger</string>
+    <string name="yt_minimize_follow_summary">Nach unten gezogen schrumpft das Video unter dem Finger auf die Leiste, nach oben gezogen öffnet sich der Miniplayer genauso. Aus: klassisch minimieren</string>
+
+    <!-- merged from yt_r12_m_after_strings.xml -->
+    <!-- After-Miniplayer („Filmvorführung“): Abspann-Zeile der Vorschau, Ticket, Hinweis beim Ablegen -->
+    <string name="yt_mini_after_next_showing">NÄCHSTE VORSTELLUNG</string>
+    <string name="yt_mini_after_now_showing">LÄUFT JETZT</string>
+    <string name="yt_mini_after_intermission">PAUSE</string>
+    <string name="yt_mini_after_drop_next">IM PROGRAMM · ALS NÄCHSTES</string>
+    <string name="yt_mini_after_drop_end">IM PROGRAMM · NR. %1$d</string>
+
+    <!-- merged from yt_r12_m_editorial_strings.xml -->
+    <!-- Editorial mini player ("Druckspalte"): the preview's skybox and play slip, the drop label -->
+    <string name="yt_mini_editorial_next">Nächstes</string>
+    <string name="yt_mini_editorial_pause">Pause</string>
+    <string name="yt_mini_editorial_play">Weiter</string>
+    <string name="yt_mini_editorial_drop_next">Als Nächstes</string>
+    <string name="yt_mini_editorial_drop_end">Am Ende · Nr. %1$s</string>
+
+    <!-- merged from yt_r12_m_kiesel_strings.xml -->
+    <!-- Kiesel mini player: the counter capsule a dropped video pops on the pebble -->
+    <string name="yt_mini_kiesel_plus_one">+1</string>
+
+    <!-- merged from yt_r12_m_movo_strings.xml -->
+    <!-- The small lime tile of the long-press preview: how many videos are still to come. -->
+    <string name="yt_mini_movo_queue">Warteschlange: %1$d</string>
+
+    <!-- merged from yt_r12_m_shapes_strings.xml -->
+    <!-- The next video's row of the long-press preview while the finger is on it. -->
+    <string name="yt_mini_shapes_release">Loslassen zum Abspielen</string>
+
+    <!-- merged from yt_r12_m_side_strings.xml -->
+    <!-- Side mini player: the next video as a reply bubble in the long-press preview -->
+    <string name="yt_mini_side_next_from">Als Nächstes · %1$s</string>
+    <!-- Side mini player: the badge a dropped video pops on the bubble -->
+    <string name="yt_mini_side_plus_one">+1</string>
+
+    <!-- merged from yt_r12_m_youtube_strings.xml -->
+    <!-- YouTube neu mini player: the preview's pill names what letting go on it does -->
+    <string name="yt_mini_youtube_pause">Pausieren</string>
+    <string name="yt_mini_youtube_resume">Weiter</string>
+    <!-- shown on the "Up next" row while the finger is on it -->
+    <string name="yt_mini_youtube_release">Loslassen zum Abspielen</string>
+
+    <!-- merged from yt_r38_shell_strings.xml -->
+    <string name="yt_r38_storage_archive">Archiv (verschwundene Videos)</string>
+    <string name="yt_r38_storage_ssi_model">Semantisches Modell (SSI)</string>
+    <string name="yt_r38_storage_ssi_index">Momente-Index (SSI)</string>
+    <string name="yt_r38_storage_themes">Eigene Designs (nur Größe)</string>
+    <string name="yt_r38_storage_ssi_model_confirm">Das semantische Modell löschen? Die Suche arbeitet dann nur mit Stichwörtern, bis es wieder geladen ist.</string>
+    <string name="yt_r38_storage_ssi_index_confirm">Den Momente-Index leeren? Er wird im Hintergrund neu aufgebaut.</string>
+</resources>

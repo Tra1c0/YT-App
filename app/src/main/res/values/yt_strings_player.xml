@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_c_strings.xml -->
+    <string name="yt_r12_c_category">Player gestures</string>
+    <string name="yt_r12_c_level_half">½×</string>
+    <string name="yt_r12_c_level_quarter">¼×</string>
+    <string name="yt_r12_c_level_eighth">⅛×</string>
+    <string name="yt_r12_c_scrub_frame">Frame</string>
+    <string name="yt_r12_c_scrub_origin">Start</string>
+    <string name="yt_r12_c_scrub_cancel">Release to cancel</string>
+    <string name="yt_r12_c_return_chip_description">Back to %1$s</string>
+    <string name="yt_r12_c_magnifier_title">Time magnifier</string>
+    <string name="yt_r12_c_magnifier_summary">Drag above the time bar: the higher, the finer, down to single frames</string>
+    <string name="yt_r12_c_live_picture_title">Live picture while scrubbing</string>
+    <string name="yt_r12_c_live_picture_summary">When scrubbing finely, the video itself shows the spot</string>
+    <string name="yt_r12_c_return_chip_title">Jump back with memory</string>
+    <string name="yt_r12_c_return_chip_summary">After a jump back, a chip takes you back to where you were</string>
+    <string name="yt_r12_c_loop_title">Explanation loop</string>
+    <string name="yt_r12_c_loop_mark_a">A</string>
+    <string name="yt_r12_c_loop_mark_b">B</string>
+    <string name="yt_r12_c_loop_chip">Pass %1$d</string>
+    <string name="yt_r12_c_loop_chip_pause">Next in %1$d s</string>
+    <string name="yt_r12_c_loop_chip_description">Explanation loop from %1$s to %2$s, pass %3$d. Opens the loop settings</string>
+    <string name="yt_r12_c_loop_chip_pause_description">Pause, the next pass starts in %1$d seconds. Tap to go on now</string>
+    <string name="yt_r12_c_loop_end">End loop</string>
+    <string name="yt_r12_c_loop_off">Off</string>
+    <string name="yt_r12_c_loop_range">%1$s – %2$s</string>
+    <string name="yt_r12_c_loop_set_a">A = now</string>
+    <string name="yt_r12_c_loop_set_b">B = now</string>
+    <string name="yt_r12_c_loop_chapter">This chapter</string>
+    <string name="yt_r12_c_loop_speed">Speed</string>
+    <string name="yt_r12_c_loop_pause">Pause to think at the end</string>
+    <string name="yt_r12_c_loop_pause_none">None</string>
+    <string name="yt_r12_c_loop_pause_seconds">%1$d s</string>
+    <string name="yt_r12_c_loop_start">Start loop</string>
+    <string name="yt_r12_c_loop_saved">Used before</string>
+    <string name="yt_r12_c_loop_hint">Or hold the time bar to set A, then drag to set B. Drag an end of the band to move it.</string>
+    <string name="yt_r12_c_loop_unset">–</string>
+    <string name="yt_r12_c_loop_too_short">A loop needs at least a second</string>
+    <string name="yt_r12_c_loop_live">Not available for live streams</string>
+    <string name="yt_r12_c_loop_no_chapter">This video has no chapters</string>
+    <string name="yt_r12_c_loop_started">Loop %1$s</string>
+    <string name="yt_r12_c_loop_hold_title">Mark a loop on the time bar</string>
+    <string name="yt_r12_c_loop_hold_summary">Hold the time bar to set A, drag to set B; the loop is also in the player options</string>
+    <string name="yt_r12_c_hold_title">Hold and drag on the video</string>
+    <string name="yt_r12_c_hold_summary">Hold the playing video: it shrinks under your finger and keeps playing, four tiles show the actions set below. Drag onto a tile and let go to run it; letting go in the middle cancels</string>
+    <string name="yt_r12_c_hold_up_title">Hold and drag up</string>
+    <string name="yt_r12_c_hold_down_title">Hold and drag down</string>
+    <string name="yt_r12_c_hold_left_title">Hold and drag left</string>
+    <string name="yt_r12_c_hold_right_title">Hold and drag right</string>
+    <string name="yt_r12_c_hold_fast">2×</string>
+    <string name="yt_r12_c_hold_none">Nothing</string>
+    <string name="yt_r12_c_hold_play_pause">Play / pause</string>
+    <string name="yt_r12_c_hold_play">Play</string>
+    <string name="yt_r12_c_hold_pause">Pause</string>
+    <string name="yt_r12_c_hold_seek_back">Jump back</string>
+    <string name="yt_r12_c_hold_seek_forward">Jump forward</string>
+    <string name="yt_r12_c_hold_seconds_back">−%1$d s</string>
+    <string name="yt_r12_c_hold_seconds_forward">+%1$d s</string>
+    <string name="yt_r12_c_hold_chapter_prev">Previous chapter</string>
+    <string name="yt_r12_c_hold_chapter_next">Next chapter</string>
+    <string name="yt_r12_c_hold_speed_up">Faster</string>
+    <string name="yt_r12_c_hold_speed_down">Slower</string>
+    <string name="yt_r12_c_hold_speed_reset">Normal speed</string>
+    <string name="yt_r12_c_hold_captions">Captions on/off</string>
+    <string name="yt_r12_c_hold_zoom">Zoom / fit</string>
+    <string name="yt_r12_c_hold_repeat">Repeat</string>
+    <string name="yt_r12_c_hold_sleep_timer">Sleep timer</string>
+    <string name="yt_r12_c_hold_lock">Lock the player</string>
+    <string name="yt_r12_c_hold_queue">Queue</string>
+    <string name="yt_r12_c_hold_chapters">Chapters</string>
+    <string name="yt_r12_c_hold_loop_last">Loop the last 10 s</string>
+    <string name="yt_r12_c_hold_return_point">To the return point</string>
+    <string name="yt_r12_c_hold_minimize">Minimize</string>
+    <string name="yt_r12_c_hold_minimize_entry">Minimize (in fullscreen: exit it)</string>
+    <string name="yt_r12_c_hold_pip">Picture-in-picture</string>
+    <string name="yt_r12_c_hold_audio">Audio only</string>
+    <string name="yt_r12_c_hold_screenshot">Screenshot</string>
+    <string name="yt_r12_c_hold_share">Share this second</string>
+    <string name="yt_r12_c_hold_save">Save to a playlist</string>
+    <string name="yt_r12_c_hold_comments">Comments</string>
+    <string name="yt_r12_c_hold_fullscreen">Fullscreen</string>
+    <string name="yt_r12_c_hold_fullscreen_toggle">Fullscreen on/off</string>
+    <string name="yt_r12_c_hold_fullscreen_exit">Exit fullscreen</string>
+    <string name="yt_r12_c_hold_paused">Paused</string>
+    <string name="yt_r12_c_hold_playing">Playing</string>
+    <string name="yt_r12_c_hold_captions_on">Captions on</string>
+    <string name="yt_r12_c_hold_captions_off">Captions off</string>
+    <string name="yt_r12_c_hold_captions_none">No captions</string>
+    <string name="yt_r12_c_hold_repeat_result">Repeat: %1$s</string>
+    <string name="yt_r12_c_hold_no_chapters">No chapters</string>
+    <string name="yt_r12_c_hold_last_chapter">No more chapters</string>
+    <string name="yt_r12_c_hold_no_return">No return point</string>
+    <string name="yt_r12_c_hold_unavailable">Not available here</string>
+    <string name="yt_r12_c_hold_loop_off">Loop ended</string>
+    <string name="yt_r12_c_share_mark">Share</string>
+    <string name="yt_r12_c_share_drag_title">Share from a second</string>
+    <string name="yt_r12_c_share_drag_summary">Hold Share and drag it onto the time bar; where you let go, the link starts</string>
+
+    <!-- merged from yt_r12_e_strings.xml -->
+    <string name="yt_r12_e_category">Comments</string>
+
+    <!-- the setting and the chips above the comments -->
+    <string name="yt_r12_e_scene_title">Comments follow the scene</string>
+    <string name="yt_r12_e_mode_off">Off</string>
+    <string name="yt_r12_e_mode_spoiler">No spoilers</string>
+    <string name="yt_r12_e_mode_scene">This scene</string>
+    <string name="yt_r12_e_chip_all">All</string>
+    <string name="yt_r12_e_chips_description">Which comments</string>
+
+    <!-- the line below the chips -->
+    <string name="yt_r12_e_caption_spoiler">Hidden: anything after %1$s. Only comments with a timestamp are recognised.</string>
+    <string name="yt_r12_e_caption_chapter">Chapter “%1$s” · %2$s–%3$s</string>
+    <string name="yt_r12_e_caption_around">Around %1$s · %2$s–%3$s</string>
+    <plurals name="yt_r12_e_scene_empty">
+        <item quantity="one">Nothing about %1$s–%2$s yet · %3$s comment searched</item>
+        <item quantity="other">Nothing about %1$s–%2$s yet · %3$s comments searched</item>
+    </plurals>
+    <string name="yt_r12_e_scene_empty_all">Nothing about %1$s–%2$s · all comments searched</string>
+    <string name="yt_r12_e_search_more">Search further</string>
+    <string name="yt_r12_e_searching">Searching …</string>
+
+    <!-- a hidden comment -->
+    <string name="yt_r12_e_spoiler_at">Spoiler at %1$s · tap</string>
+    <string name="yt_r12_e_spoiler_short">Spoiler · %1$s</string>
+    <string name="yt_r12_e_from">from %1$s</string>
+    <string name="yt_r12_e_info_from">%1$s · %2$s</string>
+    <string name="yt_r12_e_reveal">Show</string>
+    <string name="yt_r12_e_hidden_description">Comment by %1$s, hidden: spoiler at %2$s. Tap to show.</string>
+    <plurals name="yt_r12_e_more_times">
+        <item quantity="one">+%d more timestamp · tap</item>
+        <item quantity="other">+%d more timestamps · tap</item>
+    </plurals>
+
+    <!-- merged from yt_r13_like_strings.xml -->
+    <!-- the two tiles that open when the like button is held -->
+    <string name="yt_rate_like">Like</string>
+    <string name="yt_rate_dislike">Dislike</string>
+    <!-- shown once when no YouTube account is signed in -->
+    <string name="yt_rate_local_only">Saved on this device only. Sign in to YouTube to send ratings there.</string>
+    <string name="yt_rate_failed">YouTube did not take the rating: %1$s</string>
+    <!-- accessibility: what the like button says about its state -->
+    <string name="yt_rate_state_liked">You like this video</string>
+    <string name="yt_rate_state_disliked">You dislike this video</string>
+
+    <!-- how long ago a video was uploaded, short; "~" marks a rounded value -->
+    <string name="yt_age_today">today</string>
+    <plurals name="yt_age_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="yt_age_hours">
+        <item quantity="one">~%1$s hr</item>
+        <item quantity="other">~%1$s hrs</item>
+    </plurals>
+    <plurals name="yt_age_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="yt_age_weeks">
+        <item quantity="one">%1$s week</item>
+        <item quantity="other">%1$s weeks</item>
+    </plurals>
+    <plurals name="yt_age_months">
+        <item quantity="one">%1$s month</item>
+        <item quantity="other">%1$s months</item>
+    </plurals>
+    <plurals name="yt_age_years">
+        <item quantity="one">~%1$s year</item>
+        <item quantity="other">~%1$s years</item>
+    </plurals>
+    <!-- the same in a sentence ("320K views • 3 weeks ago") -->
+    <plurals name="yt_age_ago_minutes">
+        <item quantity="one">%1$s min ago</item>
+        <item quantity="other">%1$s min ago</item>
+    </plurals>
+    <plurals name="yt_age_ago_hours">
+        <item quantity="one">~%1$s hr ago</item>
+        <item quantity="other">~%1$s hrs ago</item>
+    </plurals>
+    <plurals name="yt_age_ago_days">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+    <plurals name="yt_age_ago_weeks">
+        <item quantity="one">%1$s week ago</item>
+        <item quantity="other">%1$s weeks ago</item>
+    </plurals>
+    <plurals name="yt_age_ago_months">
+        <item quantity="one">%1$s month ago</item>
+        <item quantity="other">%1$s months ago</item>
+    </plurals>
+    <plurals name="yt_age_ago_years">
+        <item quantity="one">~%1$s year ago</item>
+        <item quantity="other">~%1$s years ago</item>
+    </plurals>
+
+    <!-- merged from yt_r15_loud_strings.xml -->
+    <string name="yt_loud_category">Volume</string>
+    <string name="yt_loud_title">Even out loudness</string>
+    <string name="yt_loud_summary">Brings every video to the same loudness. A limiter keeps the sound from clipping. Turn off if the sound behaves oddly (applies from the next video).</string>
+    <string name="yt_loud_dynamic_title">Lift quiet passages</string>
+    <string name="yt_loud_dynamic_summary">Gently raises very quiet parts, such as whispering or a soft intro. Silence stays silent.</string>
+    <string name="yt_loud_target_title">Target loudness (LUFS)</string>
+    <string name="yt_loud_trim_title">Adjust volume (dB)</string>
+
+    <!-- merged from yt_r15_music_strings.xml -->
+    <string name="yt_music_category">Music</string>
+    <string name="yt_music_audio_background">Music in the background as audio only</string>
+    <string name="yt_music_audio_background_summary">When YT goes to the background during a music video, only the sound keeps loading. Saves battery and data; the picture is back when you return. Not while a floating window or picture-in-picture is showing.</string>
+    <string name="yt_music_from_start">Start music from the beginning</string>
+    <string name="yt_music_from_start_summary">Music videos start at 0:00 instead of where you left off. A link with its own time (t=) still jumps there.</string>
+
+    <!-- merged from yt_r15_ryd_strings.xml -->
+    <!-- accessibility: the small green-red bar at the like button; %1$d is the liked share in percent, %2$s the dislike count -->
+    <string name="yt_ryd_bar_description">%1$d%% positive, %2$s dislikes. Dislike numbers are estimates from Return YouTube Dislike.</string>
+    <!-- accessibility: the same when the video has no visible likes -->
+    <string name="yt_ryd_count_description">%1$s dislikes. Dislike numbers are estimates from Return YouTube Dislike.</string>
+    <!-- small line under the dislike count in the held tile -->
+    <string name="yt_ryd_estimate">estimate</string>
+
+    <!-- merged from yt_r15_speed_strings.xml -->
+    <!-- YT: speed per channel (speed sheet and player settings) -->
+    <string name="yt_speed_channel_remember">Remember for this channel</string>
+    <string name="yt_channel_speeds">Speed per channel</string>
+    <string name="yt_channel_speeds_none">No channel has its own speed yet. Set one in the speed menu of a video with \"Remember for this channel\".</string>
+    <plurals name="yt_channel_speeds_count">
+        <item quantity="one">%d channel with its own speed</item>
+        <item quantity="other">%d channels with their own speed</item>
+    </plurals>
+    <string name="yt_channel_speeds_remove">Remove</string>
+    <string name="yt_channel_speed_entry">%1$s · %2$s×</string>
+
+    <!-- merged from yt_r18_chapter_strings.xml -->
+    <!-- double tap jumps chapters (Gesten & Interaktion → Player) -->
+    <string name="yt_r18_chapter_tap_title">Double tap jumps to chapter</string>
+    <string name="yt_r18_chapter_tap_off">Off (seek by seconds)</string>
+    <string name="yt_r18_chapter_tap_chapters">Chapters, if available</string>
+    <string name="yt_r18_chapter_tap_edge">Only at the outer edge</string>
+    <string name="yt_r18_chapter_tap_next">› %1$s</string>
+    <string name="yt_r18_chapter_tap_prev">‹ %1$s</string>
+
+    <!-- merged from yt_r18_preview_strings.xml -->
+    <!-- YT: preview of the battery cue (Player settings → Battery) -->
+    <string name="yt_battery_preview">Preview</string>
+    <string name="yt_battery_preview_summary">See the animation and feel the vibration</string>
+    <string name="yt_battery_preview_title">Battery cue preview</string>
+    <string name="yt_battery_preview_level">%1$d %%</string>
+    <string name="yt_battery_preview_all">All in a row</string>
+    <string name="yt_battery_preview_stop">Stop</string>
+    <string name="yt_battery_preview_hint">Tap a level to see its cue. Each level starts in the colour of the one before, as on a real discharge.</string>
+    <string name="yt_battery_preview_motion_off">Animations are off (\"Design animations\"): the video does not move, only the colour frame shows.</string>
+    <string name="yt_battery_preview_haptics_off">Vibration is off (\"Custom haptics\").</string>
+    <string name="yt_battery_preview_no_vibrator">This device cannot vibrate.</string>
+    <string name="yt_battery_preview_pulses">This device cannot vary the vibration strength: the swell at 5 % plays as pulses.</string>
+    <string name="yt_battery_preview_close">Close</string>
+    <string name="yt_battery_preview_power_save">Battery saver is on: Android does not vibrate. The picture shows the cue a little stronger instead.</string>
+    <string name="yt_battery_preview_silent">Silent mode: no vibration. The picture shows the cue a little stronger instead.</string>
+    <string name="yt_battery_preview_system_off">Notification vibration is off in the system settings: no vibration. The picture shows the cue a little stronger instead.</string>
+    <string name="yt_battery_preview_label_caption">only in the preview</string>
+
+    <!-- merged from yt_r25_queue_strings.xml -->
+    <string name="yt_r25_queue_resume">Continue: %1$s</string>
+    <string name="yt_r25_queue_count">%1$d in the queue</string>
+    <string name="yt_r25_queue_resume_action">Continue</string>
+    <string name="yt_r25_queue_hide">Hide</string>
+    <string name="yt_r25_queue_untitled">Video</string>
+    <string name="yt_r25_guide_queue_restart_t">Queue survives a restart</string>
+    <string name="yt_r25_guide_queue_restart_b">The queue is saved all the time and is back after closing the app, swiping it away or restarting the phone. A pill on the home continues where you stopped; a video you start instead plays first and the queue follows. It goes only when you clear it or it has played to its end.</string>
+
+    <!-- merged from yt_r29_description_strings.xml -->
+    <!-- the link overview below the video description -->
+    <string name="yt_r29_desc_links_title">Links in this description</string>
+    <string name="yt_r29_desc_group_timestamps">Timestamps</string>
+    <string name="yt_r29_desc_group_channels">Channels</string>
+    <string name="yt_r29_desc_group_videos">Videos &amp; playlists</string>
+    <string name="yt_r29_desc_group_external">External links</string>
+    <string name="yt_r29_desc_group_sponsored">Ads &amp; affiliate links</string>
+    <!-- below the group title of the ads, while it is folded -->
+    <string name="yt_r29_desc_sponsored_hint">Sponsors, promo codes and affiliate links, folded away</string>
+    <!-- in the description text: an ad block folded away / unfolded -->
+    <string name="yt_r29_desc_ads_folded">Ad &amp; affiliate links hidden · show</string>
+    <string name="yt_r29_desc_ads_open">Ad &amp; affiliate links · hide</string>
+    <string name="yt_r29_desc_playlist">Playlist</string>
+
+    <!-- merged from yt_r30_streamerror_strings.xml -->
+    <!-- round 30: a video whose streams could not be loaded (the player page's error state) -->
+    <string name="yt_stream_error_age_title">Age-restricted video</string>
+    <string name="yt_stream_error_age_body">YouTube asks for a sign-in for this video, which YT cannot use for playback.</string>
+    <string name="yt_stream_error_members_title">Channel members only</string>
+    <string name="yt_stream_error_members_body">This video is only available to members of the channel.</string>
+    <string name="yt_stream_error_private_title">Private video</string>
+    <string name="yt_stream_error_private_body">The channel has made this video private.</string>
+    <string name="yt_stream_error_bot_title">YouTube thinks this is a bot</string>
+    <string name="yt_stream_error_bot_body">This is usually temporary. Try again later or open the video in YouTube.</string>
+    <string name="yt_stream_error_signin_title">Video no longer available</string>
+    <string name="yt_stream_error_signin_body">Probably made private or deleted: YouTube asks for a sign-in to show it. If it is only temporary, try again later or open it in YouTube.</string>
+    <string name="yt_stream_error_geo_title">Not available in your country</string>
+    <string name="yt_stream_error_geo_body">This video is blocked in your country.</string>
+    <string name="yt_stream_error_paid_title">Paid video</string>
+    <string name="yt_stream_error_paid_body">This video is only available after paying or with YouTube Premium.</string>
+    <string name="yt_stream_error_terminated_title">Channel closed</string>
+    <string name="yt_stream_error_terminated_body">YouTube has closed the channel of this video.</string>
+    <string name="yt_stream_error_unavailable_title">Video not available</string>
+    <string name="yt_stream_error_unavailable_body">YouTube does not offer this video at the moment.</string>
+    <string name="yt_stream_error_network_title">No connection</string>
+    <string name="yt_stream_error_network_body">The video could not be loaded. Check the internet connection and try again.</string>
+    <string name="yt_stream_error_other_title">Video could not be loaded</string>
+    <string name="yt_stream_error_other_body">Something went wrong while loading the video.</string>
+    <string name="yt_stream_error_retry">Try again</string>
+    <string name="yt_stream_error_open">Open in YouTube</string>
+    <string name="yt_stream_error_next">Next video</string>
+    <string name="yt_stream_error_open_failed">No app can open this video</string>
+</resources>

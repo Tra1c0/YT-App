@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_c_arrays.xml -->
+    <string-array name="yt_r12_c_hold_entries">
+        <item>@string/yt_r12_c_hold_none</item>
+        <item>@string/yt_r12_c_hold_play_pause</item>
+        <item>@string/yt_r12_c_hold_seek_back</item>
+        <item>@string/yt_r12_c_hold_seek_forward</item>
+        <item>@string/yt_r12_c_hold_chapter_prev</item>
+        <item>@string/yt_r12_c_hold_chapter_next</item>
+        <item>@string/yt_r12_c_hold_speed_up</item>
+        <item>@string/yt_r12_c_hold_speed_down</item>
+        <item>@string/yt_r12_c_hold_speed_reset</item>
+        <item>@string/yt_r12_c_hold_captions</item>
+        <item>@string/yt_r12_c_hold_zoom</item>
+        <item>@string/yt_r12_c_hold_repeat</item>
+        <item>@string/yt_r12_c_hold_sleep_timer</item>
+        <item>@string/yt_r12_c_hold_lock</item>
+        <item>@string/yt_r12_c_hold_queue</item>
+        <item>@string/yt_r12_c_hold_chapters</item>
+        <item>@string/yt_r12_c_hold_loop_last</item>
+        <item>@string/yt_r12_c_hold_return_point</item>
+        <item>@string/yt_r12_c_hold_minimize_entry</item>
+        <item>@string/yt_r12_c_hold_pip</item>
+        <item>@string/yt_r12_c_hold_audio</item>
+        <item>@string/yt_r12_c_hold_screenshot</item>
+        <item>@string/yt_r12_c_hold_share</item>
+        <item>@string/yt_r12_c_hold_save</item>
+        <item>@string/yt_r12_c_hold_comments</item>
+        <item>@string/yt_r12_c_hold_fullscreen_toggle</item>
+    </string-array>
+    <string-array name="yt_r12_c_hold_values" translatable="false">
+        <item>none</item>
+        <item>play_pause</item>
+        <item>seek_back</item>
+        <item>seek_forward</item>
+        <item>chapter_prev</item>
+        <item>chapter_next</item>
+        <item>speed_up</item>
+        <item>speed_down</item>
+        <item>speed_reset</item>
+        <item>captions</item>
+        <item>zoom</item>
+        <item>repeat</item>
+        <item>sleep_timer</item>
+        <item>lock</item>
+        <item>queue</item>
+        <item>chapters</item>
+        <item>loop_last</item>
+        <item>return_point</item>
+        <item>minimize</item>
+        <item>pip</item>
+        <item>audio</item>
+        <item>screenshot</item>
+        <item>share</item>
+        <item>save</item>
+        <item>comments</item>
+        <item>fullscreen</item>
+    </string-array>
+
+    <!-- merged from yt_r12_e_arrays.xml -->
+    <string-array name="yt_r12_e_scene_entries">
+        <item>@string/yt_r12_e_mode_off</item>
+        <item>@string/yt_r12_e_mode_spoiler</item>
+        <item>@string/yt_r12_e_mode_scene</item>
+    </string-array>
+    <string-array name="yt_r12_e_scene_values" translatable="false">
+        <item>off</item>
+        <item>spoiler</item>
+        <item>scene</item>
+    </string-array>
+
+    <!-- merged from yt_r12_shorts_arrays.xml -->
+    <string-array name="yt_r12_shorts_autoscroll_entries">
+        <item>@string/yt_r12_shorts_autoscroll_off</item>
+        <item>@string/yt_r12_shorts_autoscroll_1</item>
+        <item>@string/yt_r12_shorts_autoscroll_2</item>
+        <item>@string/yt_r12_shorts_autoscroll_3</item>
+        <item>@string/yt_r12_shorts_autoscroll_5</item>
+    </string-array>
+    <string-array name="yt_r12_shorts_autoscroll_values" translatable="false">
+        <item>off</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+
+    <!-- merged from yt_r18_battery_arrays.xml -->
+    <!-- YT: choices of the low-battery quality (YtBattery) -->
+    <string-array name="yt_battery_threshold_entries">
+        <item>@string/yt_battery_percent_15</item>
+        <item>@string/yt_battery_percent_20</item>
+        <item>@string/yt_battery_percent_30</item>
+    </string-array>
+    <string-array name="yt_battery_threshold_values" translatable="false">
+        <item>15</item>
+        <item>20</item>
+        <item>30</item>
+    </string-array>
+    <string-array name="yt_battery_cap_entries">
+        <item>@string/yt_battery_res_360</item>
+        <item>@string/yt_battery_res_480</item>
+        <item>@string/yt_battery_res_720</item>
+    </string-array>
+    <string-array name="yt_battery_cap_values" translatable="false">
+        <item>360</item>
+        <item>480</item>
+        <item>720</item>
+    </string-array>
+
+    <!-- merged from yt_r18_chapter_arrays.xml -->
+    <string-array name="yt_r18_chapter_tap_entries">
+        <item>@string/yt_r18_chapter_tap_off</item>
+        <item>@string/yt_r18_chapter_tap_chapters</item>
+        <item>@string/yt_r18_chapter_tap_edge</item>
+    </string-array>
+    <string-array name="yt_r18_chapter_tap_values" translatable="false">
+        <item>off</item>
+        <item>chapters</item>
+        <item>edge</item>
+    </string-array>
+
+    <!-- merged from yt_r27_updnotify_arrays.xml -->
+    <!-- YT: how often the background update check runs (YtUpdateNotifyRules.CHOICES_HOURS) -->
+    <string-array name="yt_update_notify_interval_entries">
+        <item>@string/yt_r27_updnotify_every_3</item>
+        <item>@string/yt_r27_updnotify_every_6</item>
+        <item>@string/yt_r27_updnotify_every_12</item>
+        <item>@string/yt_r27_updnotify_every_24</item>
+    </string-array>
+    <string-array name="yt_update_notify_interval_values" translatable="false">
+        <item>3</item>
+        <item>6</item>
+        <item>12</item>
+        <item>24</item>
+    </string-array>
+
+    <!-- merged from yt_r31_archive_arrays.xml -->
+    <!-- YT: what tier 3 of the archive keeps (YtArchivePrefs.KEY_TOP) -->
+    <string-array name="yt_archive_top_entries">
+        <item>@string/yt_r31_archive_top_video</item>
+        <item>@string/yt_r31_archive_top_audio</item>
+    </string-array>
+    <string-array name="yt_archive_top_values" translatable="false">
+        <item>video</item>
+        <item>audio</item>
+    </string-array>
+
+    <!-- merged from yt_r33_ssi_arrays.xml -->
+    <!-- round 33: SSI Deep budget (numbers, the same in every language) -->
+    <string-array name="yt_ssi_budget_values" translatable="false">
+        <item>3</item>
+        <item>6</item>
+        <item>10</item>
+        <item>15</item>
+    </string-array>
+
+    <!-- merged from yt_r37_ssi_arrays.xml -->
+    <!-- round 37 (SSI-3): relation requests per analysis and per day (numbers, the same in every language) -->
+    <string-array name="yt_ssi_stance_per_search_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="yt_ssi_stance_per_day_values" translatable="false">
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>50</item>
+    </string-array>
+</resources>

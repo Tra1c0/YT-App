@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r12_e_ids.xml -->
+    <item name="yt_r12_e_scene_state" type="id" />
+
+    <!-- merged from yt_r16_feed_ids.xml -->
+    <!-- the video a recycled search row's watched mark is being read for (YtSeenRow) -->
+    <item name="yt_seen_row" type="id" />
+
+    <!-- merged from yt_r36_ssi_ids.xml -->
+    <item name="yt_ssi_classic" type="id" />
+</resources>

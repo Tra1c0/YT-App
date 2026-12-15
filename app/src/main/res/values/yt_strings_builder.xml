@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r33_builder_strings.xml -->
+    <string name="yt_design_custom">Custom: your own design from the theme builder</string>
+    <string name="yt_builder_sample_title">A video title as long as real ones get, over two lines</string>
+    <string name="yt_builder_sample_channel">Channel</string>
+    <string name="yt_builder_sample_meta">Channel · 1.2K views · 3 days ago</string>
+    <string name="yt_builder_slot_search">Search</string>
+    <string name="yt_builder_slot_profile">Account and menu</string>
+    <string name="yt_builder_default_name">My design</string>
+    <string name="yt_builder_safe_title">Theme turned off</string>
+    <string name="yt_builder_safe_crash">The app closed unexpectedly while your own design was shown. To be safe it now shows the design you used before. You can repair the theme in the editor or reset it.</string>
+    <string name="yt_builder_safe_load">Your own design could not be loaded, so the app shows the design you used before. You can repair the theme in the editor or reset it.</string>
+    <string name="yt_builder_safe_repair">Repair</string>
+    <string name="yt_builder_safe_reset">Reset</string>
+    <string name="yt_builder_repaired">The theme had %1$d damaged values; they were repaired.</string>
+    <string name="yt_builder_load_failed">The theme could not be loaded (%1$s).</string>
+    <string name="yt_builder_save_failed">Saving failed. The changes stay open and are saved again with the next change.</string>
+    <string name="yt_builder_activated">Your own design is now in use.</string>
+    <string name="yt_builder_version_saved">Version saved.</string>
+    <string name="yt_builder_exported">Theme exported.</string>
+    <string name="yt_builder_export_failed">Export failed.</string>
+    <string name="yt_builder_import_failed">Import failed: %1$s</string>
+    <string name="yt_builder_imported">Theme imported.</string>
+    <string name="yt_builder_imported_notes">Theme imported. Notes:
+%1$s</string>
+    <string name="yt_builder_font_failed">Font not added: %1$s</string>
+    <string name="yt_builder_add">Add</string>
+    <string name="yt_builder_add_box">Box</string>
+    <string name="yt_builder_add_fill">Add fill</string>
+    <string name="yt_builder_add_glow">Add glow</string>
+    <string name="yt_builder_add_icon">Icon</string>
+    <string name="yt_builder_add_shadow">Add shadow</string>
+    <string name="yt_builder_add_shape">Shape</string>
+    <string name="yt_builder_add_stroke">Add outline</string>
+    <string name="yt_builder_add_text">Text</string>
+    <string name="yt_builder_advanced">Advanced</string>
+    <string name="yt_builder_align">Alignment</string>
+    <string name="yt_builder_alpha">Opacity</string>
+    <string name="yt_builder_anchor">Anchor (horizontal, vertical)</string>
+    <string name="yt_builder_angle">Angle</string>
+    <string name="yt_builder_aspect_lock">Keep aspect ratio</string>
+    <string name="yt_builder_back">Back</string>
+    <string name="yt_builder_backward">Backward</string>
+    <string name="yt_builder_bar">Navigation bar</string>
+    <string name="yt_builder_bar_bottom">Distance to bottom</string>
+    <string name="yt_builder_bar_height">Height</string>
+    <string name="yt_builder_bar_side">Distance to sides</string>
+    <string name="yt_builder_blur">Blur</string>
+    <string name="yt_builder_bounds">Element bounds</string>
+    <string name="yt_builder_caps">Capitals</string>
+    <string name="yt_builder_check_contrast">%1$s: text contrast %2$s:1 (aim 4.5:1)</string>
+    <string name="yt_builder_check_layout">%1$s: %2$s</string>
+    <string name="yt_builder_check_touch">%1$s: %2$d dp, smaller than 48 dp to tap</string>
+    <string name="yt_builder_checks">Checks (%1$d)</string>
+    <string name="yt_builder_checks_ok">No problems found.</string>
+    <string name="yt_builder_chips">Category chips</string>
+    <string name="yt_builder_clip">Clip content</string>
+    <string name="yt_builder_close">Close</string>
+    <string name="yt_builder_colors">Colours</string>
+    <string name="yt_builder_cols_compact">Columns, phone</string>
+    <string name="yt_builder_cols_expanded">Columns, large</string>
+    <string name="yt_builder_cols_medium">Columns, medium</string>
+    <string name="yt_builder_columns">Columns</string>
+    <string name="yt_builder_conflict_anchor">centred or end anchor in a container without a size: placed from the start</string>
+    <string name="yt_builder_conflict_aspect">width, height and aspect ratio all fixed: the width wins</string>
+    <string name="yt_builder_conflict_fill">\"Fill\" in a container that sizes to its content: treated as \"Content\"</string>
+    <string name="yt_builder_conflict_grid">grid without a width: shown as a column</string>
+    <string name="yt_builder_conflict_minmax">minimum above maximum: the minimum wins</string>
+    <string name="yt_builder_conflict_overflow">content larger than the container</string>
+    <string name="yt_builder_conflict_percent">percentage of a container without a size: treated as \"Content\"</string>
+    <string name="yt_builder_copy">Copy</string>
+    <string name="yt_builder_corner_be">Bottom end</string>
+    <string name="yt_builder_corner_bs">Bottom start</string>
+    <string name="yt_builder_corner_te">Top end</string>
+    <string name="yt_builder_corner_ts">Top start</string>
+    <string name="yt_builder_corners_linked">All corners alike</string>
+    <string name="yt_builder_create">Create</string>
+    <string name="yt_builder_damping">Damping</string>
+    <string name="yt_builder_dark">Dark</string>
+    <string name="yt_builder_delete">Delete</string>
+    <string name="yt_builder_delete_ask">Delete \"%1$s\" with its versions and fonts?</string>
+    <string name="yt_builder_duplicate">Duplicate</string>
+    <string name="yt_builder_edit_night">Edit the dark look</string>
+    <string name="yt_builder_export">Export</string>
+    <string name="yt_builder_feed">Feed</string>
+    <string name="yt_builder_fill">Fill</string>
+    <string name="yt_builder_fit">Fit</string>
+    <string name="yt_builder_floating">Floating</string>
+    <string name="yt_builder_font">Font of this text style</string>
+    <string name="yt_builder_font_scale">Text size %1$s×</string>
+    <string name="yt_builder_forward">Forward</string>
+    <string name="yt_builder_gap">Gap</string>
+    <string name="yt_builder_grid">Grid</string>
+    <string name="yt_builder_guide_add_h">Add horizontal guide</string>
+    <string name="yt_builder_guide_add_v">Add vertical guide</string>
+    <string name="yt_builder_guide_clear">Remove guides</string>
+    <string name="yt_builder_guides">Snap guides</string>
+    <string name="yt_builder_h">Height</string>
+    <string name="yt_builder_haptics">Haptic feedback</string>
+    <string name="yt_builder_icon">Icon</string>
+    <string name="yt_builder_import">Import</string>
+    <string name="yt_builder_import_font">Import font (TTF/OTF)</string>
+    <string name="yt_builder_inner">Inner shadow</string>
+    <string name="yt_builder_justify">Distribution</string>
+    <string name="yt_builder_layout_mode">Arrangement</string>
+    <string name="yt_builder_light">Light</string>
+    <string name="yt_builder_limits">Minimum and maximum</string>
+    <string name="yt_builder_line_height">Line height</string>
+    <string name="yt_builder_lines">Max. lines</string>
+    <string name="yt_builder_linked_token">Follows the colour \"%1$s\"</string>
+    <string name="yt_builder_locked">Locked on the canvas</string>
+    <string name="yt_builder_max_h">Max. height</string>
+    <string name="yt_builder_max_w">Max. width</string>
+    <string name="yt_builder_min_h">Min. height</string>
+    <string name="yt_builder_min_w">Min. width</string>
+    <string name="yt_builder_mini">Mini player</string>
+    <string name="yt_builder_mini_height">Height</string>
+    <string name="yt_builder_mini_note">The mini player takes its body, outline, title, channel and progress colour from the \"Mini player\" component.</string>
+    <string name="yt_builder_mini_picture">Picture width</string>
+    <string name="yt_builder_mini_picture_radius">Picture corners</string>
+    <string name="yt_builder_mode">Look</string>
+    <string name="yt_builder_mode_both">Light and dark</string>
+    <string name="yt_builder_mode_column">Column</string>
+    <string name="yt_builder_mode_dark">Dark only</string>
+    <string name="yt_builder_mode_free">Free</string>
+    <string name="yt_builder_mode_grid">Grid</string>
+    <string name="yt_builder_mode_row">Row</string>
+    <string name="yt_builder_motion">Motion feel</string>
+    <string name="yt_builder_name">Name</string>
+    <string name="yt_builder_new">New</string>
+    <string name="yt_builder_no_versions">No versions saved yet.</string>
+    <string name="yt_builder_on">On</string>
+    <string name="yt_builder_opacity">Opacity</string>
+    <string name="yt_builder_open_now">open</string>
+    <string name="yt_builder_override_clear">Remove size-specific changes</string>
+    <string name="yt_builder_override_for">Only in this preview size (%1$s)</string>
+    <string name="yt_builder_override_hide">Hide here</string>
+    <string name="yt_builder_override_text">Text size here</string>
+    <string name="yt_builder_padding">Padding</string>
+    <string name="yt_builder_paint_linear">Linear</string>
+    <string name="yt_builder_paint_radial">Radial</string>
+    <string name="yt_builder_paint_solid">Solid</string>
+    <string name="yt_builder_parent">Parent</string>
+    <string name="yt_builder_paste">Paste</string>
+    <string name="yt_builder_pick">Eyedropper</string>
+    <string name="yt_builder_pick_waiting">Tap the preview…</string>
+    <string name="yt_builder_position">Position</string>
+    <string name="yt_builder_pref_summary">Theme builder: design colours, shapes, cards, bar and mini player freely</string>
+    <string name="yt_builder_pref_title">Edit own design</string>
+    <string name="yt_builder_press">Give when pressed</string>
+    <string name="yt_builder_preview">Preview</string>
+    <string name="yt_builder_radius">Radius</string>
+    <string name="yt_builder_recent">Recent colours</string>
+    <string name="yt_builder_redo">Redo</string>
+    <string name="yt_builder_remove">Remove</string>
+    <string name="yt_builder_rename">Rename</string>
+    <string name="yt_builder_rotation">Rotation</string>
+    <string name="yt_builder_row_gap">Row gap</string>
+    <string name="yt_builder_rulers">Rulers</string>
+    <string name="yt_builder_safe_area">Safe areas</string>
+    <string name="yt_builder_save_version">Save version</string>
+    <string name="yt_builder_shadow_n">Shadow %1$d</string>
+    <string name="yt_builder_shape">Shape</string>
+    <string name="yt_builder_side_bottom">Bottom</string>
+    <string name="yt_builder_side_end">End</string>
+    <string name="yt_builder_side_padding">Side margin</string>
+    <string name="yt_builder_side_start">Start</string>
+    <string name="yt_builder_side_top">Top</string>
+    <string name="yt_builder_simple">Simple</string>
+    <string name="yt_builder_size">Size</string>
+    <string name="yt_builder_size_expanded">Large (tablet, landscape)</string>
+    <string name="yt_builder_size_fill">Fill</string>
+    <string name="yt_builder_size_fixed">Fixed</string>
+    <string name="yt_builder_size_hug">Content</string>
+    <string name="yt_builder_size_landscape">Phone landscape</string>
+    <string name="yt_builder_size_medium">Medium (small tablet)</string>
+    <string name="yt_builder_size_phone">Phone</string>
+    <string name="yt_builder_smoothing">Corner smoothing</string>
+    <string name="yt_builder_snap_centers">Snap to centres</string>
+    <string name="yt_builder_snap_container">Snap to container</string>
+    <string name="yt_builder_snap_edges">Snap to edges</string>
+    <string name="yt_builder_snap_grid">Snap to grid</string>
+    <string name="yt_builder_snap_guides">Snap to guides</string>
+    <string name="yt_builder_snap_spacing">Equal spacing</string>
+    <string name="yt_builder_spread">Spread</string>
+    <string name="yt_builder_start_from">Start from design</string>
+    <string name="yt_builder_stats">Frame times</string>
+    <string name="yt_builder_stiffness">Stiffness</string>
+    <string name="yt_builder_stops">Colour stops</string>
+    <string name="yt_builder_stroke">Outline</string>
+    <string name="yt_builder_tab_color">Colour</string>
+    <string name="yt_builder_tab_corners">Corners</string>
+    <string name="yt_builder_tab_layout">Layout</string>
+    <string name="yt_builder_tab_rules">Rules</string>
+    <string name="yt_builder_tab_shadow">Shadows</string>
+    <string name="yt_builder_tab_size">Size</string>
+    <string name="yt_builder_tab_text">Text</string>
+    <string name="yt_builder_target_bar">Navigation bar</string>
+    <string name="yt_builder_target_card">Video card</string>
+    <string name="yt_builder_target_chip">Chips</string>
+    <string name="yt_builder_target_header">Header</string>
+    <string name="yt_builder_target_mini">Mini player</string>
+    <string name="yt_builder_target_screen">Whole screen</string>
+    <string name="yt_builder_target_tab">Bar tab</string>
+    <string name="yt_builder_text">Text</string>
+    <string name="yt_builder_text_color">Text colour</string>
+    <string name="yt_builder_theme_values">Theme</string>
+    <string name="yt_builder_themes">Themes</string>
+    <string name="yt_builder_title">Theme builder</string>
+    <string name="yt_builder_token_values">Text style \"%1$s\"</string>
+    <string name="yt_builder_tokens">Theme colours</string>
+    <string name="yt_builder_tools">Tools</string>
+    <string name="yt_builder_tracking">Letter spacing</string>
+    <string name="yt_builder_type_token">Text style</string>
+    <string name="yt_builder_undo">Undo</string>
+    <string name="yt_builder_use">Use as design</string>
+    <string name="yt_builder_versions">Versions</string>
+    <string name="yt_builder_view">View</string>
+    <string name="yt_builder_visible">Visible</string>
+    <string name="yt_builder_w">Width</string>
+    <string name="yt_builder_weight">Share</string>
+    <string name="yt_builder_weight_font">Weight</string>
+    <string name="yt_builder_width">Width</string>
+    <string name="yt_builder_wordmark">Wordmark</string>
+    <string name="yt_builder_z">Layer (z)</string>
+
+    <!-- merged from yt_r35_builder_strings.xml -->
+    <string name="yt_anim_tab">Animation</string>
+    <string name="yt_anim_ui_simple">Simple</string>
+    <string name="yt_anim_ui_advanced">Advanced</string>
+    <string name="yt_anim_ui_pro">Pro</string>
+    <string name="yt_anim_motion_off_note">Animations are off (Appearance → Animations of the designs): in the app they jump to their end. The preview here still plays.</string>
+    <string name="yt_anim_of_node">Animations of this element</string>
+    <string name="yt_anim_add">Animation</string>
+    <string name="yt_anim_pick_preset">Pick a preset – it plays at once</string>
+    <string name="yt_anim_trigger">Starts on</string>
+    <string name="yt_anim_trigger_all">Trigger (all)</string>
+    <string name="yt_anim_strength">Strength</string>
+    <string name="yt_anim_duration">Duration</string>
+    <string name="yt_anim_spring_length">Spring: settles in about %1$d ms (from stiffness and damping, not a duration)</string>
+    <string name="yt_anim_preview">Preview</string>
+    <string name="yt_anim_test">Try</string>
+    <string name="yt_anim_test_on">Try mode: touches play the animations</string>
+    <string name="yt_anim_test_reset">Reset</string>
+    <string name="yt_anim_test_scroll">Scroll</string>
+    <string name="yt_anim_disable">Pause</string>
+    <string name="yt_anim_enable">Turn on</string>
+    <string name="yt_anim_state_any">any</string>
+    <string name="yt_anim_state_from">From state</string>
+    <string name="yt_anim_state_to">To state</string>
+    <string name="yt_anim_state_custom">New state</string>
+    <string name="yt_anim_scroll_range">Scroll distance</string>
+    <string name="yt_anim_kind">Kind</string>
+    <string name="yt_anim_kind_time">Time (keyframes)</string>
+    <string name="yt_anim_kind_spring">Spring (physics)</string>
+    <string name="yt_anim_kind_time_note">Runs over its duration along its curves; interrupted, it starts again from where the element is.</string>
+    <string name="yt_anim_kind_spring_note">Has no duration: it moves towards its target and settles. Interrupted, it keeps its current speed. Uses the first and last keyframe.</string>
+    <string name="yt_anim_delay">Delay</string>
+    <string name="yt_anim_forever">Repeat forever</string>
+    <string name="yt_anim_repeat">Repeats</string>
+    <string name="yt_anim_direction">Direction</string>
+    <string name="yt_anim_dir_normal">Forward</string>
+    <string name="yt_anim_dir_reverse">Backward</string>
+    <string name="yt_anim_dir_alternate">Back and forth</string>
+    <string name="yt_anim_spring">Spring</string>
+    <string name="yt_anim_spring_feel">Feel: %1$s · settles in about %2$d ms</string>
+    <string name="yt_anim_feel_bouncy">bouncy</string>
+    <string name="yt_anim_feel_soft">soft overshoot</string>
+    <string name="yt_anim_feel_critical">no overshoot</string>
+    <string name="yt_anim_feel_slow">slow, heavy</string>
+    <string name="yt_anim_easing">Easing</string>
+    <string name="yt_anim_easing_name">Name of the curve</string>
+    <string name="yt_anim_easing_save">Save as preset</string>
+    <string name="yt_anim_easings">Saved curves</string>
+    <string name="yt_anim_curve_strong">Strong out</string>
+    <string name="yt_anim_group">Group</string>
+    <string name="yt_anim_group_none">None</string>
+    <string name="yt_anim_group_new">New group</string>
+    <string name="yt_anim_group_parallel">Together</string>
+    <string name="yt_anim_group_sequence">One after another</string>
+    <string name="yt_anim_group_stagger">Staggered</string>
+    <string name="yt_anim_stagger">Offset</string>
+    <string name="yt_anim_group_note">%1$d animations in this group; started by the same event they play by its rule.</string>
+    <string name="yt_anim_tracks">Tracks (one per property)</string>
+    <string name="yt_anim_track_add">Track</string>
+    <string name="yt_anim_track_no_effect">No effect here: %1$s</string>
+    <string name="yt_anim_unsupported_title">Not possible on this element:</string>
+    <string name="yt_anim_velocity">Push (per s)</string>
+    <string name="yt_anim_spring_keys">A spring starts at the first keyframe and moves to the last; the ones between are not used.</string>
+    <string name="yt_anim_own_colour">Own colour</string>
+    <string name="yt_anim_note_visibility">Appear: when the element is shown and when the app comes back. Disappear is sent by cards only.</string>
+    <string name="yt_anim_note_visibility_card">Appear/disappear: when half of the card comes into or leaves the visible part of the feed.</string>
+    <string name="yt_anim_note_touch">Touches on the element; it keeps its own gestures. Where a double tap starts an animation, a tap waits a moment for a second one (two quick taps play the double tap only); elsewhere taps play at once.</string>
+    <string name="yt_anim_note_scroll">The home feed\'s scroll: “Scroll” plays along the scroll position, the others on a change of direction.</string>
+    <string name="yt_anim_note_selection">A chip or tab becoming (de)selected.</string>
+    <string name="yt_anim_note_player">The player starting or pausing (while a video is open).</string>
+    <string name="yt_anim_note_loading">The home feed starting or finishing to load.</string>
+    <string name="yt_anim_note_state">A change of the element\'s shown state (see States).</string>
+    <string name="yt_anim_note_manual">Plays only in the editor.</string>
+    <string name="yt_anim_note_mini">Mini player: appear when it docks on the bar, disappear when it opens. Its touches are those on the docked player beside its buttons.</string>
+    <string name="yt_anim_states">States</string>
+    <string name="yt_anim_states_note">Shown is the first that is on: Disabled, Loading, Pressed, Active (player plays), Selected, Focused, Expanded, Collapsed, then your own. Each change can play an animation (trigger “State change”).</string>
+    <string name="yt_anim_states_test">Tap a state to switch it on or off in the preview.</string>
+    <string name="yt_anim_rules">Rules: an event changes a state</string>
+    <string name="yt_anim_rule_add">Rule</string>
+    <string name="yt_anim_rule_text">Several animations on the same property: the one started last wins and starts from the current value (a spring keeps its speed). In one event, the state change plays first, then the event\'s own animations.</string>
+    <string name="yt_anim_conflict">%1$s: %2$s – the last started wins</string>
+    <string name="yt_anim_all">Animations (%1$d)</string>
+    <string name="yt_anim_none_yet">None yet. Select an element and open the tab “Animation”.</string>
+    <string name="yt_anim_loop_once">Once</string>
+    <string name="yt_anim_loop_loop">Loop</string>
+    <string name="yt_anim_loop_pingpong">Ping-pong</string>
+    <string name="yt_anim_snap">Frame grid</string>
+    <string name="yt_anim_multi">Multi-select</string>
+    <string name="yt_anim_copy">Copy</string>
+    <string name="yt_anim_paste">Paste</string>
+    <string name="yt_anim_distribute">Distribute</string>
+    <string name="yt_anim_align">To playhead</string>
+    <string name="yt_anim_key">Key</string>
+    <string name="yt_anim_key_time">Time (ms)</string>
+    <string name="yt_anim_curves">Curves</string>
+    <string name="yt_anim_spring_timeline">Spring: the bar shows its settle time; there are no keyframe times to move.</string>
+    <string name="yt_anim_graph">Curve: %1$s</string>
+    <string name="yt_anim_graph_note">Line: value over time. Dashed: speed. Drag the two handles of the selected segment.</string>
+    <string name="yt_anim_segment">Segment %1$d of %2$d</string>
+    <string name="yt_anim_curve_copy">Copy curve</string>
+    <string name="yt_anim_curve_paste">Paste curve</string>
+    <string name="yt_anim_curve_paste_all">Paste on all segments</string>
+    <string-array name="yt_anim_props">
+        <item>Position X</item>
+        <item>Position Y</item>
+        <item>Width</item>
+        <item>Height</item>
+        <item>Scale X</item>
+        <item>Scale Y</item>
+        <item>Rotation</item>
+        <item>Pivot X</item>
+        <item>Pivot Y</item>
+        <item>Opacity</item>
+        <item>Fill colour</item>
+        <item>Outline colour</item>
+        <item>Text colour</item>
+        <item>Gradient angle</item>
+        <item>Gradient shift</item>
+        <item>Corners (+dp)</item>
+        <item>Outline width</item>
+        <item>Shadow X</item>
+        <item>Shadow Y</item>
+        <item>Shadow blur</item>
+        <item>Shadow strength</item>
+        <item>Glow</item>
+        <item>Blur</item>
+        <item>Shimmer</item>
+        <item>Motion path</item>
+        <item>Morph</item>
+    </string-array>
+    <string-array name="yt_anim_presets">
+        <item>Fade in</item>
+        <item>Fade out</item>
+        <item>Slide in</item>
+        <item>Slide out</item>
+        <item>Scale in</item>
+        <item>Scale out</item>
+        <item>Bounce</item>
+        <item>Spring</item>
+        <item>Pop</item>
+        <item>Pulse</item>
+        <item>Rotate</item>
+        <item>Shake</item>
+        <item>Wobble</item>
+        <item>Stretch</item>
+        <item>Compress</item>
+        <item>Expand</item>
+        <item>Collapse</item>
+        <item>Floating</item>
+        <item>Glow pulse</item>
+        <item>Colour transition</item>
+        <item>Loading</item>
+        <item>Shimmer</item>
+        <item>Stagger</item>
+    </string-array>
+    <string-array name="yt_anim_triggers">
+        <item>Appear</item>
+        <item>Disappear</item>
+        <item>Tap</item>
+        <item>Double tap</item>
+        <item>Long press</item>
+        <item>Touch down</item>
+        <item>Release</item>
+        <item>Scroll</item>
+        <item>Scroll up</item>
+        <item>Scroll down</item>
+        <item>Selected</item>
+        <item>Deselected</item>
+        <item>Player plays</item>
+        <item>Player pauses</item>
+        <item>Loading starts</item>
+        <item>Loading ends</item>
+        <item>State change</item>
+        <item>Editor only</item>
+    </string-array>
+    <string-array name="yt_anim_unsupported">
+        <item>it has no fill</item>
+        <item>only a flat fill can change colour</item>
+        <item>only a gradient fill</item>
+        <item>it has no outline</item>
+        <item>it has no drop shadow</item>
+        <item>text only</item>
+        <item>this element draws itself (progress bar)</item>
+        <item>needs Android 12</item>
+        <item>shapes only</item>
+    </string-array>
+    <string-array name="yt_anim_curves">
+        <item>Linear</item>
+        <item>Ease in</item>
+        <item>Ease out</item>
+        <item>Ease in-out</item>
+        <item>Bézier</item>
+        <item>Hold</item>
+    </string-array>
+    <string-array name="yt_anim_states">
+        <item>Idle</item>
+        <item>Disabled</item>
+        <item>Loading</item>
+        <item>Pressed</item>
+        <item>Active</item>
+        <item>Selected</item>
+        <item>Focused</item>
+        <item>Expanded</item>
+        <item>Collapsed</item>
+    </string-array>
+    <string-array name="yt_anim_actions">
+        <item>switches on</item>
+        <item>switches off</item>
+        <item>toggles</item>
+    </string-array>
+
+    <!-- merged from yt_r36_builder_strings.xml -->
+    <string name="yt_builder_paint_image">Image</string>
+    <string name="yt_builder_image">Image</string>
+    <string name="yt_builder_image_none">No image in this theme yet.</string>
+    <string name="yt_builder_import_image">Import image…</string>
+    <string name="yt_builder_image_imported">Image imported (%1$d × %2$d px)</string>
+    <string name="yt_builder_image_failed">Image not imported: %1$s</string>
+    <string name="yt_builder_image_unreadable">the file cannot be read</string>
+    <string name="yt_builder_image_empty">the file is empty</string>
+    <string name="yt_builder_image_too_large">the file is larger than 20 MB</string>
+    <string name="yt_builder_image_format">not a PNG, JPEG or WebP image</string>
+    <string name="yt_builder_image_size">its size cannot be read or is over 16384 px</string>
+    <string name="yt_builder_image_pixels">more than 80 megapixels</string>
+    <string name="yt_builder_image_result">still larger than 8 MB after scaling down</string>
+    <string name="yt_builder_state_look">Look of</string>
+    <string name="yt_builder_state_normal">Normal</string>
+    <string name="yt_builder_press_scale">Gives when pressed</string>
+
+    <!-- merged from yt_r37_builder_strings.xml -->
+    <string name="yt_vec_tab">Shape</string>
+    <string name="yt_vec_add_shape">New shape</string>
+    <string name="yt_vec_angle_extra">Extra turn</string>
+    <string name="yt_vec_angle_fixed">Fixed rotation</string>
+    <string name="yt_vec_anim_section">Path and shape</string>
+    <string name="yt_vec_approx">Approximated: these shapes do not match exactly (different number of parts or holes). The morph still runs without a jump: extra parts grow or shrink.</string>
+    <string name="yt_vec_exact">Matching shapes: exact morph.</string>
+    <string name="yt_vec_boolean">%1$d shapes selected</string>
+    <string name="yt_vec_boolean_note">The bottom shape is the base: subtract removes the others from it. The result takes its look.</string>
+    <string name="yt_vec_close">Close</string>
+    <string name="yt_vec_compound">Compound path</string>
+    <string name="yt_vec_corner">Corner</string>
+    <string name="yt_vec_discard">Discard</string>
+    <string name="yt_vec_done">Done</string>
+    <string name="yt_vec_draw">Draw</string>
+    <string name="yt_vec_draw_more">Draw more</string>
+    <string name="yt_vec_edit">Edit</string>
+    <string name="yt_vec_edit_on_canvas">Edit on canvas</string>
+    <string name="yt_vec_edit_points">Edit points</string>
+    <string name="yt_vec_empty_result">Nothing is left of these shapes (do they overlap?).</string>
+    <string name="yt_vec_even_speed">Even speed</string>
+    <string name="yt_vec_exclude">Exclude</string>
+    <string name="yt_vec_fill_rule">Fill rule</string>
+    <string name="yt_vec_handle_in">Handle in (dp from the point)</string>
+    <string name="yt_vec_handle_out">Handle out (dp from the point)</string>
+    <string name="yt_vec_help_draw">Tap: corner point · drag: curve point · tap the first point: close · two fingers: move the view</string>
+    <string name="yt_vec_help_edit">Tap a point: select · hold: add to the selection · drag points and handles · tap the line: new point · drag on empty space: select an area</string>
+    <string name="yt_vec_inner">Inner radius</string>
+    <string name="yt_vec_intersect">Intersect</string>
+    <string name="yt_vec_join">Join</string>
+    <string name="yt_vec_mask">Use top shape as mask</string>
+    <string name="yt_vec_mask_hint">To mask this element (an image too), select it together with a shape above it (hold to add to the selection), then \"Use top shape as mask\".</string>
+    <string name="yt_vec_mask_invert">Invert mask</string>
+    <string name="yt_vec_mask_remove">Remove mask</string>
+    <string name="yt_vec_masked">Masked</string>
+    <string name="yt_vec_morph_from_node">Morph into another shape of this component</string>
+    <string name="yt_vec_morph_name">Morph</string>
+    <string name="yt_vec_morph_target">Morph target</string>
+    <string name="yt_vec_motion_name">Motion path</string>
+    <string name="yt_vec_motion_units">Motion path points are dp from where the element rests.</string>
+    <string name="yt_vec_multi_hint">Hold more shapes to select them together: unite, subtract, intersect, exclude, mask.</string>
+    <string name="yt_vec_need_free">The pen draws into a free container: select one (layout \"Free\") or an element in it.</string>
+    <string name="yt_vec_need_shape">One of the two must be a shape.</string>
+    <string name="yt_vec_need_siblings">Select shapes in the same free container.</string>
+    <string name="yt_vec_need_two">Select exactly two elements: the shape on top and what it masks.</string>
+    <string name="yt_vec_no_point">Select a point to type its numbers.</string>
+    <string name="yt_vec_only_shapes">Booleans work on shapes only.</string>
+    <string name="yt_vec_orient">Turn with the path</string>
+    <string name="yt_vec_outline">Outline stroke to shape</string>
+    <string name="yt_vec_parametric_note">The shape stays adjustable until it is turned into a path.</string>
+    <string name="yt_vec_path_name">Path</string>
+    <string name="yt_vec_pen">Pen</string>
+    <string name="yt_vec_pen_motion">Motion path</string>
+    <string name="yt_vec_pen_new">New path</string>
+    <string name="yt_vec_pen_node">Path</string>
+    <string name="yt_vec_point_n">Point %1$d (part %2$d)</string>
+    <string name="yt_vec_points">Points</string>
+    <string name="yt_vec_points_count">%1$d points in %2$d parts</string>
+    <string name="yt_vec_record">Record motion</string>
+    <string name="yt_vec_record_again">Record again</string>
+    <string name="yt_vec_record_done">Recorded: smooth it below</string>
+    <string name="yt_vec_record_explain">Drag the element with one finger along the motion you want.</string>
+    <string name="yt_vec_record_go">Drag the element now</string>
+    <string name="yt_vec_recorded_name">Recorded motion</string>
+    <string name="yt_vec_reduced">Simplified preview</string>
+    <string name="yt_vec_reverse">Reverse</string>
+    <string name="yt_vec_rounding">Corner rounding</string>
+    <string name="yt_vec_rule_evenodd">Even-odd</string>
+    <string name="yt_vec_rule_nonzero">Non-zero</string>
+    <string name="yt_vec_shape_circle">Circle</string>
+    <string name="yt_vec_shape_polygon">Polygon</string>
+    <string name="yt_vec_shape_squircle">Squircle</string>
+    <string name="yt_vec_shape_star">Star</string>
+    <string name="yt_vec_shape_triangle">Triangle</string>
+    <string name="yt_vec_sides">Sides</string>
+    <string name="yt_vec_simplify">Simplify</string>
+    <string name="yt_vec_simplify_apply">Simplify path</string>
+    <string name="yt_vec_smooth">Smooth</string>
+    <string name="yt_vec_smooth_point">Smooth</string>
+    <string name="yt_vec_speed">Speed</string>
+    <string name="yt_vec_split">Split</string>
+    <string name="yt_vec_subtract">Subtract</string>
+    <string name="yt_vec_symmetric">Symmetric</string>
+    <string name="yt_vec_to_path">Convert to path</string>
+    <string name="yt_vec_union">Unite</string>
+    <string name="yt_vec_waypoints">Waypoints (dp)</string>
+</resources>

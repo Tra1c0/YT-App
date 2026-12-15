@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- merged from yt_r27_news_strings.xml -->
+    <string name="yt_r27_news_title">News</string>
+    <string name="yt_r27_news_position">%1$d / %2$d</string>
+    <string name="yt_r27_news_close">Close news</string>
+    <string name="yt_r27_news_empty_title">No news yet</string>
+    <string name="yt_r27_news_empty_body">Mark news channels: hold a video card and pick “Mark as news channel”; their newest videos show up here. Or add a topic in the feed controls: its newest videos come too.</string>
+    <string name="yt_r27_news_empty_feed">Open feed controls</string>
+    <string name="yt_r27_news_mark">Mark as news channel</string>
+    <string name="yt_r27_news_unmark">No longer a news channel</string>
+    <string name="yt_r27_news_feed_channel">News</string>
+    <string name="yt_r27_news_watch">Watch</string>
+    <string name="yt_r27_news_queue">To the end</string>
+    <string name="yt_r27_news_queued">Added to the end of the queue</string>
+    <string name="yt_r27_news_drafted">In the queue · %1$d</string>
+    <string name="yt_r27_news_rejected">Playing right now</string>
+    <string name="yt_r27_news_gestures">Tap: watch · up: queue · down: close</string>
+    <string name="yt_r27_news_topic">Topic: %1$s</string>
+    <string name="yt_r27_news_channel_tag">News channel</string>
+    <string name="yt_r27_news_hint">New: spread two fingers on the home for the news</string>
+    <string name="yt_r27_news_hint_open">Show</string>
+    <string name="yt_r27_news_hint_dismiss">Hide hint</string>
+    <string name="yt_r27_guide_news_t">News: spread two fingers on the home</string>
+    <string name="yt_r27_guide_news_b">Spread two fingers apart on the home and the news open as a slideshow: the newest videos of your news channels and your topics, one card each. Swipe sideways for the next, tap to watch, swipe up for the end of the queue, pinch, swipe down or press back to close. The card under your fingers grows into the window. The same news from several channels becomes one story card with a timeline; new reports since your last look are marked. Merge or split cards with ⋮ at the top. With your own API key (OpenAI, Anthropic, Gemini, Mistral or compatible; Settings → Gestures &amp; interaction → News), "Summary" lists the key statements from the subtitles, each with the second it comes from. Mark a news channel by holding a video card.</string>
+
+    <!-- merged from yt_r28_newsstory_strings.xml -->
+    <plurals name="yt_r28_news_story_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="yt_r28_news_story_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <string name="yt_r28_news_story_new">New</string>
+    <string name="yt_r28_news_story_new_count">%1$d new</string>
+    <string name="yt_r28_news_story_queue_all">Queue all</string>
+    <string name="yt_r28_news_story_timeline">Timeline of the story</string>
+    <string name="yt_r28_news_story_detach">Take out of the story</string>
+    <string name="yt_r28_news_story_detach_named">Take out “%1$s”</string>
+    <string name="yt_r28_news_story_merge_next">Merge with the next card</string>
+    <string name="yt_r28_news_story_merge_previous">Merge with the previous card</string>
+    <string name="yt_r28_news_story_menu">Merge or split cards</string>
+
+    <!-- merged from yt_r28_newssum_strings.xml -->
+    <!-- the card -->
+    <string name="yt_r28_newssum_button">Summary</string>
+    <string name="yt_r28_newssum_label">Summary · source seconds</string>
+    <string name="yt_r28_newssum_loading">Reading the transcript…</string>
+    <string name="yt_r28_newssum_cut">Only the start of a long transcript was read.</string>
+    <string name="yt_r28_newssum_open">Play from %1$s</string>
+    <string name="yt_r28_newssum_back">Description</string>
+    <string name="yt_r28_newssum_no_subtitles">No subtitles</string>
+    <string name="yt_r28_newssum_invalid_key">Key invalid</string>
+    <string name="yt_r28_newssum_rate_limited">Too many requests, try again later</string>
+    <string name="yt_r28_newssum_no_credit">No credit on the API account</string>
+    <string name="yt_r28_newssum_model_unknown">Model unknown</string>
+    <string name="yt_r28_newssum_offline">Offline</string>
+    <string name="yt_r28_newssum_refused">No summary possible</string>
+    <string name="yt_r28_newssum_unverified">No summary with checkable sources</string>
+    <string name="yt_r28_newssum_service">Service not reachable right now</string>
+
+    <!-- settings -->
+    <string name="yt_r28_newssum_category">News</string>
+    <string name="yt_r28_newssum_setting">Summaries with sources</string>
+    <string name="yt_r28_newssum_summary_off">Off. With your own API key (OpenAI, Anthropic, Gemini, Mistral or compatible), News cards get a \"Summary\" button: 3 to 5 key statements from the subtitles, each with the second it was said. Off sends nothing anywhere.</string>
+    <string name="yt_r28_newssum_provider">Provider</string>
+    <string name="yt_r28_newssum_provider_is">Provider: %1$s</string>
+    <string name="yt_r28_newssum_provider_off">Off</string>
+    <string name="yt_r28_newssum_provider_anthropic">Anthropic (Claude)</string>
+    <string name="yt_r28_newssum_provider_openai">OpenAI (ChatGPT)</string>
+    <string name="yt_r28_newssum_provider_gemini">Google Gemini</string>
+    <string name="yt_r28_newssum_provider_mistral">Mistral</string>
+    <string name="yt_r28_newssum_provider_compatible">OpenAI-compatible (own address)</string>
+    <string name="yt_r28_newssum_key_named">%1$s API key</string>
+    <string name="yt_r28_newssum_key_unset">Not set. %1$s</string>
+    <string name="yt_r28_newssum_hint_anthropic">The key comes from console.anthropic.com.</string>
+    <string name="yt_r28_newssum_hint_openai">The key comes from platform.openai.com, with separately prepaid credit. A ChatGPT Plus subscription does not include API access.</string>
+    <string name="yt_r28_newssum_hint_gemini">The key comes from aistudio.google.com.</string>
+    <string name="yt_r28_newssum_hint_mistral">The key comes from console.mistral.ai.</string>
+    <string name="yt_r28_newssum_hint_compatible">Only if your server asks for one (e.g. Groq, DeepSeek, OpenRouter); a local server such as Ollama usually needs none.</string>
+    <string name="yt_r28_newssum_summary_on">Set. Only when you tap \"Summary\" on a card; costs go to your key.</string>
+    <string name="yt_r28_newssum_dialog_title">API key for summaries</string>
+    <string name="yt_r28_newssum_dialog_message">Enter your own %1$s. %2$s It is stored encrypted on this device only, is not part of backups and is sent only to the provider. The subtitles of a video go there when you tap \"Summary\".</string>
+    <string name="yt_r28_newssum_dialog_hint">API key</string>
+    <string name="yt_r28_newssum_wrong_key">This is a key for %1$s</string>
+    <string name="yt_r28_newssum_model">Model</string>
+    <string name="yt_r28_newssum_model_default">Default: %1$s</string>
+    <string name="yt_r28_newssum_model_needed">Not set (needed)</string>
+    <string name="yt_r28_newssum_model_hint">Empty = %1$s</string>
+    <string name="yt_r28_newssum_model_hint_own">Model name on your server</string>
+    <string name="yt_r28_newssum_address">Address</string>
+    <string name="yt_r28_newssum_address_unset">Not set, e.g. https://api.groq.com/openai/v1</string>
+    <string name="yt_r28_newssum_address_message">The base address of the server, up to /v1. HTTPS; plain HTTP only on this device or in your own network (e.g. http://192.168.1.20:11434/v1).</string>
+    <string name="yt_r28_newssum_address_hint">https://…/v1</string>
+    <string name="yt_r28_newssum_address_invalid">Only HTTPS, or HTTP in your own network</string>
+    <string name="yt_r28_newssum_address_first">Saved; enter the address to test it</string>
+    <string name="yt_r28_newssum_ok">OK</string>
+    <string name="yt_r28_newssum_save">Save and test</string>
+    <string name="yt_r28_newssum_test">Test</string>
+    <string name="yt_r28_newssum_remove">Remove</string>
+    <string name="yt_r28_newssum_replace">Replace</string>
+    <string name="yt_r28_newssum_key_set">Key set</string>
+    <string name="yt_r28_newssum_testing">Testing the key…</string>
+    <string name="yt_r28_newssum_test_ok">Key works</string>
+    <string name="yt_r28_newssum_test_invalid">Key invalid, not saved</string>
+    <string name="yt_r28_newssum_test_invalid_set">Key invalid</string>
+    <string name="yt_r28_newssum_test_offline">Saved; test not possible offline</string>
+    <string name="yt_r28_newssum_test_offline_set">Test not possible offline</string>
+    <string name="yt_r28_newssum_test_model">Saved; the model is unknown, check it</string>
+    <string name="yt_r28_newssum_test_busy">Saved; the service is busy, test later</string>
+    <string name="yt_r28_newssum_test_busy_set">The service is busy, test later</string>
+    <string name="yt_r28_newssum_removed">Key removed</string>
+</resources>
