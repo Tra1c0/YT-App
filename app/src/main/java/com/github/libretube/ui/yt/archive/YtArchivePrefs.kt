@@ -2,8 +2,8 @@ package com.github.libretube.ui.yt.archive
 
 /**
  * YT: the keys of the archive settings (default shared preferences, screen "Archiv",
- * `R/xml/yt_r31_archive_settings.xml`) and their defaults. The risk estimator reads
- * [KEY_AI_RISK]. Free of Android.
+ * `R/xml/yt_r31_archive_settings.xml`) and their defaults. The switch of the risk
+ * estimator is read by the risk part (YtArchiveRisk.PREF_AI). Free of Android.
  */
 object YtArchivePrefs {
     /** Master switch; off by default (the archive downloads in the background). */
@@ -29,10 +29,6 @@ object YtArchivePrefs {
      */
     const val KEY_AUTO_SCRIPT = "yt_archive_auto_script"
     const val DEFAULT_AUTO_SCRIPT = false
-
-    /** The risk estimator may ask the AI (read by the risk part). */
-    const val KEY_AI_RISK = "yt_archive_ai_risk"
-    const val DEFAULT_AI_RISK = false
 
     // rows of the settings screen that are no settings
     const val KEY_USAGE = "yt_archive_usage"

@@ -230,7 +230,4 @@ object YtEditorialMath {
 
     /** How long the jam runs. */
     val jamMs: Int get() = jam.size * JAM_MS
-
-    /** The caret of a waiting drop blinks: on for the first half of each [period] ms. */
-    fun caretOn(ms: Float, period: Int): Boolean = period <= 0 || (max(0f, ms) % period) < period / 2f
 }

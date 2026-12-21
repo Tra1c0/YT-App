@@ -45,8 +45,8 @@ import com.github.libretube.R
  * - False: the gesture goes on as before (OnSwipe, the swipe down).
  *
  * [peeking]: while true (a peek of the mini player runs on its own transition), the transition
- * listeners added with [addTransitionListener] hear nothing, the [addPeekListener] listeners get
- * the calls instead, and a touch counts as one on the minimized player.
+ * listeners added with [addTransitionListener] hear nothing, and a touch counts as one on the
+ * minimized player.
  */
 class SingleViewTouchableMotionLayout(context: Context, attributeSet: AttributeSet? = null) :
     MotionLayout(context, attributeSet) {
@@ -106,9 +106,6 @@ class SingleViewTouchableMotionLayout(context: Context, attributeSet: AttributeS
     private val swipeDownListener = mutableListOf<() -> Unit>()
     private val gestureDetector = GestureDetector(context, Listener())
 
-    /** YT: the listeners that hear the transitions while [peeking]. */
-    private val peekListenerList = mutableListOf<TransitionListener>()
-
     /** YT: see the class description; null keeps the classic gestures of the mini player. */
     var miniTouch: MiniTouch? = null
 
@@ -135,19 +132,13 @@ class SingleViewTouchableMotionLayout(context: Context, attributeSet: AttributeS
     init {
         super.setTransitionListener(object : TransitionAdapter() {
             override fun onTransitionChange(p0: MotionLayout?, p1: Int, p2: Int, p3: Float) {
-                if (peeking) {
-                    peekListenerList.toList().forEach { it.onTransitionChange(p0, p1, p2, p3) }
-                    return
-                }
+                if (peeking) return
                 transitionListenerList.filterNotNull()
                     .forEach { it.onTransitionChange(p0, p1, p2, p3) }
             }
 
             override fun onTransitionCompleted(p0: MotionLayout?, p1: Int) {
-                if (peeking) {
-                    peekListenerList.toList().forEach { it.onTransitionCompleted(p0, p1) }
-                    return
-                }
+                if (peeking) return
                 transitionListenerList.filterNotNull()
                     .forEach { it.onTransitionCompleted(p0, p1) }
             }
@@ -160,15 +151,6 @@ class SingleViewTouchableMotionLayout(context: Context, attributeSet: AttributeS
 
     override fun addTransitionListener(listener: TransitionListener?) {
         transitionListenerList += listener
-    }
-
-    /** YT: hears the transitions (change and completion) only while [peeking]. */
-    fun addPeekListener(listener: TransitionListener) {
-        peekListenerList += listener
-    }
-
-    fun removePeekListener(listener: TransitionListener) {
-        peekListenerList -= listener
     }
 
     private inner class Listener : GestureDetector.SimpleOnGestureListener() {

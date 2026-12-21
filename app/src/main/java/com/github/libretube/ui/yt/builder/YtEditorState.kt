@@ -95,9 +95,6 @@ class YtEditorState(app: Application) : AndroidViewModel(app) {
     /** A short note for the user (import notes, errors); shown once. */
     var note by mutableStateOf<String?>(null)
 
-    /** Counts layout changes the checks should look at again. */
-    var layoutVersion by mutableIntStateOf(0)
-
     val conflicts = HashMap<String, List<YtLayoutEngine.Conflict>>()
 
     /** Where a node is drawn on the canvas (frame px), set by the canvas. */

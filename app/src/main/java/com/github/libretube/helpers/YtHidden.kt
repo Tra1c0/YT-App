@@ -22,8 +22,6 @@ object YtHidden {
     /** The hidden videos, video id to the day they went; screens collect it to filter. */
     val hidden: StateFlow<Map<String, Int>> get() = flow
 
-    fun isHidden(videoId: String): Boolean = videoId in flow.value
-
     fun count(): Int = flow.value.size
 
     fun hide(videoId: String) {

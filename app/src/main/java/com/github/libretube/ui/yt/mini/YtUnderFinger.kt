@@ -140,7 +140,7 @@ object YtDragMath {
     fun rubberBand(overshoot: Float, dimension: Float, constant: Float = 0.55f): Float =
         if (dimension <= 0f) 0f else (overshoot * dimension * constant) / (dimension + constant * abs(overshoot))
 
-    /** How much further a flick at [velocity] px/s carries, as scrolling decelerates (ytProject). */
+    /** How much further a flick at [velocity] px/s carries, as scrolling decelerates. */
     fun project(velocity: Float, decelerationRate: Float = 0.998f): Float =
         (velocity / 1000f) * decelerationRate / (1f - decelerationRate)
 

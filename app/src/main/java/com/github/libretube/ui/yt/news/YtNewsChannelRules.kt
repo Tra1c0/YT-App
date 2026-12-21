@@ -32,9 +32,6 @@ object YtNewsChannelRules {
     /** At most this many channels and refused keys are kept (the oldest go first). */
     const val CAP = 300
 
-    /** YouTube's category of news videos, as the stream info names it. */
-    const val NEWS_CATEGORY = "News & Politics"
-
     /** Whether the stream info's [category] is news (also spelled with "and"). */
     fun isNewsCategory(category: String?): Boolean {
         val c = category?.trim()?.lowercase() ?: return false

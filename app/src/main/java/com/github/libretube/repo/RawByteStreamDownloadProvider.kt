@@ -21,14 +21,6 @@ import kotlin.math.min
  * Download from RAW HTTP stream.
  */
 class RawByteStreamDownloadProvider(val url: HttpUrl) : DownloadProvider {
-    private val httpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(Duration.ofMillis(DownloadHelper.DEFAULT_TIMEOUT.toLong()))
-            .readTimeout(Duration.ofMillis(DownloadHelper.DEFAULT_TIMEOUT.toLong()))
-            .retryOnConnectionFailure(true)
-            .build()
-    }
-
     override suspend fun downloadNextChunk(
         item: DownloadItem,
         sink: BufferedSink,
@@ -103,6 +95,15 @@ class RawByteStreamDownloadProvider(val url: HttpUrl) : DownloadProvider {
     }
 
     companion object {
+        /** YT: one client for all downloads; each of them made its own, with its own threads. */
+        private val httpClient: OkHttpClient by lazy {
+            OkHttpClient.Builder()
+                .connectTimeout(Duration.ofMillis(DownloadHelper.DEFAULT_TIMEOUT.toLong()))
+                .readTimeout(Duration.ofMillis(DownloadHelper.DEFAULT_TIMEOUT.toLong()))
+                .retryOnConnectionFailure(true)
+                .build()
+        }
+
         // maximum working tested chunk size is 3MB, the 512MB value here is from NewPipe
         private const val BYTES_PER_REQUEST = 512 * 1024L
     }

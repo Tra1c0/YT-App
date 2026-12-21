@@ -312,14 +312,8 @@ private fun minutesLabel(minutes: Int): String = stringResource(R.string.yt_time
 
 /**
  * "Heute habe ich … Minuten": 15, 30, 45, 60, 90 and "Eigene" (a stepper in steps of five), in
- * the design's look. The home's time box chip shows it; the intent chooser can show it too.
+ * the design's look.
  */
-@Composable
-fun YtMinutesRow(palette: YtPalette, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val look = remember(palette) { pillLook(palette) }
-    MinutesGrid(look, onPick, modifier)
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MinutesGrid(look: PillLook, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {

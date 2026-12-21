@@ -631,20 +631,6 @@ fun Modifier.frequencyCookie(color: Color, lobes: Int = 9, rest: Float = 0.07f, 
     }
 }
 
-/** Builds a cookie of [lobes] around [center] with outer [radius] into [path] (reset first). */
-fun cookiePath(path: Path, center: Offset, radius: Float, lobes: Int, depth: Float, turn: Float) {
-    path.reset()
-    val steps = (lobes * 10).coerceAtLeast(24)
-    for (i in 0..steps) {
-        val angle = M.TAU * i / steps
-        val r = radius * M.cookieRadius(angle, lobes, depth, turn)
-        val x = center.x + r * sin(angle)
-        val y = center.y - r * cos(angle)
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    path.close()
-}
-
 /**
  * A filled Frequency shape of [color] behind the content (instead of clip + background): it
  * morphs from its own form [base] through the others, grows with the beat by [amount], bounces

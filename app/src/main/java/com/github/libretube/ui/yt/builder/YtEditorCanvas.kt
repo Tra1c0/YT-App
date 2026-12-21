@@ -132,8 +132,6 @@ class YtEditorHooks(private val state: YtEditorState) : YtRenderHooks {
         return coords.keys.mapNotNull { (k, id) -> bounds(k, id)?.let { Triple(k, id, it) } }
     }
 
-    fun forgetAll() = coords.clear()
-
     /** The box of [id] before turning: centre x, y and width, height in frame px (phase 3, vector tools). */
     fun nodeBox(id: String): FloatArray? {
         val f = frame ?: return null

@@ -200,8 +200,6 @@ object YtFeed {
         }
     }
 
-    fun channelRule(video: StreamItem): YtChannelRule? = channelKey(video)?.let { profileFlow.value.personal.channels[it] }
-
     /** How the per-channel rules know a channel: the id in its URL, else its name. */
     fun channelKey(video: StreamItem): String? =
         YtChannelPause.channelId(video.uploaderUrl) ?: video.uploaderName?.takeIf { it.isNotBlank() }

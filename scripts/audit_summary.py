@@ -1,5 +1,6 @@
 # YT: summary of scripts/audit.sh: lint ids in YT files, unused YT resources, classes R8 dropped
-# (many are inlining false positives: grep before deleting), preference keys nobody names, greps.
+# (many are inlining false positives: grep before deleting), preference keys nobody names,
+# preferences read as another type than they are stored, greps over all Kotlin files of the app.
 # Usage: python3 -I scripts/audit_summary.py <checkout> <out-dir>
 import sys, re, os, collections, glob
 import xml.etree.ElementTree as ET
@@ -69,19 +70,43 @@ for x in sorted(glob.glob(W + '/app/src/main/res/xml/*.xml')):
         for a, v in e.attrib.items():
             if a.split('}')[-1] == 'key' and v.startswith('yt_'):
                 keys.append((v, e.tag.split('.')[-1], os.path.basename(x)))
-buf = []; ytfiles = []
+buf = []; appfiles = []
 for d, _, fs in os.walk(W + '/app/src/main/java'):
     for fn in fs:
         if fn.endswith(('.kt', '.java')):
             p = os.path.join(d, fn); buf.append(open(p, errors='replace').read())
-            if fn.endswith('.kt') and is_yt(p): ytfiles.append(p)
+            if fn.endswith('.kt') and '/com/kyant/' not in p: appfiles.append(p)
 src = '\n'.join(buf)
 deadk = [(k, t, x) for k, t, x in keys if ('"%s"' % k) not in src]
 P('PREFS: %d yt_ keys in res/xml; %d never named in code:' % (len(keys), len(deadk)))
 for k, t, x in deadk[:40]: P('   %s | %s | %s' % (k, t, x))
+# a list or text preference read with getBoolean always gives the default (and the other way round)
+stored = {}
+for x in glob.glob(W + '/app/src/main/res/xml/*.xml'):
+    try: r = ET.parse(x).getroot()
+    except Exception: continue
+    for e in r.iter():
+        tag = e.tag.split('.')[-1]
+        kind = 'Boolean' if re.search('Switch|CheckBox', tag) else 'String' if re.search('List|EditText', tag) else None
+        for a, v in e.attrib.items():
+            if kind and a.split('}')[-1] == 'key': stored[v] = kind
+CONST = r'const val (\w+)(?:: String)? =\s*"([^"]+)"'
+values = collections.defaultdict(set)
+for k, v in re.findall(CONST, src): values[k].add(v)
+const = {k: next(iter(v)) for k, v in values.items() if len(v) == 1}  # a name with two values: only in its own file
+wrong = []
+for p in sorted(appfiles):
+    text = open(p, errors='replace').read()
+    own = dict(re.findall(CONST, text))
+    for m in re.finditer(r'get(Boolean|String)\(\s*(?:"([^"]+)"|(?:\w+\.)*([A-Z][A-Z0-9_]+))\s*,', text):
+        kind = stored.get(m.group(2) or own.get(m.group(3) or '', const.get(m.group(3) or '', '')))
+        if kind and kind != m.group(1):
+            wrong.append('%s:%d %s is stored as %s' % (os.path.basename(p), text.count('\n', 0, m.start()) + 1, m.group(0).split('(')[1].strip(' ,\n'), kind))
+P('PREF TYPES: %d preferences read as another type:' % len(wrong))
+for w in wrong: P('   ' + w)
 def scan(pattern, label, limit):
     rx = re.compile(pattern); hits = []
-    for p in sorted(ytfiles):
+    for p in sorted(appfiles):
         for n, line in enumerate(open(p, errors='replace'), 1):
             s = line.strip()
             if s.startswith(('//', '*', '/*')): continue
@@ -89,7 +114,8 @@ def scan(pattern, label, limit):
     P('%s: %d' % (label, len(hits)))
     for h in hits[:limit]: P('   ' + h)
     open(S + '/grep_%s.txt' % re.sub(r'\W+', '_', label), 'w').write('\n'.join(hits) + '\n')
-scan(r'\brunBlocking\b', 'runBlocking', 10)
+scan(r'\brunBlocking\s*[({<]', 'runBlocking', 10)
+scan(r'open(Out|In)putStream\([^)]*\)\?\.', 'missing stream ignored', 12)
 scan(r'GlobalScope\.', 'GlobalScope', 6)
 scan(r'Thread\.sleep\(', 'Thread.sleep', 6)
 scan(r'"[^"\n]*[äöüßÄÖÜ][^"\n]*"', 'german-literals', 14)

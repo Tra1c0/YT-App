@@ -94,7 +94,6 @@ object YtGlassLayout {
     const val ROW = 46
     const val ROW_INSET = 12
     const val ROW_GAP = 10
-    const val ROW_THUMB_WIDTH = 58
     const val ROW_THUMB_HEIGHT = 32
 
     /** The "Wiedergabe" pill: its height, the gap to the row, the area a finger lets go on. */

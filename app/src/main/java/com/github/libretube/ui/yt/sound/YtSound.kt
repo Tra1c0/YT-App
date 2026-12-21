@@ -1,6 +1,5 @@
 package com.github.libretube.ui.yt.sound
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +84,3 @@ object YtSound {
         state.value = next
     }
 }
-
-/** The sound frame for draw-phase reads in composables. */
-@Composable
-fun rememberYtSound(): State<YtSoundFrame> = YtSound.frame

@@ -40,10 +40,6 @@ import kotlin.math.sign
 fun ytRubberBand(overshoot: Float, dimension: Float, constant: Float = 0.55f): Float =
     (overshoot * dimension * constant) / (dimension + constant * abs(overshoot))
 
-/** Where a flick at [velocity] px/s would come to rest, as scrolling decelerates. */
-fun ytProject(velocity: Float, decelerationRate: Float = 0.998f): Float =
-    (velocity / 1000f) * decelerationRate / (1f - decelerationRate)
-
 /** A horizontal or vertical swipe of one element, in px; read [offset] where the element is drawn. */
 class YtSwipeState internal constructor(internal val scope: CoroutineScope) {
     val offset = Animatable(0f)

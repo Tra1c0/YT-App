@@ -1,6 +1,5 @@
 package com.github.libretube.ui.yt.builder
 
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
@@ -335,8 +334,6 @@ object YtPathGeom {
         val t = (((px - ax) * dx + (py - ay) * dy) / l2).coerceIn(0.0, 1.0)
         return hypot(px - (ax + t * dx), py - (ay + t * dy))
     }
-
-    fun nearlyZero(v: Double) = abs(v) < 1e-9
 }
 
 /**

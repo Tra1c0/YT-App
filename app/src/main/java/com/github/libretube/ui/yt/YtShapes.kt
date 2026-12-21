@@ -83,25 +83,6 @@ private fun Path.blob(size: Size, ts: Float, te: Float, be: Float, bs: Float) {
     close()
 }
 
-/** A bar whose top edge rises in a soft wave over each of [bumps] items (Pop navigation). */
-fun WavyBarShape(bumps: Int, height: Float = 0.16f): Shape = GenericShape { size, _ ->
-    val w = size.width
-    val h = size.height
-    val amp = h * height
-    val seg = w / bumps
-    moveTo(0f, amp)
-    for (i in 0 until bumps) {
-        val x0 = i * seg
-        cubicTo(x0 + seg * 0.25f, -amp * 0.6f, x0 + seg * 0.75f, -amp * 0.6f, x0 + seg, amp)
-    }
-    lineTo(w, h - amp)
-    for (i in bumps - 1 downTo 0) {
-        val x1 = i * seg
-        cubicTo(x1 + seg * 0.75f, h + amp * 0.6f, x1 + seg * 0.25f, h + amp * 0.6f, x1, h - amp)
-    }
-    close()
-}
-
 /**
  * The Pop feature shape: small corners except one large rounded top end corner, as on the
  * yellow card and its image. Both radii are fractions of the width.

@@ -33,6 +33,7 @@ import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import java.util.stream.Collectors
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 
 object ImportHelper {
@@ -74,32 +75,32 @@ object ImportHelper {
     ): List<String> {
         return when (importFormat) {
             ImportFormat.NEWPIPE -> {
-                val subscriptions = context.contentResolver.openInputStream(uri)?.use {
+                val subscriptions = openFile(context, uri).use {
                     JsonHelper.json.decodeFromStream<NewPipeSubscriptions>(it)
                 }
-                subscriptions?.subscriptions.orEmpty().map {
+                subscriptions.subscriptions.map {
                     it.url.replace("$YOUTUBE_FRONTEND_URL/channel/", "")
                 }
             }
 
             ImportFormat.FREETUBE -> {
-                val subscriptions = context.contentResolver.openInputStream(uri)?.use {
+                val subscriptions = openFile(context, uri).use {
                     JsonHelper.json.decodeFromStream<FreetubeSubscriptions>(it)
                 }
-                subscriptions?.subscriptions.orEmpty().map {
+                subscriptions.subscriptions.map {
                     it.url.replace("$YOUTUBE_FRONTEND_URL/channel/", "")
                 }
             }
 
             ImportFormat.YOUTUBECSV -> {
                 // import subscriptions from Google/YouTube Takeout
-                context.contentResolver.openInputStream(uri)?.use {
+                openFile(context, uri).use {
                     it.bufferedReader().use { reader ->
                         reader.lines().map { line -> line.substringBefore(",") }
                             .filter { channelId -> channelId.length == 24 }
                             .collect(Collectors.toList())
                     }
-                }.orEmpty()
+                }
             }
 
             else -> throw IllegalArgumentException()
@@ -138,6 +139,10 @@ object ImportHelper {
         }
     }
 
+    /** YT: a file that cannot be opened is an error; it used to count as an import of nothing. */
+    private fun openFile(context: Context, uri: Uri): InputStream =
+        context.contentResolver.openInputStream(uri) ?: throw IOException(context.getString(R.string.error))
+
     /** YT: writes an export and says how it ended (without access to the file it used to say "Exported"). */
     private suspend fun writeExport(context: Context, uri: Uri, write: (OutputStream) -> Unit) {
         val done = try {
@@ -172,10 +177,10 @@ object ImportHelper {
 
         when (importFormat) {
             ImportFormat.PIPED -> {
-                val playlistFile = context.contentResolver.openInputStream(uri)?.use {
+                val playlistFile = openFile(context, uri).use {
                     JsonHelper.json.decodeFromStream<PipedPlaylistFile>(it)
                 }
-                importPlaylists.addAll(playlistFile?.playlists.orEmpty())
+                importPlaylists.addAll(playlistFile.playlists)
 
                 // convert the YouTube URLs to videoIds
                 importPlaylists.forEach { playlist ->
@@ -185,7 +190,7 @@ object ImportHelper {
 
             ImportFormat.FREETUBE -> {
                 val playlistFile =
-                    context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    openFile(context, uri).use { inputStream ->
                         val text = inputStream.bufferedReader().readText()
                         runCatching {
                             text.lines().filter { it.isNotEmpty() }.map { line ->
@@ -211,7 +216,7 @@ object ImportHelper {
 
             ImportFormat.YOUTUBECSV -> {
                 val playlist = PipedImportPlaylist()
-                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                openFile(context, uri).use { inputStream ->
                     val lines = inputStream.bufferedReader().readLines()
                     // invalid playlist file, hence returning
                     if (lines.size < 2) return
@@ -247,7 +252,7 @@ object ImportHelper {
             }
 
             ImportFormat.URLSORIDS -> {
-                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                openFile(context, uri).use { inputStream ->
                     val playlist = PipedImportPlaylist(name = TextUtils.getFileSafeTimeStampNow())
 
                     playlist.videos = inputStream.bufferedReader().readLines()
@@ -356,10 +361,9 @@ object ImportHelper {
     private suspend fun importWatchHistoryUnsafe(context: Context, uri: Uri, importFormat: ImportFormat) {
         val videos = when (importFormat) {
             ImportFormat.YOUTUBEJSON -> {
-                context.contentResolver.openInputStream(uri)?.use {
+                openFile(context, uri).use {
                     JsonHelper.json.decodeFromStream<List<YouTubeWatchHistoryFileItem>>(it)
                 }
-                    .orEmpty()
                     .filter { it.activityControls.isNotEmpty() && it.subtitles.isNotEmpty() && it.titleUrl.isNotEmpty() }
                     .reversed()
                     .map {

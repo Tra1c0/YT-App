@@ -17,8 +17,6 @@ import com.github.libretube.enums.WatchHistoryStatus
 class LocalUserDataRepository : UserDataRepository {
     override var requiresLogin: Boolean = false
 
-    private val WATCH_HISTORY_PAGE_SIZE = 30
-
     override suspend fun getPlaylist(playlistId: String): Playlist {
         val relation = Database.localPlaylistsDao().getAll()
             .first { it.playlist.id.toString() == playlistId }
