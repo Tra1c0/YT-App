@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -24,9 +26,13 @@ import kotlin.coroutines.resumeWithException
 class PoTokenWebView private constructor(
     context: Context,
     private val generatorContinuation: Continuation<PoTokenWebView>
-) {
+) : PoTokenEngine {
     private val webView = WebView(context)
-    private val poTokenContinuations = mutableMapOf<String, Continuation<String>>()
+
+    // YT: used from the main thread, the JavaScript thread and the callers' threads; one key per
+    // call, as two calls for the same video would replace each other's
+    private val poTokenContinuations = ConcurrentHashMap<String, Continuation<String>>()
+    private val calls = AtomicLong()
     private val exceptionHandler = CoroutineExceptionHandler { context, exception ->
         onInitializationError(exception)
     }
@@ -167,7 +173,7 @@ class PoTokenWebView private constructor(
                     if (BuildConfig.DEBUG) {
                         Log.d(TAG, "initialization finished, expiration=${expirationTimeInSeconds}s")
                     }
-                    generatorContinuation.resume(this@PoTokenWebView)
+                    runCatching { generatorContinuation.resume(this@PoTokenWebView) }
                 }
             }
         }
@@ -175,19 +181,21 @@ class PoTokenWebView private constructor(
     //endregion
 
     //region Obtaining poTokens
-    suspend fun generatePoToken(identifier: String): String {
+    override suspend fun generatePoToken(identifier: String): String {
         if (renderProcessGone) throw PoTokenException("render process gone")
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "generatePoToken() called with identifier $identifier")
         }
         return suspendCancellableCoroutine { continuation ->
-            poTokenContinuations[identifier] = continuation
+            val key = "$identifier#${calls.incrementAndGet()}"
+            poTokenContinuations[key] = continuation
+            continuation.invokeOnCancellation { poTokenContinuations.remove(key) }
             val u8Identifier = stringToU8(identifier)
 
             Handler(Looper.getMainLooper()).post {
                 webView.evaluateJavascript(
                     """try {
-                        identifier = ${org.json.JSONObject.quote(identifier)}
+                        identifier = ${org.json.JSONObject.quote(key)}
                         u8Identifier = $u8Identifier
                         poTokenU8 = obtainPoToken(webPoSignalOutput, integrityToken, u8Identifier)
                         poTokenU8String = ""
@@ -238,7 +246,7 @@ class PoTokenWebView private constructor(
         poTokenContinuations.remove(identifier)?.resume(poToken)
     }
 
-    fun isExpired(): Boolean {
+    override fun isExpired(): Boolean {
         return Instant.now().isAfter(expirationInstant)
     }
     //endregion
@@ -260,16 +268,22 @@ class PoTokenWebView private constructor(
      */
     private fun onInitializationError(error: Throwable) {
         CoroutineScope(Dispatchers.Main).launch {
-            close()
-            generatorContinuation.resumeWithException(error)
+            closeWebView()
+            // a start that timed out or already failed takes no second answer
+            runCatching { generatorContinuation.resumeWithException(error) }
         }
+    }
+
+    /** Closes from any thread. */
+    override fun close() {
+        Handler(Looper.getMainLooper()).post { runCatching { closeWebView() } }
     }
 
     /**
      * Releases all [webView] resources.
      */
     @MainThread
-    fun close() = if (renderProcessGone) Unit else with(webView) {
+    private fun closeWebView() = if (renderProcessGone) Unit else with(webView) {
         clearHistory()
         // clears RAM cache and disk cache (globally for all WebViews)
         clearCache(true)
@@ -291,7 +305,16 @@ class PoTokenWebView private constructor(
         suspend fun newPoTokenGenerator(context: Context): PoTokenWebView {
             return suspendCancellableCoroutine { continuation ->
                 Handler(Looper.getMainLooper()).post {
-                    val poTokenWebView = PoTokenWebView(context, continuation)
+                    // nobody waits any more
+                    if (!continuation.isActive) return@post
+                    // YT: no WebView (being updated, broken): an error for the caller, not a crash
+                    val poTokenWebView = try {
+                        PoTokenWebView(context, continuation)
+                    } catch (e: Exception) {
+                        continuation.resumeWithException(e)
+                        return@post
+                    }
+                    continuation.invokeOnCancellation { poTokenWebView.close() }
                     poTokenWebView.loadHtmlAndObtainBotguard(context)
                 }
             }

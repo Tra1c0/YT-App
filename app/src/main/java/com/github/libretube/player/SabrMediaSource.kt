@@ -25,6 +25,7 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import com.github.libretube.player.manifest.SabrManifest
 import com.github.libretube.player.parser.SabrClient
+import com.github.libretube.player.parser.SabrException
 
 /** A Sabr [MediaSource].  */
 @UnstableApi
@@ -48,7 +49,7 @@ class SabrMediaSource(
         private var cmcdConfigurationFactory: CmcdConfiguration.Factory? = null
         private var drmSessionManagerProvider: DrmSessionManagerProvider = DefaultDrmSessionManagerProvider()
         private val compositeSequenceableLoaderFactory= DefaultCompositeSequenceableLoaderFactory()
-        private var loadErrorHandlingPolicy: LoadErrorHandlingPolicy = DefaultLoadErrorHandlingPolicy()
+        private var loadErrorHandlingPolicy: LoadErrorHandlingPolicy = SabrLoadErrorPolicy()
 
         override fun setCmcdConfigurationFactory(cmcdConfigurationFactory: CmcdConfiguration.Factory): Factory =
             this.apply {
@@ -239,4 +240,15 @@ class SabrMediaSource(
             return 0 + periodIndex
         }
     }
+}
+
+/**
+ * YT: used up streams fail the same way on every try: the error goes to the player at once, and
+ * the service loads the streams anew (YtPlayRecovery) instead of after three useless retries.
+ */
+@UnstableApi
+class SabrLoadErrorPolicy : DefaultLoadErrorHandlingPolicy() {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+        if (SabrException.needsNewStreams(loadErrorInfo.exception)) C.TIME_UNSET
+        else super.getRetryDelayMsFor(loadErrorInfo)
 }

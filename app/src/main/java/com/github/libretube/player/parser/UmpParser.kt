@@ -1,5 +1,6 @@
 package com.github.libretube.player.parser
 
+import okio.BufferedSource
 import video_streaming.UmpPartId.UMPPartId
 
 /**
@@ -61,31 +62,7 @@ class UmpParser(private var buf: ByteArray) {
      * val value = parser.readVarint() // returns 64
      * ```
      */
-    fun readVarint(): UInt? {
-        val prefix = readByte() ?: return null
-
-        // decode the size from the first 5 bits
-        // [0...4] bits corresponds to a size of 1...5 bytes
-        val varintSize = minOf(prefix.inv().countLeadingZeroBits(), 4) + 1
-
-        var shift = 0
-        var result = 0u
-
-        if (varintSize != 5) {
-            shift = 8 - varintSize
-            // compute mask of prefix
-            val mask = (1u shl shift) - 1u
-            result = result or (prefix.toUInt() and mask)
-        }
-
-        for (i in 1 until varintSize) {
-            val byte = readByte()?.toUInt() ?: return null
-            result = result or (byte shl shift)
-            shift += 8
-        }
-
-        return result
-    }
+    fun readVarint(): UInt? = readVarint(::readByte)
 
     /**
      * Returns the remaining data of the buffer.
@@ -149,4 +126,49 @@ class UmpParser(private var buf: ByteArray) {
          */
         val data: ByteArray
     )
+
+    companion object {
+        /** YT: far above any real part (one segment of the highest quality), far below the heap. */
+        private const val MAX_PART_BYTES = 64 * 1024 * 1024
+
+        /** Decodes a variable sized integer from the bytes given by [readByte], see [UmpParser.readVarint]. */
+        private inline fun readVarint(readByte: () -> UByte?): UInt? {
+            val prefix = readByte() ?: return null
+
+            // decode the size from the first 5 bits
+            // [0...4] bits corresponds to a size of 1...5 bytes
+            val varintSize = minOf(prefix.inv().countLeadingZeroBits(), 4) + 1
+
+            var shift = 0
+            var result = 0u
+
+            if (varintSize != 5) {
+                shift = 8 - varintSize
+                // compute mask of prefix
+                val mask = (1u shl shift) - 1u
+                result = result or (prefix.toUInt() and mask)
+            }
+
+            for (i in 1 until varintSize) {
+                val byte = readByte()?.toUInt() ?: return null
+                result = result or (byte shl shift)
+                shift += 8
+            }
+
+            return result
+        }
+
+        /**
+         * YT: reads the next part from a running answer, so its parts can be used (and the answer
+         * dropped) before all of it is there. Null at the end, also at one in the middle of a part.
+         */
+        fun readPart(source: BufferedSource): Part? {
+            val readByte = { if (source.exhausted()) null else source.readByte().toUByte() }
+            val type = readVarint(readByte) ?: return null
+            val size = readVarint(readByte)?.toLong() ?: return null
+            if (size > MAX_PART_BYTES) throw SabrException("UMP part of $size bytes")
+            if (!source.request(size)) return null
+            return Part(UMPPartId.forNumber(type.toInt()) ?: UMPPartId.UNKNOWN, source.readByteArray(size))
+        }
+    }
 }

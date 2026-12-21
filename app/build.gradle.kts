@@ -135,6 +135,11 @@ android {
         checkReleaseBuilds = false
     }
 
+    testOptions {
+        // plain JVM tests of code that logs: android.util.Log would throw "not mocked"
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildFeatures {
         buildConfig = true
         resValues = true

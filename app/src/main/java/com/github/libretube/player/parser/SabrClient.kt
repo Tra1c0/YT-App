@@ -11,18 +11,17 @@ import com.github.libretube.helpers.DisplayHelper
 import com.github.libretube.player.manifest.Representation
 import com.github.libretube.player.manifest.SabrManifest
 import com.github.libretube.repo.SabrSegments
-import com.github.libretube.ui.dialogs.ShareDialog
 import com.google.protobuf.ByteString
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import misc.Common.FormatId
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import video_streaming.BufferedRangeOuterClass.BufferedRange
 import video_streaming.ClientAbrStateOuterClass.ClientAbrState
 import video_streaming.FormatInitializationMetadataOuterClass.FormatInitializationMetadata
@@ -41,7 +40,6 @@ import video_streaming.StreamerContextOuterClass.StreamerContext
 import video_streaming.StreamerContextOuterClass.StreamerContext.SabrContext
 import video_streaming.UmpPartId.UMPPartId
 import video_streaming.VideoPlaybackAbrRequestOuterClass.VideoPlaybackAbrRequest
-import java.time.Instant
 import kotlin.math.max
 
 class PlaybackRequest(
@@ -150,22 +148,31 @@ private data class InitializedFormat(
  * Handles the fetching and processing of streaming media data using the UMP protocol.
  */
 @OptIn(UnstableApi::class)
-class SabrClient private constructor(
+class SabrClient internal constructor(
     /** Unique identifier for the SABR stream resource. */
     private val videoId: String,
     /** The URL pointing to the SABR/UMP stream. */
     var url: String,
     /** UStreamer configuration data. */
     private val ustreamerConfig: ByteString,
+    private val transport: SabrTransport,
+    private val tokens: SabrTokens,
+    private val device: SabrDevice,
 ) : SabrSegments {
-
-    /** Generator to create PoTokens. */
-    private var poTokenGenerator = PoTokenGenerator()
     /** Po (Proof of Origin) Token. */
     private var poToken: ByteString? = null
 
-    private var fatalError: SabrError? = null
-    private val dispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    /** YT: the token on its way since the server first asked for one. */
+    private var tokenRequest: Deferred<ByteString?>? = null
+
+    /** YT: the server sends no more media without a (valid) token. */
+    private var tokenRequired = false
+
+    private var fatalError: SabrException? = null
+
+    /** YT: audio and video share this client: one request at a time, each waits for the other's. */
+    private val mutex = Mutex()
 
     /** Audio format video format */
     private var audioFormat: Representation? = null
@@ -175,13 +182,17 @@ class SabrClient private constructor(
     constructor(manifest: SabrManifest) : this(
         manifest.videoId,
         manifest.serverAbrStreamingUri.toString(),
-        ByteString.copyFrom(manifest.videoPlaybackUstreamerConfig)
+        ByteString.copyFrom(manifest.videoPlaybackUstreamerConfig),
+        OkHttpSabrTransport(),
+        WebViewTokens,
+        SabrDevice(
+            supportsHdr = { DisplayHelper.supportsHdr(LibreTubeApp.instance) },
+            bitrate = { DefaultBandwidthMeter.getSingletonInstance(LibreTubeApp.instance).bitrateEstimate },
+        ),
     )
 
     init {
-        poTokenGenerator.getCachedWebClientPoToken()?.let {
-            poToken = ByteString.copyFrom(it.streamingDataPoToken!!.toByteArray())
-        }
+        poToken = tokens.cached(videoId)?.let { ByteString.copyFrom(it) }
     }
 
     /**
@@ -200,21 +211,6 @@ class SabrClient private constructor(
      * Segments are stored here temporarily until they are fully processed.
      */
     private val partialSegments = mutableMapOf<Int, Segment>()
-
-    /** HTTP Client for requesting UMP data. */
-    private val client: OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor { chain ->
-            val request = chain.request().newBuilder()
-                .addHeader("Content-Type", CONTENT_TYPE)
-                .addHeader("Accept-Encoding", ENCODING)
-                .addHeader("Accept", ACCEPT)
-                .addHeader("Origin", ShareDialog.YOUTUBE_FRONTEND_URL)
-                .addHeader("Referer", "${ShareDialog.YOUTUBE_FRONTEND_URL}/")
-                .addHeader("User-Agent", USER_AGENT)
-                .build()
-            chain.proceed(request)
-        }
-        .build()
 
     /** Sequence number of the request. */
     private var requestNumber = 1
@@ -262,8 +258,6 @@ class SabrClient private constructor(
     var lastActionMs: Long? = null
 
 
-    private val bandwidthEstimator = DefaultBandwidthMeter.getSingletonInstance(LibreTubeApp.instance)
-
     @OptIn(UnstableApi::class)
     fun selectFormat(representation: Representation) {
         if (videoFormat == representation || audioFormat == representation) {
@@ -285,71 +279,96 @@ class SabrClient private constructor(
      */
     override fun getEndSegmentNumber(formatId: FormatId): Long? = initializedFormats[formatId.itag]?.endSegmentNumber
 
-    override suspend fun nextSegment(request: PlaybackRequest): Segment? = getNextSegment(request)
-
     /**
-     * Returns the segment specified in [playbackRequest].
+     * Returns the segment specified in [request], or null if the server does not send it.
      * Segments are usually of a length between 2 and 10 seconds.
+     *
+     * Cancelling the coroutine ends the running request.
      */
-    fun getNextSegment(playbackRequest: PlaybackRequest): Segment? {
-        if (fatalError != null) {
-            throw Exception("SABR error: ${fatalError!!.type}")
-        }
-        val itag = playbackRequest.format.itag
+    override suspend fun nextSegment(request: PlaybackRequest): Segment? = mutex.withLock {
+        fatalError?.let { throw it }
+        val itag = request.format.itag
 
-        // the player should never request data past the end of the stream
-        assert(
-            playbackRequest.playerPosition < (initializedFormats[itag]?.duration ?: Long.MAX_VALUE)
-        ) { "Requested segment for finished format" }
-
-        Log.d(
-            TAG,
-            "getNextSegment: loading media data for $itag at position ${playbackRequest.playerPosition}"
-        )
+        Log.d(TAG, "nextSegment: loading media data for $itag at position ${request.playerPosition}")
 
         // synchronize buffered segments with the actually buffered segments from the player
-        initializedFormats[itag]?.bufferedSegments?.keys?.retainAll(playbackRequest.bufferedSegments)
+        initializedFormats[itag]?.bufferedSegments?.keys?.retainAll(request.bufferedSegments)
 
-        return runBlocking {
-            // ensure that the data is only ever accessed by a single thread
-            withContext(dispatcher) {
-                var format = initializedFormats[itag]
-                if (format == null || !format.hasSegment(playbackRequest.segment)) {
-                    // remove segments that where downloaded, but never requested by the player
-                    // (e.g. due to seeking), to avoid keeping them around forever and thus leaking memory
-                    format?.downloadedSegments?.clear()
+        var format = initializedFormats[itag]
+        if (format == null || !format.hasSegment(request.segment)) {
+            // the server has nothing past the end of the stream
+            if (format != null && format.endSegmentNumber > 0 && request.segment > format.endSegmentNumber) return null
 
-                    // fetch new data
-                    media(playbackRequest)
+            // remove segments that where downloaded, but never requested by the player
+            // (e.g. due to seeking), to avoid keeping them around forever and thus leaking memory
+            format?.downloadedSegments?.clear()
 
-                    // clear previous formats to prevent advertising stale data to the server/buffering them
-                    // we only dio this after requesting new data, to avoid accidentally clearing to the currently selected format,
-                    // e.g. killing the current buffer
-                    initializedFormats.keys.retainAll { audioFormat?.stream?.itag == it || videoFormat?.stream?.itag == it }
-                }
-                format = format ?: initializedFormats[itag]
-                return@withContext format?.getSegment(playbackRequest.segment)
-            }
+            // fetch new data
+            askUntilSent(request)
+
+            // the metadata may have come with this answer, and the format may not be selected
+            format = format ?: initializedFormats[itag]
+
+            // clear previous formats to prevent advertising stale data to the server/buffering them
+            // we only dio this after requesting new data, to avoid accidentally clearing to the currently selected format,
+            // e.g. killing the current buffer
+            initializedFormats.keys.retainAll { audioFormat?.stream?.itag == it || videoFormat?.stream?.itag == it }
         }
+        return format?.getSegment(request.segment)
     }
 
+    /** [nextSegment] for a caller that blocks; interrupting its thread cancels the request. */
+    fun getNextSegment(playbackRequest: PlaybackRequest): Segment? = runBlocking { nextSegment(playbackRequest) }
 
     /**
-     * Extracts the raw media data from the stream.
-     *
-     * The data is returned as a pair of lists: (audio segments, video segments).
+     * YT: asks for the segment of [request] until it is there. An answer without media is normal:
+     * the server redirects, names a pause or waits for a token, and expects the same question
+     * again. After [MAX_ROUNDS] answers it is left to the caller (retry, new streams).
      */
-    private suspend fun media(playbackRequest: PlaybackRequest) {
-        // update currently held UMP data
-        val data = fetchStreamData(playbackRequest, audioFormat, videoFormat)
+    private suspend fun askUntilSent(request: PlaybackRequest) {
+        for (round in 1..MAX_ROUNDS) {
+            val urlBefore = url
+            val tokenSent = poToken != null
+            tokenRequired = false
+            // a segment cut off with the last answer is not continued by the next one
+            partialSegments.clear()
 
-        val parser = UmpParser(data)
-        while (true) {
-            val part = parser.readPart() ?: break
-            processPart(part)
+            fetchStreamData(request, audioFormat, videoFormat)
+            if (initializedFormats[request.format.itag]?.hasSegment(request.segment) == true) return
+
+            when {
+                tokenRequired -> awaitToken(tokenSent)
+                url != urlBefore || (backoffTime ?: 0) > 0 -> Unit
+                round < MAX_ROUNDS -> device.wait(EMPTY_WAIT_MS * round)
+            }
         }
-        assert(parser.data().isEmpty()) { "Parser has left-over data" }
+        Log.w(TAG, "askUntilSent: no segment ${request.segment} after $MAX_ROUNDS answers")
     }
+
+    /** The server insists on a token: waits for it, or gives up on these streams. */
+    private suspend fun awaitToken(tokenSent: Boolean) {
+        if (tokenSent && tokenRequest == null) {
+            // the client for the new streams must not start with it again
+            tokens.forget(videoId)
+            throw SabrException("Attestation required", staleStreams = true)
+        }
+        poToken = requestToken().await()
+        tokenRequest = null
+        if (poToken == null) throw SabrException("Attestation required, no token", staleStreams = true)
+    }
+
+    /**
+     * Has a token made in the background: until the server insists on it, the video plays without,
+     * so neither a slow nor a broken WebView may hold it up.
+     */
+    private fun requestToken(): Deferred<ByteString?> = tokenRequest ?: tokenScope.async {
+        try {
+            tokens.create(videoId)?.let { ByteString.copyFrom(it) }
+        } catch (e: Exception) {
+            Log.w(TAG, "no PoToken for $videoId", e)
+            null
+        }
+    }.also { tokenRequest = it }
 
     /**
      * Fetches streaming data from the URL.
@@ -358,15 +377,20 @@ class SabrClient private constructor(
         playbackRequest: PlaybackRequest,
         audioFormat: Representation?,
         videoFormat: Representation?,
-    ): ByteArray {
-        backoffTime?.let { backoff ->
+    ) {
+        backoffTime?.takeIf { it > 0 }?.let { backoff ->
             Log.i(TAG, "fetchStreamData: Waiting for ${backoff}ms before making a request")
-            delay(backoff.toLong())
-            backoffTime = null
+            device.wait(backoff.toLong().coerceAtMost(MAX_BACKOFF_MS))
+        }
+        backoffTime = null
+        // a token made in the background goes with the next request
+        tokenRequest?.takeIf { it.isCompleted }?.let {
+            poToken = it.await() ?: poToken
+            tokenRequest = null
         }
 
-        val now = Instant.now().toEpochMilli()
-        val xtags = audioFormat?.formatId()?.xtags?.let { Xtags(it) }
+        val now = device.now()
+        val xtags = audioFormat?.formatId()?.xtags?.ifEmpty { null }?.let { Xtags(it) }
 
         val playerTimeMs = playbackRequest.segmentStartTimeMs
         val clientState = ClientAbrState.newBuilder()
@@ -374,7 +398,7 @@ class SabrClient private constructor(
             // only set for mobile clients
             .setMediaCapabilities(
                 MediaCapabilities.newBuilder()
-                    .setHdrModeBitmask(if (DisplayHelper.supportsHdr(LibreTubeApp.instance)) 3 else 0)
+                    .setHdrModeBitmask(if (device.supportsHdr()) 3 else 0)
                     .addAllVideoFormatCapabilities(
                         VideoFormatCapability.VideoCodec.entries.map {
                             VideoFormatCapability.newBuilder()
@@ -396,7 +420,7 @@ class SabrClient private constructor(
             .setDrcEnabled(audioFormat?.stream?.isDrc ?: false || xtags?.isDrcAudio() ?: false)
             .setEnableVoiceBoost(xtags?.isVoiceBoosted() ?: false)
             .setClientViewportIsFlexible(false)
-            .setBandwidthEstimate(bandwidthEstimator.bitrateEstimate)
+            .setBandwidthEstimate(device.bitrate())
             .setStickyResolution(max(videoFormat?.stream?.height ?: 0, 360))
             .setClientViewportHeight(max(videoFormat?.stream?.height ?: 0, 360))
             .setClientViewportWidth(max(videoFormat?.stream?.width ?: 0, 640))
@@ -432,23 +456,8 @@ class SabrClient private constructor(
             )
             .build()
 
-        // ideally we would use HTTP3 here, like the official, however okhttp does not support it
-        val request = Request.Builder()
-            .url("$url&rn=${requestNumber++}")
-            .post(
-                playbackRequest.toByteArray()
-                    .toRequestBody(CONTENT_TYPE.toMediaType())
-            )
-            .build()
-
-        lastRequestMs = Instant.now().toEpochMilli()
-        val response = client.newCall(request).execute()
-        if (!response.isSuccessful) {
-            Log.e(TAG, "fetchStreamData: Failed to fetch data (${response.code})")
-            throw Exception("HTTP request failed: ${response.code}")
-        }
-
-        return response.body.bytes()
+        lastRequestMs = device.now()
+        transport.post("$url&rn=${requestNumber++}", playbackRequest.toByteArray(), ::processPart)
     }
 
     /**
@@ -469,10 +478,12 @@ class SabrClient private constructor(
 
                 if (videoId != this.videoId) {
                     Log.e(TAG, "processPart: Received unexpected media header for $videoId")
-                    throw Exception("Header mismatch")
+                    throw SabrException("Header mismatch")
                 }
 
-                val format = initializedFormats[header.formatId.itag]!!
+                // its media is skipped then, as for a repeated segment
+                val format = initializedFormats[header.formatId.itag]
+                    ?: return Unit.also { Log.w(TAG, "processPart: media of an unknown format ${header.formatId.itag}") }
 
                 if (format.downloadedSegments.containsKey(sequenceNumber)) {
                     Log.w(TAG, "processPart: Segment $sequenceNumber is already downloaded. Ignoring.")
@@ -511,10 +522,11 @@ class SabrClient private constructor(
                         TAG,
                         "processPart: Content length mismatch for segment $headerId: expected ${segment.header.contentLength}, got $segmentLength"
                     )
-                    throw Exception("Content length mismatch")
+                    // YT: dropped and asked for again
+                    return
                 }
 
-                val format = initializedFormats[segment.header.itag]!!
+                val format = initializedFormats[segment.header.formatId.itag] ?: return
                 format.downloadedSegments[segment.sequenceNumber] = segment
 
                 if (segment.header.isInitSeg) {
@@ -598,9 +610,8 @@ class SabrClient private constructor(
 
             UMPPartId.RELOAD_PLAYER_RESPONSE -> {
                 // this is called if the streams are expired or a new configuration feature needs to be set
-                // in either case, we purposefully crash the player here, as the first one is a rare edge-case
-                // and the second one cannot be handled
-                throw Exception("Server requested player reload")
+                // YT: the player service loads the streams anew and goes on at the same place
+                throw fail(SabrException("Server requested player reload", staleStreams = true))
             }
 
             UMPPartId.STREAM_PROTECTION_STATUS -> {
@@ -610,12 +621,10 @@ class SabrClient private constructor(
                     1 -> Log.i(TAG, "processPart: [StreamProtectionStatus] OK")
                     2 -> {
                         Log.i(TAG, "processPart: [StreamProtectionStatus] Attestation pending.")
-                        // try to regenerate the poToken for the next request
-                        poToken = generatePoToken()
+                        // YT: the token goes with a later request
+                        if (poToken == null) requestToken()
                     }
-                    // we assume that we got an attestation pending warning before and already tried to regenerate the token,
-                    // but it's not accepted, so we bail
-                    3 -> throw Exception("Attestation required")
+                    3 -> tokenRequired = true
                     else -> Log.e(TAG, "processPart: Unknown StreamProtectionStatus (${status.status})")
                 }
             }
@@ -623,8 +632,7 @@ class SabrClient private constructor(
             UMPPartId.SABR_ERROR -> {
                 val error = SabrError.parseFrom(part.data)
                 Log.e(TAG, "processPart: Received SABR error: ${error.type} (${error.code})")
-                fatalError = error
-                throw Exception("SABR error: ${error.type}")
+                throw fail(SabrException("SABR error: ${error.type} (${error.code})", staleStreams = true))
             }
 
             else -> {
@@ -633,21 +641,47 @@ class SabrClient private constructor(
         }
     }
 
-    /**
-     * Generates new poToken using the set generator.
-     *
-     * NOTE: This should use the same client used for the requests made for the server
-     */
-    fun generatePoToken() : ByteString? {
-        val poTokenResult = poTokenGenerator.getWebClientPoToken(videoId) ?: return null
-        return ByteString.copyFrom(poTokenResult.streamingDataPoToken!!.toByteArray())
-    }
+    /** Keeps [error] for every request after this one: these streams are used up. */
+    private fun fail(error: SabrException) = error.also { fatalError = it }
 
     companion object {
         private const val TAG = "SabrStream"
-        private const val CONTENT_TYPE = "application/x-protobuf"
-        private const val ENCODING = "identity"
-        private const val ACCEPT = "application/vnd.yt-ump"
-        private const val USER_AGENT = "com.google.visionos.youtube/1.02(RealityDevice14,1; U; CPU visionOS 25_6_0 like Mac OS X; GB)";
+
+        /** So many answers without the wanted segment are followed up before it is an error. */
+        private const val MAX_ROUNDS = 6
+        private const val EMPTY_WAIT_MS = 250L
+
+        /** The longest pause the server can impose; the loader would seem to hang. */
+        private const val MAX_BACKOFF_MS = 30_000L
+
+        /** Tokens outlive the video they were asked for: the next start of it finds them. */
+        private val tokenScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
+}
+
+/** YT: where [SabrClient] gets its PoTokens (raw bytes) from. */
+interface SabrTokens {
+    /** The token made for [videoId] before, if there is one. */
+    fun cached(videoId: String): ByteArray?
+
+    /** Makes a token; null if this device cannot. */
+    suspend fun create(videoId: String): ByteArray?
+
+    /** The server refused the token made for [videoId]. */
+    fun forget(videoId: String)
+}
+
+/** YT: what [SabrClient] tells the server about the device, and its clock. */
+class SabrDevice(
+    val supportsHdr: () -> Boolean,
+    val bitrate: () -> Long,
+    val now: () -> Long = System::currentTimeMillis,
+    val wait: suspend (Long) -> Unit = { delay(it) },
+)
+
+private object WebViewTokens : SabrTokens {
+    override fun cached(videoId: String): ByteArray? = PoTokenGenerator.tokens.cached(videoId)
+    override suspend fun create(videoId: String): ByteArray? =
+        if (PoTokenGenerator.supportsWebView) PoTokenGenerator.tokens.create(videoId) else null
+    override fun forget(videoId: String) = PoTokenGenerator.tokens.forget(videoId)
 }
