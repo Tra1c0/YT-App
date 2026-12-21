@@ -95,6 +95,9 @@ class AudioPlayerFragment : Fragment(R.layout.fragment_audio_player), AudioPlaye
         BackgroundHelper.startMediaService(
             requireContext(),
             if (isOffline) OfflinePlayerService::class.java else OnlinePlayerService::class.java,
+            // YT: the player ended (stopped by the system or from outside): its page goes too
+            // instead of staying with dead buttons; after the page's own release the field is null
+            onGone = { if (_binding != null && isAdded && (it == null || it === playerController)) killFragment(false) },
         ) {
             if (_binding == null) {
                 it.sendCustomCommand(AbstractPlayerService.stopServiceCommand, Bundle.EMPTY)
@@ -304,8 +307,8 @@ class AudioPlayerFragment : Fragment(R.layout.fragment_audio_player), AudioPlaye
             AbstractPlayerService.stopServiceCommand,
             Bundle.EMPTY
         )
-        playerController?.release()
-        playerController = null
+        // YT: the field first: the release reports the end of the connection (see onCreate)
+        playerController.also { playerController = null }?.release()
 
         viewModel.isFullscreen.value = false
         binding.playerMotionLayout.transitionToEnd()

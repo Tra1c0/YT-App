@@ -305,6 +305,8 @@
     <string name="yt_stream_error_unavailable_body">YouTube does not offer this video at the moment.</string>
     <string name="yt_stream_error_network_title">No connection</string>
     <string name="yt_stream_error_network_body">The video could not be loaded. Check the internet connection and try again.</string>
+    <string name="yt_stream_error_gone_title">Playback has ended</string>
+    <string name="yt_stream_error_gone_body">The player is no longer running. “Try again” starts the video at the same place.</string>
     <string name="yt_stream_error_other_title">Video could not be loaded</string>
     <string name="yt_stream_error_other_body">Something went wrong while loading the video.</string>
     <string name="yt_stream_error_retry">Try again</string>

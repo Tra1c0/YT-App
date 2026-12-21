@@ -241,15 +241,17 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
 
     private var bufferingTimeoutTask: Runnable? = null
 
+    // YT: a single runnable, so a running check loop can be taken off the handler
+    private val ytSegmentCheck = Runnable { checkForSegments() }
+
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             PictureInPictureCompat.setPictureInPictureParams(requireActivity(), pipParams)
 
+            // YT: one loop at a time: every pause and play used to add another one
+            handler.removeCallbacks(ytSegmentCheck)
             if (isPlaying && PlayerHelper.sponsorBlockEnabled) {
-                handler.postDelayed(
-                    this@PlayerFragment::checkForSegments,
-                    100
-                )
+                handler.postDelayed(ytSegmentCheck, 100)
             }
         }
 
@@ -288,7 +290,8 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
             }
 
             // listen for the stop button in the notification
-            if (playbackState == PlaybackState.STATE_STOPPED &&
+            // YT: an error also ends in this state; the service recovers from it or shows it
+            if (playbackState == PlaybackState.STATE_STOPPED && playerController.playerError == null &&
                 PictureInPictureCompat.isInPictureInPictureMode(requireActivity())
             ) {
                 // finish PiP by finishing the activity
@@ -350,17 +353,8 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
             viewModel.segments.postValue(segments.orEmpty())
         }
 
-        /**
-         * Catch player errors to prevent the app from stopping
-         */
-        override fun onPlayerError(error: PlaybackException) {
-            super.onPlayerError(error)
-            try {
-                playerController.play()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        // YT: no onPlayerError here: play() on an error prepared the player again at once, past
+        // the service's own recovery and its count of attempts (AbstractPlayerService)
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             super.onMediaItemTransition(mediaItem, reason)
@@ -601,6 +595,42 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
         toggleVideoInfoVisibility(false)
     }
 
+    // YT: this page let go of the controller itself, so its end is not the player's end
+    private var ytReleased = false
+
+    private fun ytReleaseController() {
+        ytReleased = true
+        playerController.release()
+    }
+
+    /**
+     * YT: the player service ended under the open page (the system stopped it, or "Stop" outside
+     * the app), or did not start at all ([controller] null). The page used to stay with a still
+     * picture and dead buttons; now it says so, and "Erneut versuchen" starts the player anew.
+     */
+    private fun ytPlayerGone(controller: MediaController?) {
+        if (_binding == null || !isAdded || !::videoId.isInitialized) return
+        if (controller != null && (ytReleased || !::playerController.isInitialized || controller !== playerController)) return
+        handler.removeCallbacks(ytSegmentCheck)
+        if (PictureInPictureCompat.isInPictureInPictureMode(requireActivity())) {
+            activity?.finish()
+            return
+        }
+        if (::playerController.isInitialized) updatePlayPauseButton()
+        com.github.libretube.ui.yt.player.YtStreamErrorModule.playerGone(this, videoId)
+    }
+
+    /** YT: starts a new player for [videoId] after the old one ended, where that one was, with its queue. */
+    private fun ytRestartPlayer(videoId: String) {
+        val positionMs = if (::playerController.isInitialized && videoId == this.videoId) playerController.currentPosition else 0L
+        val queueKept = !PlayingQueue.isEmpty() || com.github.libretube.util.YtQueueStore.putBackForRestore()
+        this.videoId = videoId
+        attachToPlayerService(
+            PlayerData(videoId, keepQueue = queueKept, isOffline = isOffline, timestamp = positionMs / 1000),
+            startNewSession = true
+        )
+    }
+
     private fun attachToPlayerService(playerData: PlayerData, startNewSession: Boolean) {
         val (serviceClass, args) = if (isOffline) {
             val isNoInternet = activity is NoInternetActivity
@@ -621,16 +651,17 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
             requireContext(),
             serviceClass,
             if (startNewSession) args else Bundle.EMPTY,
+            onGone = ::ytPlayerGone,
         ) {
             if (_binding == null) {
-                playerController.sendCustomCommand(
-                    AbstractPlayerService.stopServiceCommand,
-                    Bundle.EMPTY
-                )
-                playerController.release()
+                // YT: the page was closed before the connection stood: this controller is the
+                // one to use, the field may not be set yet
+                it.sendCustomCommand(AbstractPlayerService.stopServiceCommand, Bundle.EMPTY)
+                it.release()
                 return@startMediaService
             }
 
+            ytReleased = false
             playerController = it
             playerController.addListener(playerListener)
             connectToPlayerView(playerController)
@@ -959,7 +990,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
 
         binding.player.detachPlayer()
 
-        playerController.release()
+        ytReleaseController()
         killPlayerFragment()
 
         NavigationHelper.openAudioPlayerFragment(requireContext(), offlinePlayer = isOffline)
@@ -1092,7 +1123,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
 
         // pause player if screen off or app is put the background, except when
         // the user is intentionally entering PiP mode via the dedicated button
-        if (PlayerHelper.pausePlayerOnScreenOffEnabled && !isInteractive && !isEnteringPiPMode) {
+        if (PlayerHelper.pausePlayerOnScreenOffEnabled && !isInteractive && !isEnteringPiPMode && ::playerController.isInitialized) {
             playerController.pause()
         }
 
@@ -1182,8 +1213,12 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
 
         if (::playerController.isInitialized && playerController.isConnected) {
             playerController.removeListener(playerListener)
-            // YT: a player closed softly stays paused in its service for a minute (YtSoftClose)
-            if (!ytSoftClosed) {
+            // YT: a player closed softly stays paused in its service for a minute (YtSoftClose);
+            // when only the activity is built anew (language, font size, a new look) the video
+            // goes on, and the new page attaches to it as after a rotation
+            val rebuilt = baseActivity.isChangingConfigurations
+            if (rebuilt) runCatching { _binding?.player?.detachPlayer() }
+            if (!ytSoftClosed && !rebuilt) {
                 playerController.pause()
 
                 playerController.sendCustomCommand(
@@ -1191,7 +1226,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
                     Bundle.EMPTY
                 )
             }
-            playerController.release()
+            ytReleaseController()
         }
 
         // disable the auto PiP mode for SDK >= 32
@@ -1253,7 +1288,8 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
     private fun checkForSegments() {
         if (!playerController.isPlaying || !PlayerHelper.sponsorBlockEnabled) return
 
-        handler.postDelayed(this::checkForSegments, 100)
+        handler.removeCallbacks(ytSegmentCheck)
+        handler.postDelayed(ytSegmentCheck, 100)
         if (viewModel.segments.value.isNullOrEmpty()) return
 
         val segmentData = playerController.getCurrentSegment(
@@ -1326,6 +1362,8 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
      * video, i.e. either both are online or both are offline.
      */
     override fun playVideo(videoId: String) {
+        // YT: no connected player (its service ended): a new one starts
+        if (!::playerController.isInitialized || !playerController.isConnected) return ytRestartPlayer(videoId)
         playerController.sendCustomCommand(
             AbstractPlayerService.runPlayerActionCommand,
             bundleOf(PlayerCommand.PLAY_VIDEO_BY_ID.name to videoId)
@@ -1746,7 +1784,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
             // detach player view from player to stop surface rendering
             binding.player.detachPlayer()
 
-            if (::playerController.isInitialized) playerController.release()
+            if (::playerController.isInitialized) ytReleaseController()
 
             activity?.recreate()
         }

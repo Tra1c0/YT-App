@@ -1,5 +1,6 @@
 package com.github.libretube.util
 
+import com.github.libretube.player.parser.SabrException
 import com.github.libretube.util.YtStreamError.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +17,7 @@ import org.schabi.newpipe.extractor.exceptions.PrivateContentException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
 import org.schabi.newpipe.extractor.exceptions.YoutubeMusicPremiumContentException
+import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
@@ -113,5 +115,22 @@ class YtStreamErrorTest {
         assertEquals(listOf(5, 3), YtStreamError.upcomingCopies(ids, 1, "x"))
         assertEquals(listOf(5, 3, 1), YtStreamError.upcomingCopies(ids, -1, "x"))
         assertEquals(emptyList<Int>(), YtStreamError.upcomingCopies(ids, 5, "x"))
+    }
+
+    @Test
+    fun `a playback error tells a lost connection from everything else`() {
+        assertEquals(Kind.NETWORK, YtStreamError.ofPlayback(IOException("segment 7", UnknownHostException("no address"))))
+        assertEquals(Kind.NETWORK, YtStreamError.ofPlayback(RuntimeException("Source error", SocketTimeoutException())))
+        // an answer the player cannot use is not the user's connection
+        assertEquals(Kind.OTHER, YtStreamError.ofPlayback(RuntimeException("Source error", SabrException("HTTP 403", staleStreams = true))))
+        assertEquals(Kind.OTHER, YtStreamError.ofPlayback(IOException("segment 7", IllegalStateException("part cut off"))))
+        assertEquals(Kind.OTHER, YtStreamError.ofPlayback(RuntimeException("decoder")))
+    }
+
+    @Test
+    fun `the detail names the cause, not the wrapper`() {
+        val error = RuntimeException("Source error", IOException("segment 7", SabrException("HTTP 403")))
+        assertEquals("SabrException: HTTP 403", YtStreamError.rootText(error))
+        assertEquals("IllegalStateException", YtStreamError.rootText(IllegalStateException()))
     }
 }

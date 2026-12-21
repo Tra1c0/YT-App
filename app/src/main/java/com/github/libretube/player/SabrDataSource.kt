@@ -11,6 +11,7 @@ import androidx.media3.datasource.DataSpec
 import com.github.libretube.player.parser.CompositeBuffer
 import com.github.libretube.player.parser.PlaybackRequest
 import com.github.libretube.player.parser.SabrClient
+import com.github.libretube.player.parser.SabrException
 import java.io.IOException
 
 @UnstableApi
@@ -31,13 +32,14 @@ class SabrDataSource(
         transferInitializing(dataSpec)
         transferStarted(dataSpec)
         val segment = try {
-            sabrClient.getNextSegment(playbackRequest!!)!!
+            sabrClient.getNextSegment(playbackRequest!!)
+                ?: throw SabrException("no media for segment ${playbackRequest.segment}")
         } catch (e: Exception) {
-            Log.e(
-                SabrClient::class.java.name,
-                "open: failed to get segment ${playbackRequest!!.segment} for ${playbackRequest.format.itag}: $e"
-            )
-            throw IOException()
+            val what = "segment ${playbackRequest?.segment} of format ${playbackRequest?.format?.itag}"
+            Log.e(TAG, "failed to get $what", e)
+            // YT: the cause goes along, so the player's error says what really went wrong and
+            // whether new streams are needed (YtPlayRecovery)
+            throw IOException(what, e)
         }
 
         data = CompositeBuffer(segment.data)
@@ -78,5 +80,9 @@ class SabrDataSource(
         // e.g. for format metadata
         bytesTransferred(bytesToRead)
         return bytesToRead
+    }
+
+    private companion object {
+        const val TAG = "SabrDataSource"
     }
 }

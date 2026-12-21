@@ -94,15 +94,16 @@ open class OnlinePlayerService : AbstractPlayerService() {
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_ENDED -> {
-                    if (!isTransitioning) playNextVideo(relatedStreams = streams?.relatedStreams)
+                    if (isRealEnd()) playNextVideo(relatedStreams = streams?.relatedStreams)
                 }
 
                 Player.STATE_IDLE -> {
-                    // YT: a fatal error also ends in IDLE; a live stream gets another try
-                    // instead of the end of the service
-                    // and a video one that the player gets over by preparing again (YtPlayRecovery)
-                    val error = exoPlayer?.playerError
-                    if (error != null && tryRecover(error)) return
+                    // YT: an error also ends in IDLE: the service recovers or shows it on the
+                    // page (handlePlaybackError); only a player stopped on purpose ends it
+                    exoPlayer?.playerError?.let {
+                        handlePlaybackError(it)
+                        return
+                    }
                     onDestroy()
                 }
 
@@ -267,6 +268,7 @@ open class OnlinePlayerService : AbstractPlayerService() {
         // to a window that has moved on since (and a position outside the live window fails
         // with ERROR_CODE_BEHIND_LIVE_WINDOW)
         if (streams?.isLive == true) {
+            ytResume.take(videoId)
             exoPlayer?.apply {
                 playWhenReady = PlayerHelper.playAutomatically || isAudioOnlyPlayer
                 prepare()
@@ -276,8 +278,12 @@ open class OnlinePlayerService : AbstractPlayerService() {
 
         applyChannelSpeed()
 
+        // YT: loaded anew after a playback error: on where it failed, playing or paused as before
+        val resume = ytResume.take(videoId)
         // seek to the previous position if available
-        if (seekToPositionMs != 0L) {
+        if (resume != null) {
+            exoPlayer?.seekTo(resume.positionMs)
+        } else if (seekToPositionMs != 0L) {
             exoPlayer?.seekTo(seekToPositionMs)
         } else if (com.github.libretube.util.YtMusicRules.restoreSavedPosition(
                 watchPositionsEnabled,
@@ -297,7 +303,7 @@ open class OnlinePlayerService : AbstractPlayerService() {
 
         exoPlayer?.apply {
             // automatically start playback when using the audio player
-            playWhenReady = PlayerHelper.playAutomatically || isAudioOnlyPlayer
+            playWhenReady = resume?.play ?: (PlayerHelper.playAutomatically || isAudioOnlyPlayer)
             prepare()
         }
     }

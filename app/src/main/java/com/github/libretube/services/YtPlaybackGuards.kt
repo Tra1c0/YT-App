@@ -110,3 +110,32 @@ object YtLiveRecovery {
     // the IO error codes of PlaybackException (2000 to 2999)
     private val IO_ERRORS = 2000..2999
 }
+
+/**
+ * YT: whether STATE_ENDED means that the video played to its end.
+ *
+ * Why: emptying the player for the next video (clearMediaItems in navigateVideo) reports
+ * STATE_ENDED at once. Taken for a real end, it started a second video (autoplay) over the one
+ * just picked, and both loads raced for the player.
+ */
+object YtPlayerEndRules {
+    fun isRealEnd(timelineEmpty: Boolean, transitioning: Boolean): Boolean = !timelineEmpty && !transitioning
+}
+
+/**
+ * YT: where a video that failed goes on once its streams are loaded again (the service's own
+ * reload or "Erneut versuchen" on the page). The saved watch position alone is not enough: it can
+ * be switched off, and music starts at 0:00. Main thread only.
+ */
+class YtResumePoint {
+    data class At(val videoId: String, val positionMs: Long, val play: Boolean)
+
+    private var at: At? = null
+
+    fun remember(videoId: String, positionMs: Long, play: Boolean) {
+        at = At(videoId, positionMs, play)
+    }
+
+    /** The point for [videoId], once; the start of any other video drops it. */
+    fun take(videoId: String): At? = at.also { at = null }?.takeIf { it.videoId == videoId }
+}

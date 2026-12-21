@@ -26,6 +26,9 @@ object YtStreamFailure {
     const val KEY_KIND = "yt_stream_error"
     const val KEY_DETAIL = "yt_stream_error_detail"
 
+    /** Set for a video that had loaded and failed while playing: its page stays as it is. */
+    const val KEY_WHILE_PLAYING = "yt_stream_error_playing"
+
     /** Player pages in sight (started); counted by YtStreamErrorModule. */
     private var pagesShowing = 0
 
@@ -56,6 +59,7 @@ object YtStreamFailure {
         Kind.TERMINATED -> R.string.yt_stream_error_terminated_title
         Kind.UNAVAILABLE -> R.string.yt_stream_error_unavailable_title
         Kind.NETWORK -> R.string.yt_stream_error_network_title
+        Kind.PLAYER_GONE -> R.string.yt_stream_error_gone_title
         Kind.OTHER -> R.string.yt_stream_error_other_title
     }
 
@@ -71,6 +75,7 @@ object YtStreamFailure {
         Kind.TERMINATED -> R.string.yt_stream_error_terminated_body
         Kind.UNAVAILABLE -> R.string.yt_stream_error_unavailable_body
         Kind.NETWORK -> R.string.yt_stream_error_network_body
+        Kind.PLAYER_GONE -> R.string.yt_stream_error_gone_body
         Kind.OTHER -> R.string.yt_stream_error_other_body
     }
 
@@ -121,6 +126,16 @@ object YtStreamFailure {
         if (gone == nextId) return
         val at = PlayingQueue.getStreams().indexOfFirst { it.url?.toID() == gone }
         if (at >= 0) PlayingQueue.remove(at)
+    }
+
+    /**
+     * The extras for a playback that failed for good after its streams had loaded: the kind,
+     * and the player's error name with the root cause as the detail line.
+     */
+    fun playbackFailed(error: Throwable, errorName: String): Bundle = Bundle().apply {
+        putString(KEY_KIND, YtStreamError.ofPlayback(error).name)
+        putString(KEY_DETAIL, "${YtStreamError.rootText(error)} ($errorName)".take(300))
+        putBoolean(KEY_WHILE_PLAYING, true)
     }
 
     /**

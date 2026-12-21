@@ -72,11 +72,20 @@ object BackgroundHelper {
         }
     }
 
+    /**
+     * Connects to [serviceClass] (starting it if needed) and hands over the controller.
+     *
+     * YT: [onGone]: the connection ended, or never came about (then without a controller). Also
+     * called after the caller's own release of the controller, so the caller has to tell the two
+     * apart.
+     */
     @OptIn(UnstableApi::class)
     fun startMediaService(
         context: Context,
         serviceClass: Class<*>,
         arguments: Bundle = Bundle.EMPTY,
+        onGone: (MediaController?) -> Unit = {},
+        attempt: Int = 0,
         onController: (MediaController) -> Unit = {}
     ) {
         val context = context.applicationContext
@@ -84,7 +93,11 @@ object BackgroundHelper {
             SessionToken(context, ComponentName(context, serviceClass))
 
         val controllerFuture =
-            MediaController.Builder(context, sessionToken).buildAsync()
+            MediaController.Builder(context, sessionToken)
+                .setListener(object : MediaController.Listener {
+                    override fun onDisconnected(controller: MediaController) = onGone(controller)
+                })
+                .buildAsync()
         Futures.addCallback(controllerFuture, object : FutureCallback<MediaController> {
             override fun onSuccess(result: MediaController?) {
                 val controller = controllerFuture.get()
@@ -102,8 +115,11 @@ object BackgroundHelper {
             // see also: https://github.com/androidx/media/issues/1096
             override fun onFailure(t: Throwable) {
                 Log.e(TAG(), t.toString())
-                handler.postDelayed(200) {
-                    startMediaService(context, serviceClass, arguments, onController)
+                // YT: not for ever: a service that never lets anyone connect cost a new try
+                // (and a new service start) every 200 ms until the app was closed
+                val delayMs = YtConnectRules.retryDelayMs(attempt) ?: return onGone(null)
+                handler.postDelayed(delayMs) {
+                    startMediaService(context, serviceClass, arguments, onGone, attempt + 1, onController)
                 }
             }
         }, MoreExecutors.directExecutor())
@@ -129,7 +145,7 @@ object BackgroundHelper {
         arguments: Bundle = Bundle.EMPTY,
         onController: (MediaController) -> Unit = {}
     ) {
-        startMediaService(context, getCurrentPlayerServiceClass(), arguments, onController)
+        startMediaService(context, getCurrentPlayerServiceClass(), arguments, onController = onController)
     }
 
 

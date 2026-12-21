@@ -44,6 +44,7 @@ import com.github.libretube.extensions.toastFromMainThread
 import com.github.libretube.extensions.updateParameters
 import com.github.libretube.helpers.PlayerHelper
 import com.github.libretube.helpers.PlayerHelper.getCurrentSegment
+import com.github.libretube.player.parser.SabrException
 import com.github.libretube.ui.activities.MainActivity
 import com.github.libretube.ui.yt.YtTestHooks
 import com.github.libretube.util.DefaultTrackSelectorWithAudioQualitySupport
@@ -51,6 +52,7 @@ import com.github.libretube.util.NowPlayingNotification
 import com.github.libretube.util.PlayingQueue
 import com.github.libretube.util.PlayingQueueMode
 import com.github.libretube.util.YtQueueStore
+import com.github.libretube.util.YtStreamError
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +72,7 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
     /** Whether [videoId] holds a video yet. */
     protected fun isVideoIdSet() = ::videoId.isInitialized
 
+    @Volatile
     var isTransitioning = false
         private set
 
@@ -79,6 +82,7 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
     private var sponsorBlockAutoSkip = true
     protected val sponsorBlockConfig = PlayerHelper.getSponsorBlockCategories()
     private var sponsorBlockSegments = listOf<Segment>()
+    private val segmentCheck = Runnable { checkForSegments() }
 
     /**
      * Whether the service should automatically play the next video after the current video finished.
@@ -108,9 +112,6 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
             } else {
                 // YT: playing again, so the service is in the foreground: the "tap to resume" note is stale
                 YtResumeNotification.cancel(this@AbstractPlayerService)
-                // YT: it plays again, so a later error gets its attempts anew
-                playAttempts = 0
-                recoveringFrom = null
             }
         }
 
@@ -121,13 +122,7 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            // YT: no toast for an error the service recovers from by itself (a live stream that
-            // fell behind its window); the others name their error code, since media3's text
-            // alone ("Source error") does not tell what went wrong
-            if (tryRecover(error)) return
-            toastFromMainThread(
-                getString(R.string.yt_play_error, error.localizedMessage.orEmpty(), error.errorCodeName)
-            )
+            handlePlaybackError(error)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -188,38 +183,79 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
         return super.onCustomCommand(session, controller, customCommand, args)
     }
 
-    // YT: attempts to get over a playback error in a row (see YtPlayRecovery), and the error
-    // being recovered from: onPlayerError and STATE_IDLE both report it, only one attempt counts
+    // YT: attempts to get over a playback error at the same place (see YtPlayRecovery)
     private var playAttempts = 0
-    private var recoveringFrom: PlaybackException? = null
+    private var lastFailedAtMs: Long? = null
 
-    /** YT: true if the service handles [error] by itself (then no toast and no end of the service). */
-    protected fun tryRecover(error: PlaybackException): Boolean {
-        if (error === recoveringFrom) return true
-        if (!recover(error)) return false
-        recoveringFrom = error
-        return true
+    // YT: onPlayerError and STATE_IDLE both report an error; it is dealt with once
+    private var handledError: PlaybackException? = null
+
+    // YT: where a failed video goes on once it is loaded again
+    protected val ytResume = YtResumePoint()
+
+    /** YT: the service recovers from [error] by itself, or gives up and tells the page. */
+    protected fun handlePlaybackError(error: PlaybackException) {
+        if (error === handledError) return
+        handledError = error
+        if (!recover(error)) giveUp(error)
     }
 
     /** YT: starts the recovery from [error]; false if there is none. Live streams add their own. */
     protected open fun recover(error: PlaybackException): Boolean = recoverPlayback(error)
 
-    /** YT: prepares the player again at the same position after an error it can get over. */
+    /** YT: plays on at the same position after an error the player or a new load can get over. */
     protected fun recoverPlayback(error: PlaybackException): Boolean {
         val player = exoPlayer ?: return false
-        if (YtPlayRecovery.decide(error.errorCode, playAttempts) != YtPlayRecovery.Action.PREPARE_AGAIN) return false
-        val delay = YtPlayRecovery.delayMs(playAttempts)
+        val position = player.currentPosition
+        playAttempts = YtPlayRecovery.attemptsAt(playAttempts, lastFailedAtMs, position)
+        lastFailedAtMs = position
+        val action = YtPlayRecovery.decide(
+            error.errorCode, playAttempts, online = !isOfflinePlayer, staleStreams = SabrException.needsNewStreams(error)
+        )
+        if (action == YtPlayRecovery.Action.GIVE_UP) return false
+        val delay = YtPlayRecovery.delayMs(error.errorCode, playAttempts)
         playAttempts++
-        Log.w(TAG(), "playback failed (${error.errorCodeName}), prepare again, attempt $playAttempts", error)
+        Log.w(
+            TAG(),
+            "playback failed (${error.errorCodeName}, ${YtStreamError.rootText(error)}), $action, attempt $playAttempts",
+            error
+        )
         val id = if (isVideoIdSet()) videoId else null
         handler.postDelayed({
             // another video or another player meanwhile, or it got going by itself
             if (exoPlayer !== player || (isVideoIdSet() && videoId != id)) return@postDelayed
             if (player.playbackState != Player.STATE_IDLE || player.playerError == null) return@postDelayed
-            // ExoPlayer keeps the position of the failure; prepare() resumes there
-            player.prepare()
+            if (action == YtPlayRecovery.Action.RELOAD && id != null) {
+                ytResume.remember(id, player.currentPosition, player.playWhenReady)
+                navigateVideo(id)
+            } else {
+                // ExoPlayer keeps the position of the failure; prepare() resumes there
+                player.prepare()
+            }
         }, delay)
         return true
+    }
+
+    /**
+     * YT: the service cannot get over [error]. It stays, with the player at the place of the
+     * failure: the page shows the reason and "Erneut versuchen" (YtStreamErrorModule), which
+     * loads the video anew and goes on there; play prepares the same streams again. Without a
+     * page in sight a toast names the error code, since media3's text alone ("Source error")
+     * does not tell what went wrong.
+     */
+    private fun giveUp(error: PlaybackException) {
+        Log.e(TAG(), "playback failed for good (${error.errorCodeName}, ${YtStreamError.rootText(error)})", error)
+        playAttempts = 0
+        lastFailedAtMs = null
+        if (isVideoIdSet()) {
+            ytResume.remember(videoId, exoPlayer?.currentPosition ?: 0L, play = true)
+            val extras = YtStreamFailure.playbackFailed(error, error.errorCodeName)
+            extras.putString(IntentData.videoId, videoId)
+            updatePlaylistMetadata { setExtras(extras) }
+        }
+        if (!isVideoIdSet() || !YtStreamFailure.pageShowing) toastFromMainThread(
+            getString(R.string.yt_play_error, error.localizedMessage.orEmpty(), error.errorCodeName)
+        )
     }
 
     /**
@@ -384,6 +420,12 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
         navigateVideo(nextVideo)
     }
 
+    /** YT: whether STATE_ENDED is the end of a video (see [YtPlayerEndRules]). */
+    protected fun isRealEnd() = YtPlayerEndRules.isRealEnd(
+        timelineEmpty = exoPlayer?.currentTimeline?.isEmpty != false,
+        transitioning = isTransitioning,
+    )
+
     /**
      * Clear the currently playing video and start playing the new provided [videoId]
      *
@@ -403,6 +445,13 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
         val holdSeq = foregroundHold.begin()
         scheduleHoldRelease(YtForegroundHold.MAX_MS)
         YtTestHooks.log("YtQueue") { "foreground hold for $videoId" }
+        // YT: another video gets its own attempts (a reload of the same one keeps them)
+        if (!isVideoIdSet() || this.videoId != videoId) {
+            playAttempts = 0
+            lastFailedAtMs = null
+        }
+        // YT: before the player is emptied: that reports STATE_ENDED at once, which is no end
+        isTransitioning = true
         exoPlayer?.clearMediaItems()
 
         this.videoId = videoId
@@ -440,7 +489,9 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
      * 100ms using [handler], so it's not needed to schedule it manually.
      */
     private fun checkForSegments() {
-        handler.postDelayed(this::checkForSegments, 100)
+        // YT: one loop at a time: every new video used to add another one for good
+        handler.removeCallbacks(segmentCheck)
+        handler.postDelayed(segmentCheck, 100)
 
         val (currentSegment, sbSkipOption) = exoPlayer?.getCurrentSegment(
             sponsorBlockSegments,

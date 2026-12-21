@@ -305,6 +305,8 @@
     <string name="yt_stream_error_unavailable_body">YouTube stellt dieses Video gerade nicht bereit.</string>
     <string name="yt_stream_error_network_title">Keine Verbindung</string>
     <string name="yt_stream_error_network_body">Das Video konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="yt_stream_error_gone_title">Wiedergabe wurde beendet</string>
+    <string name="yt_stream_error_gone_body">Der Player läuft nicht mehr. „Erneut versuchen“ startet das Video an derselben Stelle.</string>
     <string name="yt_stream_error_other_title">Video konnte nicht geladen werden</string>
     <string name="yt_stream_error_other_body">Beim Laden ist ein Fehler aufgetreten.</string>
     <string name="yt_stream_error_retry">Erneut versuchen</string>

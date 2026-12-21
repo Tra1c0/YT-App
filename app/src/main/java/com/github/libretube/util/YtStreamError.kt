@@ -1,5 +1,9 @@
 package com.github.libretube.util
 
+import androidx.media3.common.ParserException
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
+import com.github.libretube.player.parser.SabrException
 import org.schabi.newpipe.extractor.exceptions.AccountTerminatedException
 import org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
@@ -20,6 +24,7 @@ import java.io.IOException
  * `Got error LOGIN_REQUIRED: "Please sign in"` (or "YouTube probably temporarily blocked
  * anonymous watch access …"). No Android here, so the rules are unit-tested.
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 object YtStreamError {
     enum class Kind {
         AGE_RESTRICTED,
@@ -34,6 +39,9 @@ object YtStreamError {
         TERMINATED,
         UNAVAILABLE,
         NETWORK,
+
+        /** The player service ended under the open page (stopped by the system or from outside). */
+        PLAYER_GONE,
         OTHER,
     }
 
@@ -68,6 +76,26 @@ object YtStreamError {
         else -> null
     }
 
+    /**
+     * The kind of a playback error, i.e. one after the streams had loaded: [Kind.NETWORK] only
+     * if the root cause is the connection. The wrappers do not tell: ExoPlayer and the SABR
+     * source put every load error into an IOException.
+     */
+    fun ofPlayback(error: Throwable): Kind = when (root(error)) {
+        is SabrException, is HttpDataSource.InvalidResponseCodeException, is ParserException -> Kind.OTHER
+        is IOException -> Kind.NETWORK
+        else -> Kind.OTHER
+    }
+
+    /** The root cause of [error] in a few words, for the detail line and the log. */
+    fun rootText(error: Throwable): String {
+        val root = root(error)
+        return listOfNotNull(root::class.java.simpleName, root.message?.takeIf { it.isNotBlank() }).joinToString(": ")
+    }
+
+    private fun root(error: Throwable): Throwable =
+        generateSequence(error) { it.cause }.take(MAX_DEPTH).last()
+
     /** The reasons as their messages name them, also when another exception carries the text. */
     internal fun byMessage(message: String?): Kind? {
         val m = message?.lowercase() ?: return null
@@ -90,7 +118,7 @@ object YtStreamError {
      * sign in" too), so it is not one of them.
      */
     fun retryMayHelp(kind: Kind): Boolean = when (kind) {
-        Kind.BOT_CHECK, Kind.NETWORK, Kind.OTHER, Kind.UNAVAILABLE -> true
+        Kind.BOT_CHECK, Kind.NETWORK, Kind.PLAYER_GONE, Kind.OTHER, Kind.UNAVAILABLE -> true
         else -> false
     }
 

@@ -76,8 +76,8 @@ import com.github.libretube.util.YtStreamError.Kind
 import com.google.android.material.color.MaterialColors
 
 /**
- * YT: the player page when a video's streams could not be loaded (YtStreamFailure tells it
- * through the playlist metadata). Instead of the endless spinner over the picture and an empty
+ * YT: the player page when a video's streams could not be loaded, or when it failed for good
+ * while playing (YtStreamFailure tells it through the playlist metadata). Instead of the endless spinner over the picture and an empty
  * page below, the page shows why (per [Kind]) with "Erneut versuchen", "In YouTube öffnen" and,
  * if the queue has one, "Nächstes Video"; the list of next videos of the video before stays.
  * The mini player shows the short reason as its title. Every design and the classic page get
@@ -87,7 +87,14 @@ import com.google.android.material.color.MaterialColors
  * Version abspielen" (or "… Skript lesen" when only text is kept).
  */
 object YtStreamErrorModule : YtPlayerModule {
-    private class Failure(val videoId: String, val kind: Kind, val detail: String, val next: String?)
+    private class Failure(
+        val videoId: String,
+        val kind: Kind,
+        val detail: String,
+        val next: String?,
+        /** The video had loaded: its title and details stay on the page, under the card. */
+        val whilePlaying: Boolean,
+    )
 
     private class Page(val host: YtPlayerHost) : LifecycleEventObserver {
         var started = false
@@ -100,6 +107,11 @@ object YtStreamErrorModule : YtPlayerModule {
 
         val listener = object : Player.Listener {
             override fun onPlaylistMetadataChanged(mediaMetadata: MediaMetadata) = read(this@Page, mediaMetadata.extras)
+
+            // play pressed instead of "Erneut versuchen", and the same streams go on
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) hide(this@Page)
+            }
         }
 
         override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
@@ -171,7 +183,22 @@ object YtStreamErrorModule : YtPlayerModule {
             hide(page)
             return
         }
-        show(page, Failure(id, kind, extras.getString(YtStreamFailure.KEY_DETAIL).orEmpty(), YtStreamError.nextAfter(id, PlayingQueue.getNext())))
+        show(
+            page,
+            Failure(
+                id,
+                kind,
+                extras.getString(YtStreamFailure.KEY_DETAIL).orEmpty(),
+                YtStreamError.nextAfter(id, PlayingQueue.getNext()),
+                whilePlaying = extras.getBoolean(YtStreamFailure.KEY_WHILE_PLAYING),
+            )
+        )
+    }
+
+    /** The player service of [host]'s page is gone (PlayerFragment); the page offers to start it again. */
+    fun playerGone(host: YtPlayerHost, videoId: String) {
+        val page = page?.takeIf { it.host === host } ?: return
+        show(page, Failure(videoId, Kind.PLAYER_GONE, "", YtStreamError.nextAfter(videoId, PlayingQueue.getNext()), whilePlaying = true))
     }
 
     private fun hide(page: Page) {
@@ -187,13 +214,24 @@ object YtStreamErrorModule : YtPlayerModule {
         YtTestHooks.log("YtStreamError") { "video=${failure.videoId} kind=${failure.kind}" }
         // no spinner over the picture for a load that has ended
         binding.player.backgroundBinding.videoTransitionProgress.isVisible = false
-        // the next videos of the video before stay to pick from
-        if ((binding.relatedRecView.adapter?.itemCount ?: 0) > 0) binding.relatedRecView.isInvisible = false
-        // the docked mini player reads its title and channel from these views
-        binding.titleTextView.text = context.getString(YtStreamFailure.titleRes(failure.kind))
-        binding.playerChannelName.text = ""
-        // a design's page would keep showing the video before
-        page.host.clearVideoDetails()
+        if (failure.whilePlaying) {
+            // the card is on the page: a fullscreen, docked or floating picture would hide it
+            when {
+                page.host.fragment().activity?.isInPictureInPictureMode == true ->
+                    context.toastFromMainThread(YtStreamFailure.titleRes(failure.kind))
+                binding.player.isFullscreen() -> page.host.toggleFullscreen()
+                binding.playerMotionLayout.progress > 0.5f ->
+                    context.toastFromMainThread(YtStreamFailure.titleRes(failure.kind))
+            }
+        } else {
+            // the next videos of the video before stay to pick from
+            if ((binding.relatedRecView.adapter?.itemCount ?: 0) > 0) binding.relatedRecView.isInvisible = false
+            // the docked mini player reads its title and channel from these views
+            binding.titleTextView.text = context.getString(YtStreamFailure.titleRes(failure.kind))
+            binding.playerChannelName.text = ""
+            // a design's page would keep showing the video before
+            page.host.clearVideoDetails()
+        }
         val view = page.view ?: create(page, binding.linLayout).also { page.view = it }
         view.isVisible = true
         if (page.failure?.videoId != failure.videoId) page.kept = null

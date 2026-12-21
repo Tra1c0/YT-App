@@ -58,7 +58,8 @@ open class OfflinePlayerService : AbstractPlayerService() {
 
     private val playerListener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_ENDED) {
+            // YT: not when the player is only emptied for the next video
+            if (playbackState == Player.STATE_ENDED && isRealEnd()) {
                 playNextVideo()
             }
 
