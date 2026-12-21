@@ -59,6 +59,12 @@ class DescriptionLayout(
         binding.playerSponsorBadge.text = SponsorBlockLabelHelper.categoryLabel(category)?.let { context.getString(it) }
     }
 
+    /** YT: they come from their own server, after the video (see YtDislikes); -1: none known. */
+    fun setDislikes(dislikes: Long) {
+        binding.textDislike.isVisible = dislikes >= 0
+        binding.textDislike.text = dislikes.formatShort()
+    }
+
     @SuppressLint("SetTextI18n")
     fun setStreams(streams: Streams) {
         this.streams = streams
@@ -69,8 +75,7 @@ class DescriptionLayout(
             playerViewsInfo.text = context.getString(R.string.normal_views, views, TextUtils.SEPARATOR + date)
 
             textLike.text = streams.likes.formatShort()
-            textDislike.isVisible = streams.dislikes >= 0
-            textDislike.text = streams.dislikes.formatShort()
+            setDislikes(streams.dislikes)
 
             playerTitle.text = streams.title
             playerDescription.text = streams.description

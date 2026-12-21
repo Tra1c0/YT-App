@@ -14,10 +14,11 @@ import com.github.libretube.player.parser.SabrClient
 import com.github.libretube.player.parser.SabrException
 import java.io.IOException
 
+/** YT: no network source: it reads from memory, and the transport measures (see BandwidthSabrMeter). */
 @UnstableApi
 class SabrDataSource(
     private val sabrClient: SabrClient,
-) : BaseDataSource(true) {
+) : BaseDataSource(false) {
     private var data: CompositeBuffer? = null
 
     class Factory(

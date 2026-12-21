@@ -279,28 +279,21 @@ class NewPipeMediaServiceRepository : MediaServiceRepository {
     }
 
     override suspend fun getStreams(videoId: String): Streams = withContext(Dispatchers.IO) {
-        val respAsync = async {
-            StreamInfo.getInfo("$YOUTUBE_FRONTEND_URL/watch?v=$videoId")
-        }
-        val dislikesAsync = async {
-            if (PlayerHelper.localRYD) runCatching {
-                RetrofitInstance.externalApi.getVotes(videoId).dislikes
-            }.getOrElse { -1 } else -1
-        }
-        val (resp, dislikes) = Pair(respAsync.await(), dislikesAsync.await())
+        val resp = StreamInfo.getInfo("$YOUTUBE_FRONTEND_URL/watch?v=$videoId")
 
         Streams(
             title = resp.name,
             description = resp.description.content,
             uploader = resp.uploaderName,
-            uploaderAvatar = resp.uploaderAvatars.maxBy { it.height }.url,
+            uploaderAvatar = resp.uploaderAvatars.maxByOrNull { it.height }?.url,
             uploaderUrl = resp.uploaderUrl.toID(),
             uploaderVerified = resp.isUploaderVerified,
             uploaderSubscriberCount = resp.uploaderSubscriberCount,
             category = resp.category,
             views = resp.viewCount,
             likes = resp.likeCount,
-            dislikes = dislikes,
+            // YT: from another server, which must not hold up the video: see YtDislikes
+            dislikes = -1,
             license = resp.licence,
             hls = resp.hlsUrl,
             dash = resp.dashMpdUrl,
@@ -317,7 +310,7 @@ class NewPipeMediaServiceRepository : MediaServiceRepository {
             duration = resp.duration,
             uploadTimestamp = resp.uploadDate.offsetDateTime().toInstant().toKotlinInstant(),
             uploaded = resp.uploadDate.offsetDateTime().toEpochSecond() * 1000,
-            thumbnailUrl = resp.thumbnails.maxBy { it.height }.url,
+            thumbnailUrl = resp.thumbnails.maxByOrNull { it.height }?.url.orEmpty(),
             relatedStreams = resp.relatedItems
                 .filterIsInstance<StreamInfoItem>()
                 .map { item -> item.toStreamItem() },

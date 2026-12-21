@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import com.github.libretube.LibreTubeApp.Companion.DOWNLOAD_CHANNEL_NAME
 import com.github.libretube.R
 import com.github.libretube.api.MediaServiceRepository
+import com.github.libretube.api.YtDislikes
 import com.github.libretube.api.obj.PipedStream
 import com.github.libretube.api.obj.Streams
 import com.github.libretube.constants.IntentData
@@ -56,6 +57,14 @@ import com.github.libretube.repo.DownloadProvider
 import com.github.libretube.repo.RawByteStreamDownloadProvider
 import com.github.libretube.repo.SabrDownloadProvider
 import com.github.libretube.ui.activities.MainActivity
+import java.net.HttpURLConnection
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.io.path.createFile
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.div
+import kotlin.io.path.fileSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -68,14 +77,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.buffer
 import okio.sink
-import java.net.HttpURLConnection
-import java.nio.file.Path
-import java.nio.file.StandardOpenOption
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.io.path.createFile
-import kotlin.io.path.deleteIfExists
-import kotlin.io.path.div
-import kotlin.io.path.fileSize
 
 /**
  * Download service with custom implementation of downloading using [HttpURLConnection].
@@ -222,7 +223,7 @@ class DownloadService : LifecycleService() {
             streams.uploaderUrl,
             streams.views,
             streams.likes,
-            streams.dislikes,
+            YtDislikes.instance.of(videoId),
         )
         Database.downloadDao().insertDownload(download)
 

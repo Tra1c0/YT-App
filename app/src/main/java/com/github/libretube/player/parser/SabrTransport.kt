@@ -1,5 +1,11 @@
 package com.github.libretube.player.parser
 
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.PlaceholderDataSource
+import androidx.media3.datasource.TransferListener
 import com.github.libretube.ui.dialogs.ShareDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -13,6 +19,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.Buffer
+import okio.ForwardingSource
+import okio.Source
+import okio.buffer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -25,7 +35,32 @@ interface SabrTransport {
     suspend fun post(url: String, body: ByteArray, onPart: (UmpParser.Part) -> Unit)
 }
 
-class OkHttpSabrTransport(private val client: OkHttpClient = shared) : SabrTransport {
+/** YT: told what really came over the network, and when. */
+interface SabrMeter {
+    fun started()
+    fun bytes(count: Int)
+    fun ended()
+}
+
+/**
+ * YT: tells ExoPlayer's bandwidth estimate about an answer. The data source cannot do that: it
+ * hands out segments that are in memory already (nearly no time, so far too fast) or waits for an
+ * answer that also carries the other track (far too slow).
+ */
+@OptIn(UnstableApi::class)
+class BandwidthSabrMeter(
+    private val listener: TransferListener,
+    private val spec: DataSpec = DataSpec(Uri.EMPTY),
+) : SabrMeter {
+    override fun started() = listener.onTransferStart(PlaceholderDataSource.INSTANCE, spec, true)
+    override fun bytes(count: Int) = listener.onBytesTransferred(PlaceholderDataSource.INSTANCE, spec, true, count)
+    override fun ended() = listener.onTransferEnd(PlaceholderDataSource.INSTANCE, spec, true)
+}
+
+class OkHttpSabrTransport(
+    private val client: OkHttpClient = shared,
+    private val meter: SabrMeter? = null,
+) : SabrTransport {
     override suspend fun post(url: String, body: ByteArray, onPart: (UmpParser.Part) -> Unit) {
         // ideally we would use HTTP3 here, like the official, however okhttp does not support it
         val request = Request.Builder()
@@ -64,8 +99,18 @@ class OkHttpSabrTransport(private val client: OkHttpClient = shared) : SabrTrans
 
     private fun read(call: Call, onPart: (UmpParser.Part) -> Unit) = call.execute().use { response ->
         if (!response.isSuccessful) throw SabrException.http(response.code)
-        val source = response.body.source()
-        while (true) onPart(UmpParser.readPart(source) ?: break)
+        val source = metered(response.body.source()).buffer()
+        meter?.started()
+        try {
+            while (true) onPart(UmpParser.readPart(source) ?: break)
+        } finally {
+            meter?.ended()
+        }
+    }
+
+    private fun metered(source: Source) = object : ForwardingSource(source) {
+        override fun read(sink: Buffer, byteCount: Long): Long =
+            super.read(sink, byteCount).also { if (it > 0) meter?.bytes(it.toInt()) }
     }
 
     companion object {

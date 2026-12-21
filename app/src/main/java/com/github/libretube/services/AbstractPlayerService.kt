@@ -37,13 +37,13 @@ import com.github.libretube.enums.PlayerCommand
 import com.github.libretube.enums.PlayerEvent
 import com.github.libretube.enums.SbSkipOptions
 import com.github.libretube.extensions.TAG
-import com.github.libretube.helpers.YtSpeedRules
 import com.github.libretube.extensions.parcelableExtra
 import com.github.libretube.extensions.toID
 import com.github.libretube.extensions.toastFromMainThread
 import com.github.libretube.extensions.updateParameters
 import com.github.libretube.helpers.PlayerHelper
 import com.github.libretube.helpers.PlayerHelper.getCurrentSegment
+import com.github.libretube.helpers.YtSpeedRules
 import com.github.libretube.player.parser.SabrException
 import com.github.libretube.ui.activities.MainActivity
 import com.github.libretube.ui.yt.YtTestHooks
@@ -51,11 +51,14 @@ import com.github.libretube.util.DefaultTrackSelectorWithAudioQualitySupport
 import com.github.libretube.util.NowPlayingNotification
 import com.github.libretube.util.PlayingQueue
 import com.github.libretube.util.PlayingQueueMode
+import com.github.libretube.util.YtLatestJob
 import com.github.libretube.util.YtQueueStore
 import com.github.libretube.util.YtStreamError
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -94,6 +97,9 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
     // YT: keeps the service in the foreground from one queue item to the next (see YtForegroundHold)
     private val foregroundHold = YtForegroundHold()
     private val releaseHold = Runnable { releaseForegroundHold(null) }
+
+    // YT: the one load running, on the main thread: a newer start or video ends the one before
+    private val ytStart = YtLatestJob(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 
     // YT: a closed mini player kept paused for a minute (see YtServiceSoftClose)
     val ytSoftClose = YtServiceSoftClose(this) { mediaLibrarySession }
@@ -159,11 +165,13 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
                 PlayingQueue.queueMode =
                     if (isOfflinePlayer) PlayingQueueMode.OFFLINE else PlayingQueueMode.ONLINE
 
-                CoroutineScope(Dispatchers.IO).launch {
-                    onServiceCreated(args)
-                    // YT: saved with the queue, so a restart resumes it in the same mode
-                    YtQueueStore.playerMode(isAudioOnlyPlayer)
-                    withContext(Dispatchers.Main) {
+                ytStart.start {
+                    // YT: the player's listeners and the queue are set up in any case, also if
+                    // another video is picked meanwhile
+                    withContext(NonCancellable) {
+                        onServiceCreated(args)
+                        // YT: saved with the queue, so a restart resumes it in the same mode
+                        YtQueueStore.playerMode(isAudioOnlyPlayer)
                         updateNotification()
                     }
 
@@ -252,11 +260,15 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
             val extras = YtStreamFailure.playbackFailed(error, error.errorCodeName)
             extras.putString(IntentData.videoId, videoId)
             updatePlaylistMetadata { setExtras(extras) }
+            if (exoPlayer?.playWhenReady == true) onGaveUp(videoId, YtStreamError.ofPlayback(error))
         }
         if (!isVideoIdSet() || !YtStreamFailure.pageShowing) toastFromMainThread(
             getString(R.string.yt_play_error, error.localizedMessage.orEmpty(), error.errorCodeName)
         )
     }
+
+    /** YT: [videoId] failed for good while it was meant to play; the error shows. */
+    protected open fun onGaveUp(videoId: String, kind: YtStreamError.Kind) = Unit
 
     /**
      * YT: skips media3's notification updates while the queue moves to its next item, so the
@@ -456,7 +468,7 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
 
         this.videoId = videoId
 
-        CoroutineScope(Dispatchers.IO).launch {
+        ytStart.start {
             try {
                 startPlayback()
             } finally {
@@ -650,6 +662,7 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
      * Load the stream source and start the playback.
      *
      * This function should base its actions on the videoId variable.
+     * YT: runs on the main thread and is cancelled when another video starts or the service ends.
      */
     @CallSuper
     open suspend fun startPlayback() {
@@ -702,6 +715,8 @@ abstract class AbstractPlayerService : MediaLibraryService(), MediaLibrarySessio
     }
 
     override fun onDestroy() {
+        // YT: a load still running must not reach a player that is gone
+        ytStart.cancel()
         // YT: save before anything is torn down (also reached from onTaskRemoved and Stop)
         ytPositions.flush()
         // YT: the queue too, before it is emptied below; it is kept for the next start

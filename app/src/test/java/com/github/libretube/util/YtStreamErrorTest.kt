@@ -31,11 +31,19 @@ class YtStreamErrorTest {
     }
 
     @Test
-    fun `the anonymous access block is a sign-in block`() {
+    fun `the block of anonymous access is a bot check, not a video that is gone`() {
         val e = ContentNotAvailableException(
             "YouTube probably temporarily blocked anonymous watch access with this IP , got error LOGIN_REQUIRED: \"Sign in\""
         )
-        assertEquals(Kind.SIGN_IN_REQUIRED, YtStreamError.classify(e))
+        assertEquals(Kind.BOT_CHECK, YtStreamError.classify(e))
+        assertFalse(YtStreamError.removesFromFeed(YtStreamError.classify(e)))
+    }
+
+    @Test
+    fun `too many requests are a block of this address, not a video that is gone`() {
+        val e = ContentNotAvailableException("Got error UNPLAYABLE: \"This content isn't available, try again later.\"")
+        assertEquals(Kind.BOT_CHECK, YtStreamError.classify(e))
+        assertFalse(YtStreamError.removesFromFeed(YtStreamError.classify(e)))
     }
 
     @Test

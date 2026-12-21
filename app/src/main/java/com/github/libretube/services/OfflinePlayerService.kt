@@ -33,12 +33,11 @@ import com.github.libretube.ui.fragments.DownloadTab
 import com.github.libretube.ui.fragments.DownloadsFragmentPage.Companion.sortDownloadList
 import com.github.libretube.ui.yt.YtTestHooks
 import com.github.libretube.util.PlayingQueue
+import kotlin.io.path.exists
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlin.io.path.exists
 
 /**
  * A service to play downloaded audio in the background
@@ -88,7 +87,7 @@ open class OfflinePlayerService : AbstractPlayerService() {
         if (!playerData.keepQueue) PlayingQueue.clear()
 
         this.videoId = if (playerData.shuffle) {
-            runBlocking(Dispatchers.IO) {
+            withContext(Dispatchers.IO) {
                 if (playerData.downloadTab == DownloadTab.PLAYLIST) {
                     Database.downloadDao()
                         .getDownloadPlaylistById(playerData.playlistId!!).downloadVideos.randomOrNull()
@@ -126,7 +125,7 @@ open class OfflinePlayerService : AbstractPlayerService() {
             // YT: a download deleted since the queue was put together (a queue kept over a
             // restart): its item is skipped instead of the queue stopping there; at most once per
             // item in a row, so a queue of deleted downloads cannot go round under repeat-all
-            if (ytMissingSkips++ < PlayingQueue.size()) withContext(Dispatchers.Main) { playNextVideo() }
+            if (ytMissingSkips++ < PlayingQueue.size()) playNextVideo()
             return
         }
         ytMissingSkips = 0
@@ -134,27 +133,24 @@ open class OfflinePlayerService : AbstractPlayerService() {
 
         PlayingQueue.updateCurrent(downloadWithItems.download.toStreamItem())
 
-        withContext(Dispatchers.Main) {
-            setSponsorBlockSegments(
-                downloadWithItems.downloadSponsorBlockSegments.map { it.toSegment() }
-            )
+        // YT: loaded anew after a playback error: on where it failed; else where it was left.
+        // Known before the player prepares, so it starts there instead of jumping
+        val resume = ytResume.take(videoId)
+        val position = resume?.positionMs ?: if (watchPositionsEnabled) {
+            withContext(Dispatchers.IO) { DatabaseHelper.getWatchPosition(videoId) }
+                ?.takeUnless { DatabaseHelper.isVideoWatched(it, downloadWithItems.download.duration) }
+        } else null
 
-            setMediaItem(downloadWithItems)
+        setSponsorBlockSegments(
+            downloadWithItems.downloadSponsorBlockSegments.map { it.toSegment() }
+        )
 
-            // automatically start playback when using the audio player
-            exoPlayer?.playWhenReady = PlayerHelper.playAutomatically || isAudioOnlyPlayer
-            exoPlayer?.prepare()
+        setMediaItem(downloadWithItems)
+        position?.let { exoPlayer?.seekTo(it) }
 
-            if (watchPositionsEnabled) {
-                DatabaseHelper.getWatchPosition(videoId)?.let {
-                    if (!DatabaseHelper.isVideoWatched(
-                            it,
-                            downloadWithItems.download.duration
-                        )
-                    ) exoPlayer?.seekTo(it)
-                }
-            }
-        }
+        // automatically start playback when using the audio player
+        exoPlayer?.playWhenReady = resume?.play ?: (PlayerHelper.playAutomatically || isAudioOnlyPlayer)
+        exoPlayer?.prepare()
     }
 
     private fun setMediaItem(downloadWithItems: DownloadWithItems) {

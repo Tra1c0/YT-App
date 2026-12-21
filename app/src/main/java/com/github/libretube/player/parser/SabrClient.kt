@@ -40,6 +40,7 @@ import video_streaming.StreamerContextOuterClass.StreamerContext
 import video_streaming.StreamerContextOuterClass.StreamerContext.SabrContext
 import video_streaming.UmpPartId.UMPPartId
 import video_streaming.VideoPlaybackAbrRequestOuterClass.VideoPlaybackAbrRequest
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
 
 class PlaybackRequest(
@@ -57,10 +58,14 @@ class PlaybackRequest(
     val bufferedSegments: List<Long>,
 ) {
     companion object {
+        /**
+         * YT: the format's start (init segment). The answer also brings the first media, so it
+         * names where playback starts: asked for 0:00, that media was loaded for nothing.
+         */
         fun initRequest(
             format: FormatId, playerPosition: Long, playbackSpeed: Float,
         ): PlaybackRequest = PlaybackRequest(
-            format, playerPosition, playbackSpeed, 0, 0, emptyList()
+            format, playerPosition, playbackSpeed, 0, playerPosition, emptyList()
         )
     }
 }
@@ -183,7 +188,7 @@ class SabrClient internal constructor(
         manifest.videoId,
         manifest.serverAbrStreamingUri.toString(),
         ByteString.copyFrom(manifest.videoPlaybackUstreamerConfig),
-        OkHttpSabrTransport(),
+        OkHttpSabrTransport(meter = BandwidthSabrMeter(DefaultBandwidthMeter.getSingletonInstance(LibreTubeApp.instance))),
         WebViewTokens,
         SabrDevice(
             supportsHdr = { DisplayHelper.supportsHdr(LibreTubeApp.instance) },
@@ -257,6 +262,14 @@ class SabrClient internal constructor(
      **/
     var lastActionMs: Long? = null
 
+    /** YT: the player takes no video anymore (audio only): the server must not send it. */
+    fun deselectVideo() {
+        videoFormat?.let { dropped += it.stream.itag!! }
+        videoFormat = null
+    }
+
+    /** YT: formats the player no longer takes; only [nextSegment] touches what is known of them. */
+    private val dropped = ConcurrentHashMap.newKeySet<Int>()
 
     @OptIn(UnstableApi::class)
     fun selectFormat(representation: Representation) {
@@ -290,6 +303,11 @@ class SabrClient internal constructor(
         val itag = request.format.itag
 
         Log.d(TAG, "nextSegment: loading media data for $itag at position ${request.playerPosition}")
+
+        dropped.toList().forEach {
+            initializedFormats.remove(it)
+            dropped.remove(it)
+        }
 
         // synchronize buffered segments with the actually buffered segments from the player
         initializedFormats[itag]?.bufferedSegments?.keys?.retainAll(request.bufferedSegments)

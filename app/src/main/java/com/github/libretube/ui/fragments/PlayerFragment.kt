@@ -1414,6 +1414,20 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
         )
     }
 
+    /** YT: the dislikes come from their own server; the video and its page do not wait for it. */
+    private fun ytLoadDislikes() {
+        val shown = streams
+        if (isOffline || shown.dislikes >= 0) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val dislikes = com.github.libretube.api.YtDislikes.instance.of(videoId)
+            // another video meanwhile
+            if (dislikes < 0 || streams !== shown || _binding == null) return@launch
+            streams = shown.copy(dislikes = dislikes)
+            binding.descriptionLayout.setDislikes(dislikes)
+            ytWatch?.streams = streams
+        }
+    }
+
     @SuppressLint("SetTextI18n")
     private fun updatePlayerView() {
         dismissCommentsSheet()
@@ -1449,6 +1463,7 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
         // YT: video page details of the selected design
         ytWatch?.videoId = videoId
         ytWatch?.streams = streams
+        ytLoadDislikes()
 
         // YT: tint the area below the video with the main color of the thumbnail
         val ytColorTarget = binding.playerScrollView

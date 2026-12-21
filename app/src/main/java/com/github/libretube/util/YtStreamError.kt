@@ -101,10 +101,12 @@ object YtStreamError {
         val m = message?.lowercase() ?: return null
         return when {
             "inappropriate for some users" in m || "age-restricted" in m || "age restricted" in m -> Kind.AGE_RESTRICTED
-            "a bot" in m -> Kind.BOT_CHECK
+            // "sign in to confirm you're not a bot", and the same block in other words: this address
+            // may not watch signed out, or has asked too often ("try again later")
+            "a bot" in m || "anonymous watch access" in m || "try again later" in m -> Kind.BOT_CHECK
             isMembers(m) -> Kind.MEMBERS_ONLY
             "video is private" in m -> Kind.PRIVATE
-            "login_required" in m || "anonymous watch access" in m -> Kind.SIGN_IN_REQUIRED
+            "login_required" in m -> Kind.SIGN_IN_REQUIRED
             else -> null
         }
     }

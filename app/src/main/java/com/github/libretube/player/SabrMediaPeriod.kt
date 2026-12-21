@@ -129,6 +129,10 @@ class SabrMediaPeriod(
     ): Long {
         val streamIndexToTrackGroupIndex = getStreamIndexToTrackGroupIndex(selections)
         releaseDisabledStreams(selections, mayRetainStreamFlags, streams)
+        // YT: audio only: without this the server went on sending the video along
+        if (streamIndexToTrackGroupIndex.none { it >= 0 && trackGroupInfos[it].trackType == C.TRACK_TYPE_VIDEO }) {
+            sabrClient.deselectVideo()
+        }
         selectNewStreams(
             selections, streams, streamResetFlags, positionUs, streamIndexToTrackGroupIndex
         )

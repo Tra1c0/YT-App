@@ -13,11 +13,13 @@ import video_streaming.UmpPartId.UMPPartId
 object SabrAnswers {
     val AUDIO: FormatId = FormatId.newBuilder().setItag(140).setLastModified(1).setXtags("").build()
 
+    val VIDEO: FormatId = FormatId.newBuilder().setItag(137).setLastModified(1).setXtags("").build()
+
     private fun part(type: UMPPartId, message: MessageLite) = UmpParser.Part(type, message.toByteArray())
 
-    fun init(end: Long = 9) = part(
+    fun init(end: Long = 9, format: FormatId = AUDIO) = part(
         UMPPartId.FORMAT_INITIALIZATION_METADATA,
-        FormatInitializationMetadata.newBuilder().setVideoId("v").setFormatId(AUDIO)
+        FormatInitializationMetadata.newBuilder().setVideoId("v").setFormatId(format)
             .setEndSegmentNumber(end).setEndTimeMs(end * 5000).build()
     )
 

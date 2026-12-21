@@ -12,6 +12,9 @@ import com.github.libretube.util.YtStreamError
 import com.github.libretube.util.YtStreamError.Kind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -30,18 +33,21 @@ object YtStreamFailure {
     const val KEY_WHILE_PLAYING = "yt_stream_error_playing"
 
     /** Player pages in sight (started); counted by YtStreamErrorModule. */
-    private var pagesShowing = 0
+    private val pagesShowing = MutableStateFlow(0)
 
     fun pageShown() {
-        pagesShowing++
+        pagesShowing.value++
     }
 
     fun pageHidden() {
-        pagesShowing = (pagesShowing - 1).coerceAtLeast(0)
+        pagesShowing.value = (pagesShowing.value - 1).coerceAtLeast(0)
     }
 
     /** True if a player page can show the error itself (then no toast). */
-    val pageShowing: Boolean get() = pagesShowing > 0
+    val pageShowing: Boolean get() = pagesShowing.value > 0
+
+    /** [pageShowing] and its changes. */
+    val inSight: Flow<Boolean> = pagesShowing.map { it > 0 }
 
     /** The failure the playlist metadata [extras] tell, or null for a normal load. */
     fun kindOf(extras: Bundle?): Kind? =

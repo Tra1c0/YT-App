@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.github.libretube.api.JsonHelper
 import com.github.libretube.api.MediaServiceRepository
+import com.github.libretube.api.YtStreams
 import com.github.libretube.api.TrendingCategory
 import com.github.libretube.api.obj.StreamItem
 import com.github.libretube.constants.PreferenceKeys
@@ -501,7 +502,7 @@ object YtFeed {
             last.map { watched ->
                 async {
                     runCatching {
-                        MediaServiceRepository.instance.getStreams(watched.videoId).relatedStreams
+                        YtStreams.instance.related(watched.videoId)
                             .filter { it.url != null && !it.isShort }
                             .take(PER_RELATED)
                             .map { it to watched.title }

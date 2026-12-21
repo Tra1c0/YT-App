@@ -174,4 +174,30 @@ class SabrClientTest {
         val error = assertThrows(SabrException::class.java) { runBlocking { failing.nextSegment(request(0)) } }
         assertFalse(error.staleStreams)
     }
+
+    @Test
+    fun theFirstRequestAsksForThePlaceToStartAt() {
+        answers = listOf(listOf(SabrAnswers.init(end = 200)) + SabrAnswers.segment(0) + SabrAnswers.segment(121))
+        runBlocking { client.nextSegment(PlaybackRequest.initRequest(SabrAnswers.AUDIO, 600_000, 1f)) }
+        assertEquals(600_000L, asked.single().body.clientAbrState.playerTimeMs)
+    }
+
+    @Test
+    fun withTheVideoOffOnlySoundIsAskedFor() {
+        val stream = PipedStream(mimeType = "video/mp4", itag = 137, lastModified = 1, height = 1080)
+        client.selectFormat(Representation(Format.Builder().setContainerMimeType("video/mp4").build(), stream))
+        answers = listOf(
+            listOf(SabrAnswers.init(), SabrAnswers.init(format = SabrAnswers.VIDEO)) + SabrAnswers.segment(0),
+            SabrAnswers.segment(1),
+        )
+        next(0)
+        assertEquals(listOf(137), asked.last().body.preferredVideoFormatIdsList.map { it.itag })
+
+        client.deselectVideo()
+        next(1)
+        val body = asked.last().body
+        assertEquals("sound only", 1, body.clientAbrState.enabledTrackTypesBitfield)
+        assertEquals(emptyList<Int>(), body.preferredVideoFormatIdsList.map { it.itag })
+        assertEquals(listOf(140), body.selectedFormatIdsList.map { it.itag })
+    }
 }

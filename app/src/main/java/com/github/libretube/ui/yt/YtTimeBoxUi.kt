@@ -77,7 +77,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.github.libretube.R
-import com.github.libretube.api.MediaServiceRepository
+import com.github.libretube.api.YtStreams
 import com.github.libretube.api.obj.StreamItem
 import com.github.libretube.constants.PreferenceKeys
 import com.github.libretube.db.DatabaseHelper
@@ -238,7 +238,7 @@ object YtTimeBoxStarter {
             async(Dispatchers.IO) {
                 val starts = withTimeoutOrNull(CHAPTER_TIMEOUT_MS) {
                     runCatching {
-                        MediaServiceRepository.instance.getStreams(candidate.id).chapters.map { it.start }
+                        YtStreams.instance.load(candidate.id).chapters.map { it.start }
                     }.getOrNull()
                 }
                 starts?.let { YtTimeBox.cut(plan, candidate, it) }

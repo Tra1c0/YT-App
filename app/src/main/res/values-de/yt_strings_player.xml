@@ -292,7 +292,7 @@
     <string name="yt_stream_error_private_title">Privates Video</string>
     <string name="yt_stream_error_private_body">Der Kanal hat dieses Video auf privat gestellt.</string>
     <string name="yt_stream_error_bot_title">YouTube hält die Anfrage für einen Bot</string>
-    <string name="yt_stream_error_bot_body">Das ist meist vorübergehend – später erneut versuchen oder in YouTube öffnen.</string>
+    <string name="yt_stream_error_bot_body">YouTube sperrt vermutlich die Internetadresse, über die du verbunden bist – nicht dich und nicht dieses Video. YT versucht es ein paar Minuten lang von selbst weiter und sofort, wenn sich das Netz ändert. Oft hilft: zwischen WLAN und mobilen Daten wechseln oder ein VPN ausschalten.</string>
     <string name="yt_stream_error_signin_title">Video nicht mehr verfügbar</string>
     <string name="yt_stream_error_signin_body">Wahrscheinlich privat gestellt oder gelöscht – YouTube verlangt dafür eine Anmeldung. Ist es nur vorübergehend, später erneut versuchen oder in YouTube öffnen.</string>
     <string name="yt_stream_error_geo_title">In deinem Land nicht verfügbar</string>
@@ -304,7 +304,7 @@
     <string name="yt_stream_error_unavailable_title">Video nicht verfügbar</string>
     <string name="yt_stream_error_unavailable_body">YouTube stellt dieses Video gerade nicht bereit.</string>
     <string name="yt_stream_error_network_title">Keine Verbindung</string>
-    <string name="yt_stream_error_network_body">Das Video konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="yt_stream_error_network_body">Das Video konnte nicht geladen werden. YT versucht es von selbst wieder, sobald du verbunden bist.</string>
     <string name="yt_stream_error_gone_title">Wiedergabe wurde beendet</string>
     <string name="yt_stream_error_gone_body">Der Player läuft nicht mehr. „Erneut versuchen“ startet das Video an derselben Stelle.</string>
     <string name="yt_stream_error_other_title">Video konnte nicht geladen werden</string>

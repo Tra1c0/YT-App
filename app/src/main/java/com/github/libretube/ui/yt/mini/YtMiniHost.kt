@@ -26,6 +26,7 @@ import androidx.core.view.ViewCompat
 import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -220,6 +221,7 @@ class YtMiniHost private constructor(
 
         publishBoundsOnLayout()
         listen()
+        followWindow()
         if (fingers) followFinger()
 
         fragment.viewLifecycleOwner.lifecycle.addObserver(
@@ -355,15 +357,32 @@ class YtMiniHost private constructor(
     private fun crop(mini: Boolean) {
         if (design.classic) return
         val view = binding.player
-        if (mini && resizeBefore == null) {
+        val fill = YtMiniPictureRules.crops(onPage = view.parent === motion, mini = mini)
+        if (fill && resizeBefore == null) {
             resizeBefore = view.resizeMode
             view.setResizeModeTransient(AspectRatioFrameLayout.RESIZE_MODE_ZOOM)
             relayout(view)
-        } else if (!mini && resizeBefore != null) {
+        } else if (!fill && resizeBefore != null) {
             resizeBefore?.let { view.setResizeModeTransient(it) }
             resizeBefore = null
             relayout(view)
         }
+    }
+
+    /**
+     * The picture moves into another window (picture-in-picture, fullscreen) or back onto the page:
+     * the design's layer over it and its crop stay with the page (YtMiniPictureRules).
+     */
+    private fun followWindow() {
+        binding.player.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                over?.isVisible = YtMiniPictureRules.drawsOver(onPage = v.parent === motion)
+                crop(mini = motion.currentState == R.id.end)
+                v.invalidateOutline()
+            }
+
+            override fun onViewDetachedFromWindow(v: View) = Unit
+        })
     }
 
     /**

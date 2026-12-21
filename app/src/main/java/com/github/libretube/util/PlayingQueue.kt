@@ -2,6 +2,7 @@ package com.github.libretube.util
 
 import androidx.media3.common.Player
 import com.github.libretube.api.MediaServiceRepository
+import com.github.libretube.api.YtStreams
 import com.github.libretube.api.PlaylistsHelper
 import com.github.libretube.api.obj.StreamItem
 import com.github.libretube.enums.PlaylistType
@@ -291,7 +292,7 @@ object PlayingQueue {
     }.let { queueJobs.add(it) }
 
     fun insertByVideoId(videoId: String) = runCatchingIO {
-        val streams = MediaServiceRepository.instance.getStreams(videoId.toID())
+        val streams = YtStreams.instance.load(videoId.toID())
         add(streams.toStreamItem(videoId))
     }
 

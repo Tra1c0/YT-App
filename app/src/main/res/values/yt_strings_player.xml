@@ -292,7 +292,7 @@
     <string name="yt_stream_error_private_title">Private video</string>
     <string name="yt_stream_error_private_body">The channel has made this video private.</string>
     <string name="yt_stream_error_bot_title">YouTube thinks this is a bot</string>
-    <string name="yt_stream_error_bot_body">This is usually temporary. Try again later or open the video in YouTube.</string>
+    <string name="yt_stream_error_bot_body">YouTube probably blocks the internet address you are connected from, not you or this video. YT keeps trying for a few minutes, and at once when the network changes. What often helps: switch between Wi-Fi and mobile data, or turn off a VPN.</string>
     <string name="yt_stream_error_signin_title">Video no longer available</string>
     <string name="yt_stream_error_signin_body">Probably made private or deleted: YouTube asks for a sign-in to show it. If it is only temporary, try again later or open it in YouTube.</string>
     <string name="yt_stream_error_geo_title">Not available in your country</string>
@@ -304,7 +304,7 @@
     <string name="yt_stream_error_unavailable_title">Video not available</string>
     <string name="yt_stream_error_unavailable_body">YouTube does not offer this video at the moment.</string>
     <string name="yt_stream_error_network_title">No connection</string>
-    <string name="yt_stream_error_network_body">The video could not be loaded. Check the internet connection and try again.</string>
+    <string name="yt_stream_error_network_body">The video could not be loaded. YT tries again by itself once you are connected.</string>
     <string name="yt_stream_error_gone_title">Playback has ended</string>
     <string name="yt_stream_error_gone_body">The player is no longer running. “Try again” starts the video at the same place.</string>
     <string name="yt_stream_error_other_title">Video could not be loaded</string>

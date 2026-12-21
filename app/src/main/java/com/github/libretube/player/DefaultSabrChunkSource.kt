@@ -233,7 +233,9 @@ class DefaultSabrChunkSource(
                     .setCustomData(
                         PlaybackRequest.initRequest(
                             representationHolder.representation.formatId(),
-                            Util.usToMs(playbackPositionUs),
+                            // YT: where the first media is needed (a start in the middle, or a
+                            // new quality after what is buffered)
+                            Util.usToMs(loadPositionUs),
                             loadingInfo.playbackSpeed,
                         )
                     )
