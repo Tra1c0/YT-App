@@ -8,11 +8,11 @@ not here.
 
 ## Current state
 
-- Round 41 (2026-12-21), on the session branch `claude/stoic-meitner-mtrf15`, NOT on `main`: the
+- Round 41 (2026-12-21), merged into `main` with the user's yes (build after 154): the
   user's report (video stops or hangs, the bar disappears, error gone too fast, design over the
   picture-in-picture video) and a list of 24 gaps, all worked off ("Setz die Liste in deiner
-  Reihenfolge um"). Unit tests only, nothing tried on a phone or against YouTube. Next: the user's
-  word to merge into `main`.
+  Reihenfolge um"). Unit tests and a local release build only, nothing tried on a phone or against
+  YouTube. Next: what the user reports from the phone (see Open points).
 - Latest release: build 154 on `main` (per-build details: Build log below). Recent rounds built:
   News overlay (pinch on the home; stories; cited summaries with a provider choice: OpenAI,
   Anthropic, Gemini, Mistral, OpenAI-compatible), update notification + UnifiedPush/ntfy push +
