@@ -16,9 +16,9 @@ abstract class AbstractPlayerHostActivity: BaseActivity() {
     abstract fun clearSearchViewFocus(): Boolean
 
     /**
-     * YT: an open player page stops its playback service when the activity is destroyed, so a
-     * new design is not applied by recreating while it is open; BaseActivity asks for the
-     * restart instead.
+     * YT: a new design is not applied by recreating while a player page is open; BaseActivity asks
+     * for the restart instead. (The player itself survives a recreate since PlayerFragment.onDestroy
+     * leaves it alone then, but the page has not been tried with a design changed under it.)
      */
     override fun ytCanRecreateNow(): Boolean =
         super.ytCanRecreateNow() && supportFragmentManager.fragments.none {
