@@ -10,6 +10,7 @@ import com.github.libretube.api.poToken.PoTokenGenerator
 import com.github.libretube.helpers.DisplayHelper
 import com.github.libretube.player.manifest.Representation
 import com.github.libretube.player.manifest.SabrManifest
+import com.github.libretube.repo.SabrSegments
 import com.github.libretube.ui.dialogs.ShareDialog
 import com.google.protobuf.ByteString
 import kotlinx.coroutines.Dispatchers
@@ -156,7 +157,7 @@ class SabrClient private constructor(
     var url: String,
     /** UStreamer configuration data. */
     private val ustreamerConfig: ByteString,
-) {
+) : SabrSegments {
 
     /** Generator to create PoTokens. */
     private var poTokenGenerator = PoTokenGenerator()
@@ -282,7 +283,9 @@ class SabrClient private constructor(
      * Calling [getNextSegment] with [PlaybackRequest.segment] set to a value larger than the last
      * segment number will crash the client.
      */
-    fun getEndSegmentNumber(formatId: FormatId): Long? = initializedFormats[formatId.itag]?.endSegmentNumber
+    override fun getEndSegmentNumber(formatId: FormatId): Long? = initializedFormats[formatId.itag]?.endSegmentNumber
+
+    override suspend fun nextSegment(request: PlaybackRequest): Segment? = getNextSegment(request)
 
     /**
      * Returns the segment specified in [playbackRequest].

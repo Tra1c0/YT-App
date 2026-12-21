@@ -52,7 +52,7 @@ object DownloadHelper {
         return (storageDir.toPath() / path).createDirectories()
     }
 
-    fun startDownloadService(context: Context, downloadData: DownloadData? = null) {
+    fun startDownloadService(context: Context, downloadData: DownloadData) {
         val intent = Intent(context, DownloadService::class.java)
             .putExtra(IntentData.downloadData, downloadData)
 

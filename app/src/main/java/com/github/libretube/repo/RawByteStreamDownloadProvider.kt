@@ -84,8 +84,8 @@ class RawByteStreamDownloadProvider(val url: HttpUrl) : DownloadProvider {
                 val response = call.execute()
 
                 if (response.code == 403) {
-                    response.close()
-                    Log.e(TAG(), "Got HTTP 403 while downloading: ${response.body.string()}")
+                    // YT: read before closing: a closed body threw and hid the 403
+                    response.use { Log.e(TAG(), "Got HTTP 403 while downloading: ${it.body.string().take(500)}") }
                     return@withContext null
                 } else if (response.code !in 200..299) {
                     response.close()

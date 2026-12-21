@@ -40,12 +40,12 @@ import com.github.libretube.extensions.dpToPx
 import com.github.libretube.extensions.formatAsFileSize
 import com.github.libretube.extensions.serializable
 import com.github.libretube.extensions.setOnDismissListener
-import com.github.libretube.helpers.DownloadHelper
 import com.github.libretube.helpers.NavigationHelper
 import com.github.libretube.helpers.PreferenceHelper
 import com.github.libretube.obj.DownloadStatus
 import com.github.libretube.parcelable.PlayerData
 import com.github.libretube.receivers.DownloadReceiver
+import com.github.libretube.receivers.NotificationReceiver
 import com.github.libretube.services.DownloadService
 import com.github.libretube.ui.adapters.DownloadPlaylistAdapter
 import com.github.libretube.ui.adapters.DownloadsAdapter
@@ -62,7 +62,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.io.path.fileSize
 
 enum class DownloadTab {
     VIDEO,
@@ -167,7 +166,11 @@ class DownloadsFragmentPage : DynamicLayoutManagerFragment(R.layout.fragment_dow
             }
         }
 
-        override fun onServiceDisconnected(name: ComponentName?) {
+        override fun onServiceDisconnected(name: ComponentName?) = release()
+
+        fun release() {
+            job?.cancel()
+            job = null
             binder = null
             isBound = false
         }
@@ -297,12 +300,17 @@ class DownloadsFragmentPage : DynamicLayoutManagerFragment(R.layout.fragment_dow
 
     private fun toggleDownload(download: DownloadWithItems): Boolean {
         val ids = download.downloadItems
-            .filter { item -> item.path.fileSize() < item.downloadSize }
+            .filter { item -> !item.isFinished }
             .map { item -> item.id }
 
         if (!serviceConnection.isBound) {
-            DownloadHelper.startDownloadService(requireContext())
-            bindDownloadService(ids.toIntArray())
+            // YT: the ids go with the start: a service that was bound before is not told of a
+            // new binding, so ids sent with that got lost
+            val intent = Intent(requireContext(), DownloadService::class.java)
+                .setAction(NotificationReceiver.ACTION_DOWNLOAD_RESUME)
+                .putExtra("ids", ids.toIntArray())
+            ContextCompat.startForegroundService(requireContext(), intent)
+            bindDownloadService()
             return true
         }
 
@@ -402,11 +410,10 @@ class DownloadsFragmentPage : DynamicLayoutManagerFragment(R.layout.fragment_dow
      * Attach to running [DownloadService]. This should be called whenever it's possible that the service
      * was stopped, so the connection has to be re-initiated.
      */
-    fun bindDownloadService(ids: IntArray? = null) {
+    fun bindDownloadService() {
         if (serviceConnection.isBound) return
 
         val intent = Intent(context, DownloadService::class.java)
-        intent.putExtra("ids", ids)
         context?.bindService(intent, serviceConnection, 0)
     }
 
@@ -461,6 +468,9 @@ class DownloadsFragmentPage : DynamicLayoutManagerFragment(R.layout.fragment_dow
         runCatching {
             context?.unbindService(serviceConnection)
         }
+        // YT: unbinding does not call onServiceDisconnected: the page went on talking to a
+        // service that had ended, and never bound to the new one
+        serviceConnection.release()
     }
 
     override fun onDestroyView() {

@@ -10,7 +10,7 @@ import kotlin.io.path.fileSize
 
 @Entity(
     tableName = "downloadItem",
-    indices = [Index(value = ["path"], unique = true)],
+    indices = [Index(value = ["path"], unique = true), Index(value = ["videoId"])],
     foreignKeys = [
         ForeignKey(
             entity = Download::class,
@@ -37,7 +37,13 @@ data class DownloadItem(
     /**
      * Current download progress of the video in milliseconds. Only used for SABR downloads.
      */
-    var currentDownloadPositionMillis: Long? = null
+    var currentDownloadPositionMillis: Long? = null,
+    /**
+     * YT: the number of the segment a SABR download goes on with, and how many bytes the file
+     * had when this was stored. Without them a resumed download started over in the same file.
+     */
+    var nextSegment: Long? = null,
+    var savedBytes: Long? = null,
 ) {
     val isFinished get() = downloadSize > 0L && runCatching { path.fileSize() }.getOrDefault(0L) >= downloadSize
 }
