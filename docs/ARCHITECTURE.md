@@ -100,7 +100,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   of the YT layout setup in `MainActivity.onCreate`) reloads the scene when already attached
   (Pitfall P3).
 - Motion: `Y/YtMotion.kt` (`YtMotionPrefs`, `ytSpec` snaps when motion is off). Gesture toolkit
-  `Y/YtGestures.kt` (`ytRubberBand`, `ytProject`, `ytSwipe`); phone tilt `Y/YtTiltSensor.kt`
+  `Y/YtGestures.kt` (`ytRubberBand`, `ytSwipe`); phone tilt `Y/YtTiltSensor.kt`
   (`rememberYtGravity`, `ytLightAngle` for the glass light edge). Motion rules: `docs/RUNDE-7.md`.
 - Haptics: `Y/YtHaptics.kt` (+ `Y/YtVibes.kt`, `Y/YtHapticTexture.kt`, per-design `*Textures.kt`),
   pref `yt_haptics`.
@@ -112,7 +112,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 - Classic screens in the design: `R/values/yt_classic.xml` (+ `values-night`), `Y/YtClassic.kt`;
   layouts `R/layout/yt_preference*.xml`.
 - Shared shapes and surfaces: `Y/YtShapes.kt` (`CookieShape`, `BlobShape`, `MorphRoundRectShape`,
-  `WavyBarShape`, `FeatureShape`), `Y/YtSurfaces.kt` (pills and cards of the shared screens per
+  `FeatureShape`), `Y/YtSurfaces.kt` (pills and cards of the shared screens per
   design), `Y/YtPebbles.kt` (Kiesel pebble physics), `Y/YtImages.kt` (largest thumbnail for
   full-bleed images), `Y/YtContrast.kt` + `Y/YtInk.kt` (text contrast, Pitfall P1).
 - Navigation: `Y/YtNavBar.kt`, `Y/YtNavDesigns.kt`, long press `Y/YtNavHold.kt`;
@@ -177,7 +177,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   composables, motion, peek, haptics, `underAlpha`/`overAlpha`, `land()`), `YtMiniHost` (wires it
   into the MotionLayout end/peek sets, publishes bounds, crop, landing), `YtMiniGeometry` (pure px
   geometry, tested), registry `YtMiniDesigns`, neutral parts `YtMiniParts` (preview, drop hover,
-  glyph flash), vocabulary `YtMiniLook` (marks, bars, frames, landings), moments with a feel
+  glyph flash), what a design may do to the picture `YtMiniPictureRules` (its crop and its layer over
+  the picture end when the view moves into the picture-in-picture or fullscreen window), vocabulary `YtMiniLook` (marks, bars, frames, landings), moments with a feel
   `YtMiniTextures`, page module `YtMiniModule` (package A: long-press preview, double tap, next
   video, drop feedback), touches handed over by MotionLayout `YtMiniTouch`, dock maths
   `YtDockMath`, bar corner under a docked player `YtMiniDockBar`.
@@ -303,7 +304,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 - Ratings: `Y/YtRateHold.kt` (`ytRateHold`, like/dislike hold tiles), `Y/YtRatings.kt` (pref
   `yt_ratings`), InnerTube like endpoints in `Y/account/YtInnerTube.kt` (not verified against
   YouTube; Movo and Side have no like button).
-- RYD dislikes: fetched in `NewPipeMediaServiceRepository` (`ExternalApi.getVotes`); classic
+- RYD dislikes: `J/api/YtDislikes.kt` (`instance`, 8 s limit, asked for after the video has loaded by
+  `PlayerFragment.ytLoadDislikes` and `DownloadService`, never part of loading the streams); classic
   `DescriptionLayout` (STANDARD) shows them; in the designs pure `Y/YtSentiment.kt` (share, colour
   stops, per-design bar) drawn by `ytRateHold`; 600 ms hover reveals the count in the dislike tile.
 - Comments follow the scene (package E): `J/helpers/YtCommentMoments.kt`, spoiler mark
@@ -331,14 +333,36 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `forget` deletes gone videos from the feed DB via `SubscriptionsFeedDao.ytDeleteVideo` and later
   queue copies, `leave` on the next navigate). Page card: module `Y/player/YtStreamErrorModule.kt`
   (retry / open in YouTube / next; `YtPlayerHost.clearVideoDetails`). Toast only when no page shows.
+- Tried again without the user: pure times `J/util/YtAutoRetry.kt` (a bot check twice before the page
+  shows it, then after 30/90/240 s; a lost connection after 15/45/120 s; both at once on another
+  network), `J/util/YtReloader.kt` (behind the card, only while the player is in sight:
+  `YtStreamFailure.inSight`), `J/util/YtNetworkChanges.kt` (the network in use and its changes). A bot
+  check hangs on the IP address, so it can be bridged and made rarer, never excluded.
+- Streams for what the user sees come from `J/api/YtStreams.kt` (`instance`; `J/util/YtStreamsCache.kt`:
+  last 4 videos for 5 min on the same network, related videos of 30 videos for 2 h; after a bot check
+  the background fetchers pause through `YtFetchGate.reportBlock` and `related` loads nothing new).
+  Downloads and the archive need fresh urls and ask `MediaServiceRepository` themselves.
+- One load at a time: `J/util/YtLatestJob.kt` (`AbstractPlayerService.ytStart`): a newer video ends the
+  load before it. The saved position is read before `prepare`, and the first SABR request names it.
+- SABR (`J/player/`): `parser/SabrTransport.kt` (one OkHttp request per answer, read as a stream,
+  cancelled with its load, feeds the bandwidth meter), `parser/SabrException.kt` (an IOException;
+  `staleStreams` = load the streams anew), `parser/SabrClient.kt` (redirects, back-off, pending tokens,
+  `deselectVideo` for audio only). PoTokens: `J/api/poToken/YtPoTokens.kt` is the seam for tests, one
+  WebView makes them in the background with time limits, kept per video.
+- Connecting to a player service: `J/helpers/YtConnectRules.kt` (tries and pauses of
+  `BackgroundHelper.startMediaService`, which reports a service that is gone or never came).
+- Downloads: `J/services/DownloadService.kt` with the pure queue `J/services/YtDownloadQueue.kt`
+  (running, waiting, paused; a place is held until the writer has ended). A SABR download stores
+  `nextSegment` and `savedBytes` per `DownloadItem` (DB version 26) and goes on there. Export of a
+  download: `DownloadExportDialog` (the export runs on its own, the dialog waits for it).
 - `J/services/AbstractPlayerService.kt`, `OnlinePlayerService.kt`, `OfflinePlayerService.kt`;
   notification `J/util/NowPlayingNotification.kt`.
 - `J/services/YtPlaybackGuards.kt`: `YtForegroundHold` (keeps the service in the foreground while
   `navigateVideo` clears and reloads the player, Pitfall P8) and `YtLiveRecovery` (up to 3 retries
   for live errors). Fallback notification `J/services/YtResumeNotification.kt`.
-- VOD errors 1000/1004/4001/4003/5001/5002 → `prepare()` again via `J/services/YtPlayRecovery.kt` +
-  `AbstractPlayerService.tryRecover`. Before this, the service ended itself on any IDLE error while
-  the page called play(), leaving a running clock over a dead player.
+- VOD errors: `J/services/YtPlayRecovery.kt` + `AbstractPlayerService.tryRecover`. The player's own
+  ones and lost connections → `prepare()` again, refused or used up urls → the streams anew at the
+  same position; after 3 tries at one place it gives up with the lasting card, and the service stays.
 - Offline audio-only without an audio file plays the video file's sound
   (`J/services/YtOfflineAudio.kt`).
 - Time box in the service (package D): `J/services/YtSessionModule.kt` (counts played time, planned
@@ -438,10 +462,14 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `ytSeenTop` (`Y/YtTopicChip.kt`), suggestion pill `Y/YtTopicSuggest.kt` (from `YtWatch.attach`,
   after 10 s played, 2nd video per topic per session). The old `YtTopic` searches are called
   "Suchen" in the strings only.
-- Subscriptions: `J/repo/YtFeedFlight.kt` (one network refresh at a time, callers join);
+- Subscriptions: `J/repo/YtFeedFlight.kt` (one network refresh at a time; a caller joins only a
+  refresh of the same channels, another one waits for its turn); `J/repo/YtFeedStamp.kt` (a refresh
+  counts as fresh only when it asked for all channels and at most a quarter failed);
   `LocalFeedRepository` refreshes when older than 3 h with 8 channels at a time;
   `SubscriptionsViewModel.feedLoading` drives the spinner (Pitfall P6). Order of "Alle":
-  `Y/feed/YtSubsOrder.kt`.
+  `Y/feed/YtSubsOrder.kt`. Channel groups are saved by `J/repo/YtGroupEdit.kt` (compares with what is
+  stored; on the phone the group's name is its id and `createSubscriptionGroup` replaces), their order
+  by `UserDataRepository.orderSubscriptionGroups` (the sync server has none).
 - Cards: swipe `Y/YtCardSwipe.kt` claims the finger in its own loop; rules
   `Y/feed/YtSwipePhysics.kt` (`claim` needs |dx| ≥ 2·|dy|, `drifted` > 24 dp or steeper than 30°,
   `steepRelease`; Pitfall P7). Swipe tuning: `Y/feed/YtSwipeTuning.kt`, `YtSwipeCalibration.kt`,
@@ -755,7 +783,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   `./gradlew :app:compileReleaseKotlin --no-daemon -q --no-configuration-cache`. YT unit tests:
   `./gradlew :app:testReleaseUnitTest --no-daemon -q --no-configuration-cache --tests
   'com.github.libretube.ui.yt.*' --tests 'com.github.libretube.helpers.Yt*' --tests
-  'com.github.libretube.services.Yt*' --tests 'com.github.libretube.util.Yt*'`. Out of memory:
+  'com.github.libretube.services.Yt*' --tests 'com.github.libretube.util.Yt*'`; without `--tests`
+  all of them run (about 30 s), which is what to do before a commit. Out of memory:
   add `-Dorg.gradle.jvmargs=-Xmx6g -Pkotlin.daemon.jvmargs=-Xmx4g`. Maven Central sometimes
   answers 429: wait and retry. The release signing key exists only in the GitHub secret
   `YT_SIGNING`, so APKs for the phone come from CI.
@@ -763,7 +792,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   the JVM.
 - `.github/workflows/build.yml`: push to `main` → release `build-N` (latest); push to `r12/**` →
   pre-release `check-N-<sha>` (last three kept). Steps: docs check (fails only on `main`), string
-  parity (`scripts/check-strings.sh`), YT unit tests (`helpers.Yt*`, `ui.yt.*`, `util.Yt*`, `services.Yt*`), release APK,
+  parity (`scripts/check-strings.sh`), YT unit tests (`helpers.Yt*`, `ui.yt.*`, `util.Yt*`, `services.Yt*`, `api.*`, `repo.*`, `player.*`,
+  `extensions.*`), release APK,
   release body. Pushes that change only `**.md`, `scripts/**`, `fastlane/**`, `assets/**` build
   nothing; `.github/workflows/docs-check.yml` runs the docs check for those.
   A newer push to the same branch cancels a running build (its release never exists).
@@ -784,7 +814,8 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 - Cheap audit (no model tokens): `bash scripts/audit.sh <out-dir>` runs Android Lint (release) and an
   R8 usage report in the current checkout and writes `summary.txt` through `scripts/audit_summary.py`
   (lint ids in YT files, unused YT resources, classes R8 dropped with many inlining false positives,
-  preference keys nobody names). app/lint.xml ignores MissingTranslation for the yt_ string files
+  preference keys nobody names, preferences read as another type than they are stored, and greps over
+  ALL Kotlin files of the app: runBlocking, ignored missing streams, …). app/lint.xml ignores MissingTranslation for the yt_ string files
   (YT ships English and German only). Run it and an emulator check before reviewing code by hand.
 - Docs system: `scripts/docs_sync.py` (stdlib Python; config `scripts/docs_sync.json`),
   `scripts/check-strings.sh`, git hook installer `scripts/install-hooks.sh`, session-start hook
@@ -833,35 +864,48 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   watch position alone: the position falls back when a video is opened again, cards may carry no
   duration, and `DatabaseHelper.getWatchPosition` reads through the history row. A durable mark
   needs proof of playing (`YtSeenRules.played`), or a drag to the end marks a video for good.
+- **P16** An error swallowed on the way looks like success: `?.use` on a stream that may be null,
+  `runCatching` around background work, a time stamp set after a failed refresh. Say it or log it.
+- **P17** `CancellationException` caught as an error lets a cancelled job go on: rethrow it before any
+  `catch (e: Exception)` in a coroutine.
+- **P18** A preference stored as text read with `getBoolean` always gives the default (data saver in
+  `NotificationWorker`); `audit_summary.py` lists these as "PREF TYPES".
+- **P19** Room `REPLACE` with a new object empties every column not set (channel groups lost their
+  channels): load, change, update.
+- **P20** YouTube's text for a blocked address ("temporarily blocked anonymous watch access") is no
+  verdict about the video: never remove a video from the feed for it.
 
 ## File inventory
 
 > Generated list of every YT Kotlin file by package.
 
 <!-- gen:inventory -->
-<details><summary>All YT Kotlin files by package (543 files; generated, do not edit)</summary>
+<details><summary>All YT Kotlin files by package (556 files; generated, do not edit)</summary>
 
-- `J/helpers/` (26): YtAppearanceOptions, YtAudioTap, YtBattery, YtBatteryPreviewRules,
-  YtBatteryRules, YtBuilderMode, YtChannelPause, YtChannelSpeed, YtCommentMoments, YtDeadSubs,
-  YtDesign, YtDesignDark, YtGuard, YtHidden, YtLeveller, YtLoudness, YtLoudnessMeter,
+- `J/api/` (2): YtDislikes, YtStreams
+- `J/api/poToken/` (1): YtPoTokens
+- `J/helpers/` (27): YtAppearanceOptions, YtAudioTap, YtBattery, YtBatteryPreviewRules,
+  YtBatteryRules, YtBuilderMode, YtChannelPause, YtChannelSpeed, YtCommentMoments, YtConnectRules,
+  YtDeadSubs, YtDesign, YtDesignDark, YtGuard, YtHidden, YtLeveller, YtLoudness, YtLoudnessMeter,
   YtMusicPlayback, YtNotes, YtPeakLimiter, YtSceneUnlock, YtSoundFeatures, YtSpectrum, YtSpeedRules,
   YtThemeRefresh, YtVideoColors
 - `J/obj/update/` (1): YtWorkflowRuns
 - `J/receivers/` (1): YtUpdateReceiver
-- `J/repo/` (1): YtFeedFlight
-- `J/services/` (15): YtBatteryQualityModule, YtLoopModule, YtOfflineAudio, YtPlayRecovery,
-  YtPlaybackGuards, YtPositionLedger, YtPositionRules, YtPushService, YtResumeNotification,
-  YtScrubModule, YtServiceModules, YtServiceSoftClose, YtSessionModule, YtSoundModule,
-  YtStreamFailure
+- `J/repo/` (3): YtFeedFlight, YtFeedStamp, YtGroupEdit
+- `J/services/` (16): YtBatteryQualityModule, YtDownloadQueue, YtLoopModule, YtOfflineAudio,
+  YtPlayRecovery, YtPlaybackGuards, YtPositionLedger, YtPositionRules, YtPushService,
+  YtResumeNotification, YtScrubModule, YtServiceModules, YtServiceSoftClose, YtSessionModule,
+  YtSoundModule, YtStreamFailure
 - `J/ui/activities/` (2): YtArchivePlayerActivity, YtSignInActivity
 - `J/ui/preferences/` (5): YtArchiveCapacityPreference, YtArchiveSettings,
   YtChannelSpeedsPreference, YtInteractionSettings, YtUpdateNotifyPrefs
 - `J/ui/views/` (2): YtBottomNavigationView, YtEdgeScrollView
-- `J/util/` (29): YtAccountCookies, YtApkClean, YtApkCleanRules, YtCrashLog, YtCrashText,
-  YtDiagnosis, YtFetchGate, YtFetchGateRules, YtMusicRules, YtNotifyChannels, YtPush, YtPushRules,
-  YtQueueEdit, YtQueuePersist, YtQueueStore, YtReleaseNotes, YtSeenLedger, YtSeenRules,
-  YtSelfUpdater, YtStartGuard, YtStorage, YtStorageRules, YtStreamError, YtTitleCalm,
-  YtUpdateNotifier, YtUpdateNotifyRules, YtUpdateRules, YtUpdateWatch, YtUpdateWatchRules
+- `J/util/` (34): YtAccountCookies, YtApkClean, YtApkCleanRules, YtAutoRetry, YtCrashLog,
+  YtCrashText, YtDiagnosis, YtFetchGate, YtFetchGateRules, YtLatestJob, YtMusicRules,
+  YtNetworkChanges, YtNotifyChannels, YtPush, YtPushRules, YtQueueEdit, YtQueuePersist,
+  YtQueueStore, YtReleaseNotes, YtReloader, YtSeenLedger, YtSeenRules, YtSelfUpdater, YtStartGuard,
+  YtStorage, YtStorageRules, YtStreamError, YtStreamsCache, YtTitleCalm, YtUpdateNotifier,
+  YtUpdateNotifyRules, YtUpdateRules, YtUpdateWatch, YtUpdateWatchRules
 - `J/workers/` (2): YtArchiveWorker, YtUpdateCheckWorker
 - `Y/` (116): AfterHome, AfterRooms, ClayHome, EditorialHome, FrequencyChrome, FrequencyHome,
   FrequencyMotion, FrequencyPillBars, FrequencyPulse, FrequencyPulseMath, FrequencyTimeBar,
@@ -907,7 +951,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtSwipeCalibration, YtSwipeCalibrationScreen, YtSwipePhysics, YtSwipeSettings, YtSwipeTuning,
   YtTimeBox
 - `Y/liquid/` (4): DampedDragAnimation, InteractiveHighlight, LiquidGestures, YtViewBackdrop
-- `Y/mini/` (83): YtBleedMath, YtDockMath, YtGlassLayout, YtGlassOver, YtGlassSlabShape,
+- `Y/mini/` (84): YtBleedMath, YtDockMath, YtGlassLayout, YtGlassOver, YtGlassSlabShape,
   YtMiniAfter, YtMiniAfterLayout, YtMiniAfterOver, YtMiniAfterTextures, YtMiniAfterUnder,
   YtMiniBleed, YtMiniClay, YtMiniClayLayout, YtMiniClayOver, YtMiniClayTextures, YtMiniClayUnder,
   YtMiniCustom, YtMiniCustomUnder, YtMiniDesign, YtMiniDesigns, YtMiniDockBar, YtMiniEditorial,
@@ -916,13 +960,13 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
   YtMiniFrostTextures, YtMiniFrostUnder, YtMiniGeometry, YtMiniGlass, YtMiniHost, YtMiniKiesel,
   YtMiniKieselLayout, YtMiniKieselOver, YtMiniKieselTextures, YtMiniKieselUnder, YtMiniLook,
   YtMiniMerge, YtMiniModule, YtMiniMovo, YtMiniMovoLayout, YtMiniMovoOver, YtMiniMovoTextures,
-  YtMiniMovoUnder, YtMiniParts, YtMiniPop, YtMiniPopLayout, YtMiniPopOver, YtMiniPopTextures,
-  YtMiniPopUnder, YtMiniRestore, YtMiniRestoreRules, YtMiniRiseRules, YtMiniShapes,
-  YtMiniShapesMath, YtMiniShapesOver, YtMiniShapesTextures, YtMiniShapesUnder, YtMiniSide,
-  YtMiniSideLayout, YtMiniSideParts, YtMiniSideTextures, YtMiniStandard, YtMiniSynthwave,
-  YtMiniSynthwaveTextures, YtMiniTextures, YtMiniTouch, YtMiniYouTube, YtMiniYoutubeLayout,
-  YtMiniYoutubeParts, YtMiniYoutubeTextures, YtMinimizeDrag, YtMinimizeGeometry, YtMinimizeModule,
-  YtPageStart, YtSoftClose, YtSoftCloseRules, YtUnderFinger
+  YtMiniMovoUnder, YtMiniParts, YtMiniPictureRules, YtMiniPop, YtMiniPopLayout, YtMiniPopOver,
+  YtMiniPopTextures, YtMiniPopUnder, YtMiniRestore, YtMiniRestoreRules, YtMiniRiseRules,
+  YtMiniShapes, YtMiniShapesMath, YtMiniShapesOver, YtMiniShapesTextures, YtMiniShapesUnder,
+  YtMiniSide, YtMiniSideLayout, YtMiniSideParts, YtMiniSideTextures, YtMiniStandard,
+  YtMiniSynthwave, YtMiniSynthwaveTextures, YtMiniTextures, YtMiniTouch, YtMiniYouTube,
+  YtMiniYoutubeLayout, YtMiniYoutubeParts, YtMiniYoutubeTextures, YtMinimizeDrag,
+  YtMinimizeGeometry, YtMinimizeModule, YtPageStart, YtSoftClose, YtSoftCloseRules, YtUnderFinger
 - `Y/news/` (30): YtNews, YtNewsChannelRules, YtNewsChannels, YtNewsChatCompletions, YtNewsGemini,
   YtNewsGestureRules, YtNewsGestures, YtNewsHome, YtNewsHttp, YtNewsLayer, YtNewsMerge, YtNewsModel,
   YtNewsMotion, YtNewsOpenAi, YtNewsQuotes, YtNewsSeen, YtNewsStories, YtNewsStory,

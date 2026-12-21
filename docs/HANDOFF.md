@@ -8,7 +8,12 @@ not here.
 
 ## Current state
 
-- Latest release: build 147 on `main` (per-build details: Build log below). Recent rounds built:
+- Round 41 (2026-12-21), on the session branch `claude/stoic-meitner-mtrf15`, NOT on `main`: the
+  user's report (video stops or hangs, the bar disappears, error gone too fast, design over the
+  picture-in-picture video) and a list of 24 gaps, all worked off ("Setz die Liste in deiner
+  Reihenfolge um"). Unit tests only, nothing tried on a phone or against YouTube. Next: the user's
+  word to merge into `main`.
+- Latest release: build 154 on `main` (per-build details: Build log below). Recent rounds built:
   News overlay (pinch on the home; stories; cited summaries with a provider choice: OpenAI,
   Anthropic, Gemini, Mistral, OpenAI-compatible), update notification + UnifiedPush/ntfy push +
   watch mode, notification split (app updates vs new videos), queue survives restarts, Synthwave.
@@ -44,6 +49,15 @@ not here.
 
 ## Open points
 
+- Round 41, untested on the phone: everything in it. Check first: a video over a change of network,
+  the bot card and its silent retries, picture-in-picture from a docked player in Formen and Side,
+  resuming a download started before the update (database 25 to 26), saving a channel group.
+- YouTube's bot check hangs on the IP address. The app uses the only client known to work without
+  running YouTube's JavaScript (visionOS). Another client would need that JavaScript run (signature
+  and "n" parameter): not built, and not checkable from here (youtube.com is blocked).
+- Left on purpose in round 41: unused upstream LibreTube code (R8 drops it, and deleting it makes
+  upstream merges harder); separate HTTP clients of parts with their own time limits; `summarizeStory`
+  and unused SSI and theme builder functions (their stages go on).
 - NEXT (user said "mach" on 2026-11-28, then stopped the agents: quota 92 % weekly, 96 % for the
   strongest model, reset Wed 21:00). Do both in a NEW session, inline, no agents, smallest slice
   first, and ask for the current usage before starting:
@@ -250,6 +264,7 @@ release `screens-<run>`.
 
 ## Build log (one line per build, newest first; older builds in git)
 
+- 148–154: sign-in cookies during playback, cookie and start-guard hardening, fewer permissions, test hooks out of the release, string files merged (details: MODIFICATIONS.md, 2026-12-04 and 2026-12-15).
 - 147: queue drops seen videos when the player goes on and at a restore.
 - 146: crash fix: the player view gets its tree owners before it moves into the fullscreen dialog.
 - 145: seen ledger (marks stay after a video is opened again, manual mark, backup, the history's "also clear watch positions" box works), update dialog pauses playback and blooms the app behind it. "Kurzfassung" for any video is built but NOT in this build (session branch, waits for the user).
