@@ -6,8 +6,6 @@ import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.LinearLayout
-import android.widget.RadioButton
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
@@ -18,7 +16,6 @@ import com.github.libretube.R
 import com.github.libretube.constants.IntentData
 import com.github.libretube.constants.PreferenceKeys
 import com.github.libretube.databinding.DialogShareBinding
-import com.github.libretube.db.DatabaseHolder.Database
 import com.github.libretube.enums.ShareObjectType
 import com.github.libretube.extensions.parcelable
 import com.github.libretube.extensions.serializable
@@ -30,8 +27,8 @@ import com.github.libretube.repo.UserDataRepositoryHelper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 class ShareDialog : DialogFragment() {
@@ -49,28 +46,7 @@ class ShareDialog : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        // get the api urls of the other custom instances
-        val customInstances = runBlocking(Dispatchers.IO) {
-            Database.customInstanceDao().getAll().filter { it.frontendUrl.isNotEmpty() }
-        }
-
         val binding = DialogShareBinding.inflate(layoutInflater)
-
-        // add one radio button per custom instance
-        for (customInstance in customInstances) {
-            val radioButton = RadioButton(context).apply {
-                text = customInstance.name
-                // the view ids are the hash code of the name
-                // this guarantees that the right instance is selected
-                // even if the order of the custom instances changed
-                id = customInstance.name.hashCode()
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            }
-        }
-
 
         if (shareObjectType == ShareObjectType.VIDEO) {
             binding.timeStampSwitchLayout.isVisible = true
@@ -116,20 +92,30 @@ class ShareDialog : DialogFragment() {
             .setTitle(getString(R.string.share))
             .setView(binding.root)
             .setPositiveButton(R.string.share) { _, _ ->
-                val intent = Intent(Intent.ACTION_SEND)
-                    .putExtra(Intent.EXTRA_TEXT, binding.linkPreview.text.toString())
-                    .putExtra(Intent.EXTRA_TITLE, shareData.title)
-                    .setType("text/plain")
-                    .apply {
-                        shareData.previewImageUrl?.let {
-                            val uri = runBlocking { generatePreviewUri(requireContext(), it) }
-                            clipData = ClipData.newRawUri(null, uri)
-                            data = uri
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val activity = requireActivity()
+                val text = binding.linkPreview.text.toString()
+                val title = shareData.title
+                val previewImageUrl = shareData.previewImageUrl
+                val chooserTitle = getString(R.string.shareTo)
+                // YT: the preview picture loads beside the page (it froze the app before), and only
+                // for a moment: the link matters more
+                activity.lifecycleScope.launch {
+                    val preview = previewImageUrl?.let {
+                        withTimeoutOrNull(PREVIEW_WAIT_MS) {
+                            runCatching { generatePreviewUri(activity, it) }.getOrNull()
                         }
                     }
-                val shareIntent = Intent.createChooser(intent, getString(R.string.shareTo))
-                requireContext().startActivity(shareIntent)
+                    val intent = Intent(Intent.ACTION_SEND)
+                        .putExtra(Intent.EXTRA_TEXT, text)
+                        .putExtra(Intent.EXTRA_TITLE, title)
+                        .setType("text/plain")
+                    if (preview != null) {
+                        intent.clipData = ClipData.newRawUri(null, preview)
+                        intent.data = preview
+                        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    activity.startActivity(Intent.createChooser(intent, chooserTitle))
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -175,5 +161,6 @@ class ShareDialog : DialogFragment() {
         const val YOUTUBE_FRONTEND_URL = "https://www.youtube.com"
         const val YOUTUBE_MUSIC_URL = "https://music.youtube.com"
         const val YOUTUBE_SHORT_URL = "https://youtu.be"
+        private const val PREVIEW_WAIT_MS = 2_000L
     }
 }

@@ -32,6 +32,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import java.util.stream.Collectors
+import java.io.IOException
+import java.io.OutputStream
 
 object ImportHelper {
     private const val IMPORT_THUMBNAIL_QUALITY = "mqdefault"
@@ -117,9 +119,7 @@ object ImportHelper {
                     NewPipeSubscription(it.name, 0, "$YOUTUBE_FRONTEND_URL/channel/${it.url}")
                 }
                 val newPipeSubscriptions = NewPipeSubscriptions(subscriptions = newPipeChannels)
-                context.contentResolver.openOutputStream(uri)?.use {
-                    JsonHelper.json.encodeToStream(newPipeSubscriptions, it)
-                }
+                writeExport(context, uri) { JsonHelper.json.encodeToStream(newPipeSubscriptions, it) }
             }
 
             ImportFormat.FREETUBE -> {
@@ -131,15 +131,24 @@ object ImportHelper {
                     )
                 }
                 val freeTubeSubscriptions = FreetubeSubscriptions(subscriptions = freeTubeChannels)
-                context.contentResolver.openOutputStream(uri)?.use {
-                    JsonHelper.json.encodeToStream(freeTubeSubscriptions, it)
-                }
+                writeExport(context, uri) { JsonHelper.json.encodeToStream(freeTubeSubscriptions, it) }
             }
 
             else -> throw IllegalArgumentException()
         }
+    }
 
-        context.toastFromMainDispatcher(R.string.exportsuccess)
+    /** YT: writes an export and says how it ended (without access to the file it used to say "Exported"). */
+    private suspend fun writeExport(context: Context, uri: Uri, write: (OutputStream) -> Unit) {
+        val done = try {
+            val stream = context.contentResolver.openOutputStream(uri) ?: throw IOException("no access to $uri")
+            stream.use(write)
+            true
+        } catch (e: Exception) {
+            Log.e(TAG(), "export failed", e)
+            false
+        }
+        context.toastFromMainDispatcher(if (done) R.string.exportsuccess else R.string.yt_export_failed)
     }
 
     /** YT: a broken or crafted file ends in a message, never in a crash. */
@@ -297,10 +306,7 @@ object ImportHelper {
                     PipedImportPlaylist(it.name, "playlist", "private", videos)
                 })
 
-                context.contentResolver.openOutputStream(uri)?.use {
-                    JsonHelper.json.encodeToStream(playlistFile, it)
-                }
-                context.toastFromMainDispatcher(R.string.exportsuccess)
+                writeExport(context, uri) { JsonHelper.json.encodeToStream(playlistFile, it) }
             }
 
             ImportFormat.FREETUBE -> {
@@ -319,10 +325,7 @@ object ImportHelper {
                     JsonHelper.json.encodeToString(playlist)
                 }
 
-                context.contentResolver.openOutputStream(uri)?.use {
-                    it.write(freeTubeExportDb.toByteArray())
-                }
-                context.toastFromMainDispatcher(R.string.exportsuccess)
+                writeExport(context, uri) { it.write(freeTubeExportDb.toByteArray()) }
             }
 
             ImportFormat.URLSORIDS -> {
@@ -330,10 +333,7 @@ object ImportHelper {
                     .flatMap { it.relatedStreams }
                     .joinToString("\n") { YOUTUBE_FRONTEND_URL + "/watch?v=" + it.url!!.toID() }
 
-                context.contentResolver.openOutputStream(uri)?.use {
-                    it.write(urlListExport.toByteArray())
-                }
-                context.toastFromMainDispatcher(R.string.exportsuccess)
+                writeExport(context, uri) { it.write(urlListExport.toByteArray()) }
             }
 
             else -> Unit

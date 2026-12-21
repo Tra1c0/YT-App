@@ -11,7 +11,7 @@ data class FeedProgress(
 sealed class FeedRefresh {
     object Automatically: FeedRefresh()
     object All: FeedRefresh()
-    class OnlySome(val channelIds: List<String>): FeedRefresh()
+    data class OnlySome(val channelIds: List<String>): FeedRefresh()
 }
 
 interface FeedRepository {

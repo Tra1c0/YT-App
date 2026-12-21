@@ -53,6 +53,9 @@ interface UserDataRepository {
     suspend fun createSubscriptionGroup(name: String): String
     suspend fun renameSubscriptionGroup(subscriptionGroupId: String, newName: String)
     suspend fun deleteSubscriptionGroup(subscriptionGroupId: String)
+
+    /** YT: keeps the order of the groups; the sync server knows none. */
+    suspend fun orderSubscriptionGroups(subscriptionGroupIds: List<String>) = Unit
     suspend fun getSubscriptionGroup(subscriptionGroupId: String): SubscriptionGroup
     suspend fun getSubscriptionGroups(): List<SubscriptionGroup>
     suspend fun addToSubscriptionGroup(subscriptionGroupId: String, channelId: String)

@@ -28,6 +28,7 @@ import com.github.libretube.helpers.PreferenceHelper
 import com.github.libretube.repo.FeedRefresh
 import com.github.libretube.ui.activities.MainActivity
 import com.github.libretube.ui.views.TimePickerPreference
+import com.github.libretube.util.DataSaverMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -211,11 +212,9 @@ class NotificationWorker(appContext: Context, parameters: WorkerParameters) :
     }
 
     private suspend fun downloadImage(url: String?): Bitmap? {
-        return if (PreferenceHelper.getBoolean(PreferenceKeys.DATA_SAVER_MODE, false)) {
-            ImageHelper.getImage(applicationContext, url)
-        } else {
-            null
-        }
+        // YT: the check was the wrong way round, and the setting is a text, not a switch: so no
+        // notification ever had a picture
+        return if (DataSaverMode.isEnabled(applicationContext)) null else ImageHelper.getImage(applicationContext, url)
     }
 
     private fun createNotificationBuilder(group: String): NotificationCompat.Builder {

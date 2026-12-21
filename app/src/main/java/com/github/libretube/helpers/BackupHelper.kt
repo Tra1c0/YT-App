@@ -23,6 +23,7 @@ import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import java.io.IOException
 
 /**
  * Backup and restore the preferences
@@ -34,9 +35,9 @@ object BackupHelper {
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun createAdvancedBackup(context: Context, uri: Uri, backupFile: BackupFile) {
         try {
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                JsonHelper.json.encodeToStream(backupFile, outputStream)
-            }
+            // YT: no stream is no backup: it used to be reported as written
+            val stream = context.contentResolver.openOutputStream(uri) ?: throw IOException("no access to $uri")
+            stream.use { JsonHelper.json.encodeToStream(backupFile, it) }
             context.toastFromMainDispatcher(R.string.backup_creation_success)
         } catch (e: Exception) {
             Log.e(TAG(), "Error while writing backup: $e")
@@ -63,7 +64,7 @@ object BackupHelper {
     private suspend fun restoreAdvancedBackupUnsafe(context: Context, uri: Uri) {
         val backupFile = context.contentResolver.openInputStream(uri)?.use {
             JsonHelper.json.decodeFromStream<BackupFile>(LimitedInputStream(it, MAX_BACKUP_BYTES))
-        } ?: return
+        } ?: throw IOException(context.getString(R.string.error))
 
         Database.watchHistoryDao().insertAll(backupFile.watchHistory.orEmpty())
         Database.searchHistoryDao().insertAll(backupFile.searchHistory.orEmpty())

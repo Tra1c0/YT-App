@@ -39,4 +39,13 @@ class YtAutoRetryTest {
             assertFalse("$kind", YtAutoRetry.onNetworkChange(kind))
         }
     }
+
+    @Test
+    fun aLostConnectionIsTriedAgainToo() {
+        // a server that does not answer is no change of the network
+        assertNull(YtAutoRetry.quickDelayMs(Kind.NETWORK, 0))
+        val later = all { YtAutoRetry.laterDelayMs(Kind.NETWORK, it) }
+        assertEquals(3, later.size)
+        assertEquals(later.sorted().distinct(), later)
+    }
 }

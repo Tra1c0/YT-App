@@ -64,11 +64,4 @@ object MediaExporter {
             }
         }
     }
-
-    fun copyFileContents(context: Context, input: Uri, output: Uri) {
-        copyFileContents(
-            context.contentResolver.openInputStream(input)!!,
-            context.contentResolver.openOutputStream(output)!!
-        )
-    }
 }

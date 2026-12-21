@@ -16,9 +16,9 @@ import com.github.libretube.databinding.DialogEditChannelGroupBinding
 import com.github.libretube.db.obj.SubscriptionGroup
 import com.github.libretube.extensions.toastFromMainDispatcher
 import com.github.libretube.repo.UserDataRepositoryHelper
+import com.github.libretube.repo.YtGroupEdit
 import com.github.libretube.ui.adapters.SubscriptionGroupChannelsAdapter
 import com.github.libretube.ui.models.SubscriptionsViewModel
-import com.github.libretube.ui.sheets.AddChannelToGroupSheet.Companion.applyChannelGroupsDiff
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
@@ -47,8 +47,6 @@ class EditChannelGroupSheet : ExpandedBottomSheet(R.layout.dialog_edit_channel_g
 
         binding.channelsRV.adapter = channelsAdapter
         binding.groupName.setText(viewModel.groupToEdit?.name)
-        val oldGroupName = viewModel.groupToEdit?.name.orEmpty()
-
         binding.channelsRV.layoutManager = LinearLayoutManager(context)
 
         binding.groupName.addTextChangedListener {
@@ -65,10 +63,8 @@ class EditChannelGroupSheet : ExpandedBottomSheet(R.layout.dialog_edit_channel_g
 
         updateConfirmStatus()
         binding.confirm.setOnClickListener {
-            val updatedGroup = viewModel.groupToEdit?.copy(
-                name = binding.groupName.text.toString().ifEmpty { return@setOnClickListener }
-            ) ?: return@setOnClickListener
-            saveGroup(updatedGroup, oldGroupName)
+            val name = binding.groupName.text.toString().ifEmpty { return@setOnClickListener }
+            saveGroup(viewModel.groupToEdit ?: return@setOnClickListener, name)
 
             dismiss()
         }
@@ -90,20 +86,16 @@ class EditChannelGroupSheet : ExpandedBottomSheet(R.layout.dialog_edit_channel_g
         }
     }
 
-    private fun saveGroup(group: SubscriptionGroup, oldGroupName: String) {
+    private fun saveGroup(oldGroup: SubscriptionGroup, name: String) {
         val context = requireContext().applicationContext
+        val channelIds = channelsInGroup
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                group.id =
-                    UserDataRepositoryHelper.userDataRepository.createSubscriptionGroup(group.name)
-                applyChannelGroupsDiff(group.id, group.channels, channelsInGroup)
-                group.channels = channelsInGroup
-
+                // YT: a changed group keeps the channels that stayed (YtGroupEdit)
                 viewModel.groups.postValue(
-                    viewModel.groups.value
-                        ?.filter { it.name != oldGroupName }
-                        ?.plus(group)
+                    YtGroupEdit.of(UserDataRepositoryHelper.userDataRepository)
+                        .save(oldGroup, name, channelIds, viewModel.groups.value.orEmpty())
                 )
             } catch (e: Exception) {
                 context.toastFromMainDispatcher(e.message.orEmpty())
@@ -139,13 +131,10 @@ class EditChannelGroupSheet : ExpandedBottomSheet(R.layout.dialog_edit_channel_g
             return getString(R.string.group_name_error_empty)
         }
 
-        // TODO: either remove this check or figure out how to support this for LibreTube sync server
-        //        val groupExists = runBlocking(Dispatchers.IO) {
-        //            DatabaseHolder.Database.subscriptionGroupsDao().exists(name)
-        //        }
-        //        if (groupExists && viewModel.groupToEdit?.name != name) {
-        //            return getString(R.string.group_name_error_exists)
-        //        }
+        // YT: a second group of that name would replace the first one
+        if (YtGroupEdit.nameTaken(name, viewModel.groupToEdit, viewModel.groups.value.orEmpty())) {
+            return getString(R.string.group_name_error_exists)
+        }
 
         return null
     }

@@ -202,6 +202,13 @@ class LocalUserDataRepository : UserDataRepository {
             .deleteGroup(subscriptionGroupId)
     }
 
+    override suspend fun orderSubscriptionGroups(subscriptionGroupIds: List<String>) {
+        val dao = Database.subscriptionGroupsDao()
+        subscriptionGroupIds.forEachIndexed { index, id ->
+            dao.getByName(id)?.takeIf { it.index != index }?.let { dao.updateGroup(it.copy(index = index)) }
+        }
+    }
+
     override suspend fun getSubscriptionGroup(subscriptionGroupId: String): SubscriptionGroup {
         return Database.subscriptionGroupsDao().getByName(subscriptionGroupId)!!
     }

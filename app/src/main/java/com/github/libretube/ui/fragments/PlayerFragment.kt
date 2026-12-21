@@ -48,6 +48,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withStarted
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -67,6 +68,7 @@ import com.github.libretube.constants.IntentData
 import com.github.libretube.databinding.ExoStyledPlayerControlViewBinding
 import com.github.libretube.databinding.FragmentPlayerBinding
 import com.github.libretube.db.DatabaseHolder
+import com.github.libretube.db.obj.DownloadWithItems
 import com.github.libretube.enums.FileType
 import com.github.libretube.enums.PlayerCommand
 import com.github.libretube.enums.PlayerEvent
@@ -76,6 +78,7 @@ import com.github.libretube.extensions.formatShort
 import com.github.libretube.extensions.parcelable
 import com.github.libretube.extensions.serializableExtra
 import com.github.libretube.extensions.toID
+import com.github.libretube.extensions.toastFromMainThread
 import com.github.libretube.extensions.togglePlayPauseState
 import com.github.libretube.extensions.updateIfChanged
 import com.github.libretube.helpers.BackgroundHelper
@@ -124,7 +127,6 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlin.io.path.exists
 import kotlin.math.absoluteValue
@@ -386,15 +388,25 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
                 return@registerForActivityResult
             }
 
+            val resolver = context?.contentResolver
             CoroutineScope(Dispatchers.IO).launch {
-                context?.contentResolver?.openOutputStream(uri)?.use { outputStream ->
-                    screenshotBitmap?.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
-                }
+                // YT: only a picture that was written is reported as saved
+                val saved = runCatching {
+                    resolver?.openOutputStream(uri)?.use { outputStream ->
+                        screenshotBitmap?.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+                    }
+                }.getOrNull() == true
                 screenshotBitmap = null
 
                 withContext(Dispatchers.Main) {
+                    // the page may be gone by now
+                    val view = view ?: return@withContext
+                    if (!saved) {
+                        view.context.toastFromMainThread(R.string.yt_export_failed)
+                        return@withContext
+                    }
                     Snackbar.make(
-                        requireView(),
+                        view,
                         R.string.screenshot_saved,
                         2500
                     ).apply {
@@ -507,40 +519,18 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
             }
         }
 
-        val localDownloadVersion = if (!isOffline && createNewSession) {
-            runBlocking(Dispatchers.IO) {
-                DatabaseHolder.Database.downloadDao().findById(videoId)
+        if (!isOffline && createNewSession) {
+            // YT: the page no longer waits for the database
+            viewLifecycleOwner.lifecycleScope.launch {
+                val downloaded = withContext(Dispatchers.IO) {
+                    runCatching { DatabaseHolder.Database.downloadDao().findById(videoId) }.getOrNull()
+                }
+                // the question about the downloaded video needs the page in sight
+                if (downloaded == null) startPlayback(playerData, createNewSession, null)
+                else viewLifecycleOwner.withStarted { startPlayback(playerData, createNewSession, downloaded) }
             }
-        } else null
-        if (localDownloadVersion != null) {
-            // the dialog must also be visible when in fullscreen, thus we need to use the activity's
-            // fragment manager and not the one from [PlayerFragment]
-            val fragmentManager = requireActivity().supportFragmentManager
-
-            fragmentManager.setFragmentResultListener(
-                PlayOfflineDialog.PLAY_OFFLINE_DIALOG_REQUEST_KEY, viewLifecycleOwner
-            ) { _, bundle ->
-                isOffline = bundle.getBoolean(IntentData.isPlayingOffline)
-
-                // start a new playback session - the method will read `isOffline` and decide whether
-                // to play the downloaded video based on it, so it's enough to set `isOffline` here
-                attachToPlayerService(playerData, true)
-            }
-
-            val downloadInfo = DownloadHelper.extractDownloadInfoText(
-                requireContext(),
-                localDownloadVersion
-            ).toTypedArray()
-
-            PlayOfflineDialog().apply {
-                arguments = bundleOf(
-                    IntentData.videoId to videoId,
-                    IntentData.videoTitle to localDownloadVersion.download.title,
-                    IntentData.downloadInfo to downloadInfo
-                )
-            }.show(fragmentManager, null)
         } else {
-            attachToPlayerService(playerData, createNewSession)
+            startPlayback(playerData, createNewSession, null)
         }
 
         val onBackPressedCallback = object : OnBackPressedCallback(true) {
@@ -593,6 +583,40 @@ class PlayerFragment : Fragment(R.layout.fragment_player), CustomPlayerCallback,
         }
 
         toggleVideoInfoVisibility(false)
+    }
+
+    /** YT: starts the player; a video that is also downloaded asks first which one to play. */
+    private fun startPlayback(playerData: PlayerData, createNewSession: Boolean, localDownloadVersion: DownloadWithItems?) {
+        if (localDownloadVersion != null) {
+            // the dialog must also be visible when in fullscreen, thus we need to use the activity's
+            // fragment manager and not the one from [PlayerFragment]
+            val fragmentManager = requireActivity().supportFragmentManager
+
+            fragmentManager.setFragmentResultListener(
+                PlayOfflineDialog.PLAY_OFFLINE_DIALOG_REQUEST_KEY, viewLifecycleOwner
+            ) { _, bundle ->
+                isOffline = bundle.getBoolean(IntentData.isPlayingOffline)
+
+                // start a new playback session - the method will read `isOffline` and decide whether
+                // to play the downloaded video based on it, so it's enough to set `isOffline` here
+                attachToPlayerService(playerData, true)
+            }
+
+            val downloadInfo = DownloadHelper.extractDownloadInfoText(
+                requireContext(),
+                localDownloadVersion
+            ).toTypedArray()
+
+            PlayOfflineDialog().apply {
+                arguments = bundleOf(
+                    IntentData.videoId to videoId,
+                    IntentData.videoTitle to localDownloadVersion.download.title,
+                    IntentData.downloadInfo to downloadInfo
+                )
+            }.show(fragmentManager, null)
+        } else {
+            attachToPlayerService(playerData, createNewSession)
+        }
     }
 
     // YT: this page let go of the controller itself, so its end is not the player's end

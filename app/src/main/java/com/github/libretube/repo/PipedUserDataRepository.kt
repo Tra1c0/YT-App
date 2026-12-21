@@ -167,6 +167,9 @@ class PipedUserDataRepository : UserDataRepository {
     override suspend fun deleteSubscriptionGroup(subscriptionGroupId: String) =
         localRepositoryDelegate.deleteSubscriptionGroup(subscriptionGroupId)
 
+    override suspend fun orderSubscriptionGroups(subscriptionGroupIds: List<String>) =
+        localRepositoryDelegate.orderSubscriptionGroups(subscriptionGroupIds)
+
     override suspend fun getSubscriptionGroup(subscriptionGroupId: String) =
         localRepositoryDelegate.getSubscriptionGroup(subscriptionGroupId)
 

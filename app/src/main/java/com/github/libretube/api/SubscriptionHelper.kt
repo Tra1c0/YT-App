@@ -48,7 +48,7 @@ object SubscriptionHelper {
             if (cached.isNotEmpty() || !isFeedRefreshDue()) return cached
             return getFeed(FeedRefresh.All, onProgressUpdate)
         }
-        return feedFlight.run(onProgressUpdate) { progress -> feedRepository.getFeed(refresh, progress) }
+        return feedFlight.run(refresh, onProgressUpdate) { progress -> feedRepository.getFeed(refresh, progress) }
     }
 
     /** YT: whether the cached feed is old enough for a refresh in the background. */

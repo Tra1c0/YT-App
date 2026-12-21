@@ -313,4 +313,6 @@
     <string name="yt_stream_error_open">In YouTube öffnen</string>
     <string name="yt_stream_error_next">Nächstes Video</string>
     <string name="yt_stream_error_open_failed">Keine App kann dieses Video öffnen</string>
+    <!-- An export or a screenshot -->
+    <string name="yt_export_failed">Die Datei konnte nicht geschrieben werden.</string>
 </resources>

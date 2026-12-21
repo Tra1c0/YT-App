@@ -11,6 +11,7 @@ import com.github.libretube.databinding.DialogSubscriptionGroupsBinding
 import com.github.libretube.db.obj.SubscriptionGroup
 import com.github.libretube.extensions.move
 import com.github.libretube.extensions.setOnDraggedListener
+import com.github.libretube.repo.UserDataRepositoryHelper
 import com.github.libretube.ui.adapters.SubscriptionGroupsAdapter
 import com.github.libretube.ui.models.SubscriptionsViewModel
 import com.github.libretube.ui.sheets.AddChannelToGroupSheet.Companion.applyGroupsDiff
@@ -48,6 +49,10 @@ class ChannelGroupsSheet : ExpandedBottomSheet(R.layout.dialog_subscription_grou
             viewModel.groups.value?.forEachIndexed { index, group -> group.index = index }
             CoroutineScope(Dispatchers.IO).launch {
                 applyGroupsDiff(groupsBeforeChange, adapter.groups)
+                // YT: the order was only kept until the app ended
+                runCatching {
+                    UserDataRepositoryHelper.userDataRepository.orderSubscriptionGroups(adapter.groups.map { it.id })
+                }
             }
             dismiss()
         }

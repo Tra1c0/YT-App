@@ -32,7 +32,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlin.io.path.exists
 import kotlin.io.path.fileSize
@@ -173,31 +172,31 @@ class DownloadsAdapter(
     }
 
     private fun deleteDownload(position: Int) {
+        // YT: the item, not its place: the list may have changed by the time the files are gone
+        val item = currentList.getOrNull(position) ?: return
         CoroutineScope(Dispatchers.IO).launch {
-            DownloadHelper.deleteDownloadIncludingFiles(getItem(position))
+            DownloadHelper.deleteDownloadIncludingFiles(item)
 
             withContext(Dispatchers.Main) {
-                submitList(currentList.toMutableList().also {
-                    it.removeAt(position)
-                })
+                submitList(currentList.filter { it.download.videoId != item.download.videoId })
             }
         }
     }
 
     fun deleteAllDownloads(onlyDeleteWatched: Boolean) {
-        val (toDelete, toKeep) = currentList.partition {
-            !onlyDeleteWatched || runBlocking(Dispatchers.IO) {
-                DatabaseHelper.isVideoWatched(it.download.videoId, it.download.duration ?: 0)
-            }
-        }
-
+        val shown = currentList.toList()
         CoroutineScope(Dispatchers.IO).launch {
+            val toDelete = shown.filter {
+                !onlyDeleteWatched ||
+                    DatabaseHelper.isVideoWatched(it.download.videoId, it.download.duration ?: 0)
+            }
             for (item in toDelete) {
                 DownloadHelper.deleteDownloadIncludingFiles(item)
             }
 
+            val gone = toDelete.mapTo(HashSet()) { it.download.videoId }
             withContext(Dispatchers.Main) {
-                submitList(toKeep)
+                submitList(currentList.filter { it.download.videoId !in gone })
             }
         }
     }

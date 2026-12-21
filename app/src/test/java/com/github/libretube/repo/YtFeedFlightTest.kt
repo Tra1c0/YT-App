@@ -23,7 +23,7 @@ class YtFeedFlightTest {
         val gate = CompletableDeferred<Unit>()
         val progressSeen = AtomicInteger()
         val first = async {
-            flight.run({}) { progress ->
+            flight.run("all", {}) { progress ->
                 runs.incrementAndGet()
                 gate.await()
                 progress(FeedProgress(1, 1))
@@ -33,7 +33,7 @@ class YtFeedFlightTest {
         withTimeout(2_000) { while (!flight.running) yield() }
         // undispatched: the second call registers before the gate opens
         val second = async(start = CoroutineStart.UNDISPATCHED) {
-            flight.run({ progressSeen.incrementAndGet() }) { runs.incrementAndGet(); 0 }
+            flight.run("all", { progressSeen.incrementAndGet() }) { runs.incrementAndGet(); 0 }
         }
         gate.complete(Unit)
         assertEquals(42, first.await())
@@ -46,15 +46,41 @@ class YtFeedFlightTest {
     @Test
     fun aCallerAfterTheRefreshStartsANewOne() = runBlocking {
         val flight = YtFeedFlight<Int>(CoroutineScope(SupervisorJob() + Dispatchers.Default))
-        assertEquals(1, flight.run({}) { 1 })
-        assertEquals(2, flight.run({}) { 2 })
+        assertEquals(1, flight.run("all", {}) { 1 })
+        assertEquals(2, flight.run("all", {}) { 2 })
     }
 
     @Test
     fun aFailureReachesTheCallerAndTheNextCallRunsAgain() = runBlocking {
         val flight = YtFeedFlight<Int>(CoroutineScope(SupervisorJob() + Dispatchers.Default))
-        val failed = runCatching { flight.run({}) { error("offline") } }
+        val failed = runCatching { flight.run("all", {}) { error("offline") } }
         assertTrue(failed.isFailure)
-        assertEquals(3, flight.run({}) { 3 })
+        assertEquals(3, flight.run("all", {}) { 3 })
+    }
+
+    @Test
+    fun aRefreshOfAllChannelsDoesNotJoinTheOneOfAGroup() = runBlocking {
+        val flight = YtFeedFlight<String>(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val gate = CompletableDeferred<Unit>()
+        val order = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val group = async { flight.run(listOf("a"), {}) { gate.await(); order += "group"; "group" } }
+        withTimeout(2_000) { while (!flight.running) yield() }
+        val all = async(start = CoroutineStart.UNDISPATCHED) { flight.run("all", {}) { order += "all"; "all" } }
+        gate.complete(Unit)
+        assertEquals("group", group.await())
+        assertEquals("all", all.await())
+        assertEquals("one after the other", listOf("group", "all"), order.toList())
+    }
+
+    @Test
+    fun aFailedRefreshOfAGroupDoesNotFailTheOthers() = runBlocking {
+        val flight = YtFeedFlight<String>(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val gate = CompletableDeferred<Unit>()
+        val group = async { runCatching { flight.run(listOf("a"), {}) { gate.await(); error("offline") } } }
+        withTimeout(2_000) { while (!flight.running) yield() }
+        val all = async(start = CoroutineStart.UNDISPATCHED) { flight.run("all", {}) { "all" } }
+        gate.complete(Unit)
+        assertTrue(group.await().isFailure)
+        assertEquals("all", all.await())
     }
 }

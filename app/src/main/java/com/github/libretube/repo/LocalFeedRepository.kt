@@ -90,18 +90,22 @@ class LocalFeedRepository : FeedRepository {
         }
 
         DatabaseHolder.Database.feedDao().cleanUpOlderThan(minimumDateMillis)
-        refreshFeed(channelIdsToRefresh, minimumDateMillis, onProgressUpdate)
-        PreferenceHelper.putLong(PreferenceKeys.LAST_LOCAL_FEED_REFRESH_TIMESTAMP_MILLIS, nowMillis)
+        val failed = refreshFeed(channelIdsToRefresh, minimumDateMillis, onProgressUpdate)
+        // YT: only a refresh that worked counts as one (YtFeedStamp)
+        if (YtFeedStamp.isFresh(refresh is FeedRefresh.All, channelIdsToRefresh.size, failed)) {
+            PreferenceHelper.putLong(PreferenceKeys.LAST_LOCAL_FEED_REFRESH_TIMESTAMP_MILLIS, nowMillis)
+        }
 
         return DatabaseHolder.Database.feedDao().getAll().map(SubscriptionsFeedItem::toStreamItem)
     }
 
+    /** Returns how many of the channels could not be fetched. */
     private suspend fun refreshFeed(
         channelIds: List<String>,
         minimumDateMillis: Long,
         onProgressUpdate: (FeedProgress) -> Unit
-    ) {
-        if (channelIds.isEmpty()) return
+    ): Int {
+        if (channelIds.isEmpty()) return 0
 
         // YT: a sliding window of CHANNEL_CONCURRENCY channels instead of rounds of five that
         // each waited for their slowest channel (one full channel fetch held up four quick RSS
@@ -110,6 +114,7 @@ class LocalFeedRepository : FeedRepository {
         val startedAt = System.currentTimeMillis()
         val totalExtractionCount = AtomicInteger()
         val fullFetchCount = AtomicInteger()
+        val failedCount = AtomicInteger()
         val pauseUntil = AtomicLong(0)
         val permits = Semaphore(CHANNEL_CONCURRENCY)
         val changedChannels = ConcurrentLinkedQueue<Subscription>()
@@ -139,6 +144,7 @@ class LocalFeedRepository : FeedRepository {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
+                            failedCount.incrementAndGet()
                             Log.e(channelId, e.stackTraceToString())
                         } finally {
                             withContext(NonCancellable + Dispatchers.Main) {
@@ -158,9 +164,10 @@ class LocalFeedRepository : FeedRepository {
         }
         Log.i(
             "YtFeed",
-            "refreshed ${channelIds.size} channels (${fullFetchCount.get()} fully) in " +
+            "refreshed ${channelIds.size} channels (${fullFetchCount.get()} fully, ${failedCount.get()} failed) in " +
                 "${System.currentTimeMillis() - startedAt} ms"
         )
+        return failedCount.get()
     }
 
     private suspend fun getRelatedStreams(
