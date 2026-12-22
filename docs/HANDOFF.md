@@ -8,12 +8,12 @@ not here.
 
 ## Current state
 
-- Round 41 (2026-12-21), merged into `main` with the user's yes (build after 154): the
+- Round 41 (2026-12-21), merged into `main` with the user's yes (build 155): the
   user's report (video stops or hangs, the bar disappears, error gone too fast, design over the
   picture-in-picture video) and a list of 24 gaps, all worked off ("Setz die Liste in deiner
   Reihenfolge um"). Unit tests and a local release build only, nothing tried on a phone or against
   YouTube. Next: what the user reports from the phone (see Open points).
-- Latest release: build 154 on `main` (per-build details: Build log below). Recent rounds built:
+- Latest release: build 155 on `main` (per-build details: Build log below). Recent rounds built:
   News overlay (pinch on the home; stories; cited summaries with a provider choice: OpenAI,
   Anthropic, Gemini, Mistral, OpenAI-compatible), update notification + UnifiedPush/ntfy push +
   watch mode, notification split (app updates vs new videos), queue survives restarts, Synthwave.
@@ -264,6 +264,7 @@ release `screens-<run>`.
 
 ## Build log (one line per build, newest first; older builds in git)
 
+- 155: playback survives errors, bot check retried by itself, SABR and downloads reworked (database 26), channel groups keep their channels, no silent failures in feed, backup, import and export.
 - 148–154: sign-in cookies during playback, cookie and start-guard hardening, fewer permissions, test hooks out of the release, string files merged (details: MODIFICATIONS.md, 2026-12-04 and 2026-12-15).
 - 147: queue drops seen videos when the player goes on and at a restore.
 - 146: crash fix: the player view gets its tree owners before it moves into the fullscreen dialog.
