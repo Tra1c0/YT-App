@@ -10,7 +10,8 @@ capabilities), the person can additionally switch on a copy there; it is off by 
 
 Published artifact: serve the files of `app/` under the same relative paths and declare
 `downloads`, `db`, `user` and `ui` (`claims: "all"`). Without them the page still works; saving files
-falls back to a plain link.
+falls back to a plain link. The viewer refuses the screen wake lock, so the screen can turn off during a
+session there.
 
 ## Run
 
