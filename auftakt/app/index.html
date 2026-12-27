@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auftakt</title>
+<meta name="claude:search" content="Auftakt is a German starting aid: it proposes one small activity, counts you in like a band and turns the day into generated music drawn as a playable vinyl record. You guess how good something will be, rate it afterwards and compare. Indigo, record-player look.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <span class="wordmark">Auftakt</span>
+    <button id="sound" class="head-btn" type="button" aria-pressed="true">Ton an</button>
+    <button id="help" class="head-btn" type="button">Hilfe</button>
+  </header>
+  <p id="notice" class="notice" hidden></p>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Bereiche">
+    <a href="#heute">Heute</a>
+    <a href="#platten">Platten</a>
+    <a href="#abgleich">Abgleich</a>
+    <a href="#repertoire">Repertoire</a>
+  </nav>
+</div>
+<div id="stage" class="stage" role="dialog" aria-modal="true" aria-label="Sitzung" hidden></div>
+<dialog id="sheet" class="sheet"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="vendor/lame.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/composer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/record.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

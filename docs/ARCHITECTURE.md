@@ -35,6 +35,7 @@ files: A mini player, B minimize drag, C player gestures, D home and feed, E com
 
 > Fork facts, conventions, the module hooks every feature plugs into, shared state.
 
+- `auftakt/` is a separate web app (no part of the APK, no Gradle module); details in the README inside that folder.
 - Fork of LibreTube 32.1 (commit 9380ab045). Package `app.tra1c0.yt`, version name `32.1-yt.N`,
   version code `72*100000 + N` (N = CI run number, env `YT_BUILD_NUMBER`).
 - Kotlin, Views + Jetpack Compose, media3 (version in `gradle/libs.versions.toml`), minSdk 26,
