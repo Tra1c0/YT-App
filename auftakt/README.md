@@ -23,6 +23,8 @@ python3 -m http.server 8765 --directory auftakt/app   # then open http://127.0.0
 ```sh
 node --test auftakt/tests/*.test.js     # planner, store, comparison, composer
 node auftakt/tests/e2e.js               # whole loop in Chromium (needs the server above and Playwright)
+node auftakt/tests/regress.js           # defects found once: double taps, two tabs, undo, focus, ...
+node auftakt/tests/account.js           # account copy, against a stand-in for the host
 ```
 
 ## Files

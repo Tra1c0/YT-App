@@ -9,9 +9,9 @@ const NOW = at(2026, 12, 27, 15);
 
 function logged(state, actId, when, predicted, actual, energy = 1) {
   const act = state.activities.find((a) => a.id === actId);
-  Core.startSession(state, act, { predicted }, when);
+  Core.startSession(state, act, { predicted, energy }, when);
   Core.endSession(state, true, when + 5 * 60000);
-  return Core.logSession(state, actual, when + 6 * 60000, energy);
+  return Core.logSession(state, actual, when + 6 * 60000);
 }
 
 test('a day ends at four in the morning', () => {
@@ -45,7 +45,7 @@ test('the small version is what gets logged, with at most two minutes planned', 
   assert.equal(state.active.name, 'Nur das Wasser anstellen');
   assert.equal(state.active.minutes, 2);
   Core.endSession(state, false, NOW + 30000);
-  const entry = Core.logSession(state, 6, NOW + 40000, 0);
+  const entry = Core.logSession(state, 6, NOW + 40000);
   assert.equal(entry.finished, false);
   assert.equal(entry.seconds, 30);
   assert.equal(entry.predicted, 3);
@@ -209,4 +209,28 @@ test('the tab sounds the same notes the app plays', () => {
     const lowest = first.reverse().find((l) => /\d/.test(l));
     assert.equal(open_[lowest[0]] + Number(lowest.match(/\d/)[0]), song.roots[0]);
   }
+});
+
+test('an entry keeps the energy it was started with, also across a reload', () => {
+  const state = Core.createState();
+  Core.startSession(state, state.activities[0], { energy: 3 }, NOW);
+  const reloaded = Core.sanitize(JSON.parse(JSON.stringify(state)));
+  assert.equal(Core.logSession(reloaded, 5, NOW + 24 * 3600000).energy, 3);
+});
+
+test('when nothing fits the energy level, the reason says so', () => {
+  const state = Core.createState();
+  state.activities.forEach((a) => (a.on = a.id === 'training'));
+  assert.equal(Core.rank(state, NOW, 0)[0].reason, 'Braucht eigentlich mindestens „Voll“');
+});
+
+test('a file cannot invent categories out of object internals', () => {
+  const raw = Core.createState();
+  raw.activities.push({ id: 'x', name: 'x', cat: 'constructor' });
+  raw.entries.push({ id: 'y', name: 'y', cat: 'toString', day: '2026-12-01' });
+  raw.active = { name: 'z', cat: '__proto__', startedAt: NOW };
+  const clean = Core.sanitize(JSON.parse(JSON.stringify(raw)));
+  assert.equal(clean.activities.length, 20);
+  assert.equal(clean.entries.length, 0);
+  assert.equal(clean.active, null);
 });

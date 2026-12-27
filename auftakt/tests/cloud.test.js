@@ -23,7 +23,7 @@ function withEntries(days) {
   days.forEach((day, i) => {
     const at = new Date(day + 'T12:00:00').getTime();
     Core.startSession(state, state.activities[i % 5], { predicted: 3 }, at);
-    Core.logSession(state, 6, at + 60000, 1);
+    Core.logSession(state, 6, at + 60000);
   });
   return state;
 }

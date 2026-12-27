@@ -100,6 +100,8 @@ a { color: var(--paper); }
 
 /* ---------- stage (count-in, session, rating) ---------- */
 body.staged { overflow: hidden; }
+body.settling #app, body.settling .stage-inner { pointer-events: none; }
+.stage h2:focus, #view h1:focus { outline: none; }
 .stage { position: fixed; inset: 0; z-index: 5; overflow-y: auto; background: radial-gradient(100% 60% at 50% 30%, #2c246d, var(--pit) 75%); }
 .stage-inner { min-height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 16px; padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); text-align: center; }
 .count { font: 900 min(72vw, 40vh, 320px)/1 var(--display); color: var(--lamp); min-height: 1em; }
@@ -165,7 +167,7 @@ details p { margin-bottom: 12px; font-size: 15px; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .number { font: 900 34px/1.1 var(--display); text-decoration: none; display: inline-block; min-height: 40px; }
 pre.tab { background: var(--wax); border-radius: 10px; padding: 10px 12px; font: 13px/1.35 ui-monospace, "DejaVu Sans Mono", monospace; overflow-x: auto; margin: 0; }
-.toast { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; z-index: 8; background: var(--paper); color: var(--night); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; }
+.toast { position: fixed; left: 12px; right: 12px; top: calc(60px + env(safe-area-inset-top)); max-width: 480px; margin: 0 auto; z-index: 8; background: var(--paper); color: var(--night); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; }
 .toast button { font-weight: 700; text-decoration: underline; min-height: 40px; }
 
 @media (max-height: 799px) and (max-width: 899px) {

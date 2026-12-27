@@ -226,6 +226,11 @@
     save();
   }
 
+  function applySound() {
+    engine.setMuted(!state.settings.sound);
+    paintSound();
+  }
+
   function unlockSound() {
     engine.setMuted(!state.settings.sound);
     engine.unlock();
@@ -267,11 +272,11 @@
     paintRecords();
   }
 
+  const PLAY_LABELS = { day: ['Abspielen', 'Stopp'], week: ['Die letzten sieben Tage am Stück', 'Stopp'] };
+  const playLabel = (kind) => PLAY_LABELS[kind][playingDay ? 1 : 0];
+
   function refreshPlayButtons() {
-    for (const b of document.querySelectorAll('[data-play]')) {
-      const on = !!playingDay;
-      if (b.dataset.play === 'label') b.textContent = on ? 'Stopp' : 'Abspielen';
-    }
+    for (const b of document.querySelectorAll('[data-play]')) b.textContent = playLabel(b.dataset.play);
   }
 
   /* ---------- record views and animation ---------- */
@@ -404,8 +409,9 @@
   function proposalBlock() {
     const p = currentProposal();
     if (!p) {
-      return h('div', { class: 'proposal stack' }, h('h1', null, 'Dein Repertoire ist leer'),
-        h('a', { class: 'btn', href: '#repertoire' }, 'Ein Stück hinzufügen'));
+      const any = state.activities.length > 0;
+      return h('div', { class: 'proposal stack' }, h('h1', null, any ? 'Alles ist ausgeschaltet' : 'Dein Repertoire ist leer'),
+        h('a', { class: 'btn', href: '#repertoire' }, any ? 'Im Repertoire einschalten' : 'Ein Stück hinzufügen'));
     }
     const { act } = p;
     const small = ui.small && !!act.small;
@@ -417,7 +423,7 @@
       h('p', { class: 'why' }, h('span', { class: 'ink', style: `background:${Core.CATS[act.cat].ink}` }),
         h('span', null, `${minutes} Min. · ${p.reason}`)),
       h('div', { class: 'swap' },
-        act.small ? h('button', { type: 'button', 'aria-pressed': String(small), onclick: () => { ui.small = !ui.small; render(); } }, small ? 'Wieder normal' : 'Kleiner') : null,
+        act.small ? h('button', { type: 'button', 'data-key': 'small', 'aria-pressed': String(small), onclick: () => { ui.small = !ui.small; render(); } }, small ? 'Wieder normal' : 'Kleiner') : null,
         h('button', {
           type: 'button',
           onclick: () => {
@@ -456,7 +462,8 @@
         h('button', {
           type: 'button', class: 'link', 'aria-label': `„${p.text}“ erledigt`,
           onclick: () => {
-            const at = state.parked.indexOf(p);
+            const at = state.parked.findIndex((x) => x.id === p.id);
+            if (at < 0) return render();
             state.parked.splice(at, 1);
             forget(p.id);
             save();
@@ -483,13 +490,31 @@
   let parkDraft = '';
   let wakeLock = null;
 
+  let settleTimer = null;
+
+  /* A screen that has just changed ignores the second half of a double tap. */
+  function settle() {
+    document.body.classList.add('settling');
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => document.body.classList.remove('settling'), 450);
+  }
+
+  function focusHeading(el) {
+    if (!el) return;
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  }
+
   function openStage(...content) {
+    settle();
+    if ($('#toast button')) $('#toast').hidden = true; // an undo offer belongs to the screen before
     const stage = $('#stage');
     stage.replaceChildren(h('div', { class: 'stage-inner' }, content));
     stage.hidden = false;
     stage.scrollTop = 0;
     document.body.classList.add('staged');
     $('#app').inert = true;
+    focusHeading($('h2', stage));
   }
 
   function clearStageTimers() {
@@ -506,12 +531,16 @@
     stage.replaceChildren();
     document.body.classList.remove('staged');
     $('#app').inert = false;
+    settle();
     render();
+    focusHeading($('#view h1'));
   }
 
   async function keepAwake() {
     try {
-      wakeLock = await navigator.wakeLock.request('screen');
+      const lock = await navigator.wakeLock.request('screen');
+      if (!$('#park')) return lock.release(); // the session was left while we waited
+      wakeLock = lock;
     } catch (err) {
       wakeLock = null;
     }
@@ -531,7 +560,8 @@
   function startCount(act, opts) {
     stopDay();
     unlockSound();
-    const { song, barAt } = sessionMix(todayKey(), act.cat);
+    const energy = energyNow();
+    const { song, barAt } = sessionMix(todayKey(), act.cat, energy);
     const { beats, downbeat } = engine.countIn(song.bpm);
     engine.prepare(barAt, 20);
     const numeral = h('p', { class: 'count', 'aria-live': 'assertive' }, ' ');
@@ -557,7 +587,7 @@
     });
     stageTimers.push(setTimeout(() => {
       clearStageTimers();
-      Core.startSession(state, act, opts, Date.now());
+      Core.startSession(state, act, { ...opts, energy }, Date.now());
       ui.pick = 0;
       ui.small = false;
       ui.chosen = null;
@@ -566,9 +596,9 @@
     }, Math.max(0, downbeat - 0.1) * 1000));
   }
 
-  function sessionMix(day, cat) {
+  function sessionMix(day, cat, energy) {
     const earlier = entriesOf(day);
-    const song = Composer.buildSong(day, earlier.length ? earlier[0].energy : energyNow());
+    const song = Composer.buildSong(day, earlier.length ? earlier[0].energy : energy);
     const inst = Core.CATS[cat].inst;
     const earned = Composer.layersFromEntries(earlier);
     const barAt = (i) => {
@@ -582,7 +612,7 @@
     const active = state.active;
     if (!active) return closeStage();
     const day = Core.dayKey(active.startedAt);
-    const { earlier, song, inst, earned, barAt } = sessionMix(day, active.cat);
+    const { earlier, song, inst, earned, barAt } = sessionMix(day, active.cat, active.energy);
     if (withSound) {
       engine.play(barAt, { delay: 0.1 });
       keepAwake();
@@ -648,7 +678,7 @@
         h('button', { type: 'button', class: 'btn', onclick: () => finish(false, song) }, 'Aufhören, zählt trotzdem'),
         sound),
       h('form', { class: 'park', onsubmit: parkIt }, park, h('button', { type: 'submit', class: 'btn' }, 'Parken')),
-      h('button', { type: 'button', class: 'link', onclick: discard }, 'War ein Versehen, verwerfen'));
+      h('button', { type: 'button', class: 'link', onclick: () => discard() }, 'War ein Versehen, verwerfen'));
     paintSound();
 
     const update = () => {
@@ -662,7 +692,17 @@
     animate();
   }
 
+  /* Text typed into the parking field but not sent yet is still a thought worth keeping. */
+  function keepThought() {
+    const field = $('#park');
+    const text = field ? field.value.trim() : '';
+    if (text) state.parked.push({ id: Core.uid(), text, ts: Date.now() });
+    if (field) field.value = '';
+    parkDraft = '';
+  }
+
   function finish(finished, song) {
+    keepThought();
     clearStageTimers();
     releaseWake();
     Core.endSession(state, finished, Date.now());
@@ -672,13 +712,20 @@
     showRating();
   }
 
-  function discard() {
+  function discard(late) {
     const dropped = state.active;
+    keepThought();
     engine.stop(0.2);
     state.active = null;
     save();
     closeStage();
-    toast('Verworfen.', 'Zurückholen', () => { state.active = dropped; save(); showSession(false); });
+    toast('Verworfen.', 'Zurückholen', () => {
+      if (!$('#stage').hidden || state.active) return; // something else is running by now
+      state.active = dropped;
+      save();
+      if (dropped.endedAt) showRating(late);
+      else showSession(false);
+    });
   }
 
   /* The guess stays hidden here, so it does not pull the rating towards itself. */
@@ -688,7 +735,7 @@
     painters.clear();
     const record = (actual) => {
       if (!state.active) return; // a second tap while the first was still ringing
-      const entry = Core.logSession(state, actual, Date.now(), energyNow());
+      const entry = Core.logSession(state, actual, Date.now());
       save();
       showReveal(entry);
     };
@@ -697,7 +744,7 @@
       h('p', { class: 'dim' }, late ? 'Das ist eine Weile her. Wie war es, soweit du dich erinnerst?' : active.name),
       fretboard('Bewertung von 0 bis 10', (v) => stageTimers.push(setTimeout(() => record(v), 260))),
       h('button', { type: 'button', class: 'btn', onclick: () => record(null) }, 'Ohne Bewertung eintragen'),
-      h('button', { type: 'button', class: 'link', onclick: discard }, 'Nicht eintragen'));
+      h('button', { type: 'button', class: 'link', onclick: () => discard(late) }, 'Nicht eintragen'));
   }
 
   function verdict(entry) {
@@ -705,7 +752,8 @@
     if (a === null) return { title: 'Eingeschnitten', body: 'Der neue Ring ist auf deiner Platte.' };
     if (p === null) return { title: `${a} von 10`, body: 'Der neue Ring ist auf deiner Platte.' };
     const diff = a - p;
-    const body = diff > 0 ? `${diff} besser als gedacht.` : diff < 0 ? `${-diff} schlechter als gedacht. Gut zu wissen, und angefangen hast du trotzdem.` : 'Genau wie gedacht.';
+    const points = Math.abs(diff) === 1 ? '1 Punkt' : `${Math.abs(diff)} Punkte`;
+    const body = diff > 0 ? `${points} besser als gedacht.` : diff < 0 ? `${points} schlechter als gedacht. Gut zu wissen, und angefangen hast du trotzdem.` : 'Genau wie gedacht.';
     return { title: `Geschätzt ${p}. Wirklich ${a}.`, body };
   }
 
@@ -723,7 +771,7 @@
       canvas,
       h('h2', null, text.title),
       h('p', { class: 'verdict' }, text.body),
-      h('p', { class: 'dim small' }, `${Core.CATS[entry.cat].instName} ist jetzt in deinem Stück von ${day === todayKey() ? 'heute' : longDay(day)}.`),
+      h('p', { class: 'dim small' }, `Jetzt in deinem Stück von ${day === todayKey() ? 'heute' : longDay(day)}: ${Core.CATS[entry.cat].instName}.`),
       h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { stopDay(); closeStage(); window.scrollTo(0, 0); } }, 'Weiter'));
 
     const began = performance.now() + 300;
@@ -795,7 +843,7 @@
         h('button', { type: 'button', 'aria-label': 'Nächster Monat', onclick: () => step(1) }, '›')),
       h('div', { class: 'grid' }, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => h('b', null, d)), cells),
       h('div', { class: 'stack', style: 'margin-top:22px' },
-        week.length > 1 ? h('button', { type: 'button', class: 'btn', onclick: () => (playingDay ? stopDay() : playDays(week, 4)) }, 'Die letzten sieben Tage am Stück') : null,
+        week.length > 1 ? h('button', { type: 'button', class: 'btn', 'data-play': 'week', onclick: () => (playingDay ? stopDay() : playDays(week, 4)) }, playLabel('week')) : null,
         h('p', { class: 'dim small' }, byDay.size
           ? 'Jeder Tag mit mindestens einem Stück ist eine Platte. Ein Strich ist eine Pause, und Pausen gehören zur Musik.'
           : 'Noch keine Platte. Die erste entsteht, sobald du etwas anzählst.')));
@@ -813,11 +861,11 @@
       return [
         canvas,
         h('div', { class: 'row row-center' },
-          h('button', { type: 'button', class: 'btn', 'data-play': 'label', onclick: () => (playingDay ? stopDay() : playDays([day])) }, playingDay ? 'Stopp' : 'Abspielen'),
+          h('button', { type: 'button', class: 'btn', 'data-play': 'day', onclick: () => (playingDay ? stopDay() : playDays([day])) }, playLabel('day')),
           h('button', { type: 'button', class: 'btn', onclick: (e) => exportDay(day, e.currentTarget) }, 'Als MP3 speichern')),
         h('ul', { class: 'plain' }, list.map((e) => entryRow(e, day))),
         h('details', null, h('summary', null, 'Das Riff dieses Tages für deine Gitarre'),
-          h('p', { class: 'dim small' }, `E-Standard, ${song.bpm} BPM, PM = mit dem Handballen abdämpfen.${hasGuitar ? '' : ' In der Aufnahme ist die Gitarre erst, wenn ein Stück aus „Schaffen“ dabei ist.'}`),
+          h('p', { class: 'dim small' }, `E-Standard, ${song.bpm} BPM, PM = mit dem Handballen abdämpfen.${hasGuitar ? '' : ' In der Aufnahme hörst du die Gitarre erst, wenn ein Stück aus „Schaffen“ dabei ist.'}`),
           h('div', { class: 'stack' }, Composer.tabFor(song).map((b) => h('div', null,
             b.times > 1 ? h('p', { class: 'dim small' }, `${b.times} Takte`) : null,
             h('pre', { class: 'tab' }, b.text)))))
@@ -871,7 +919,10 @@
         await downloads.save({ filename, data: blob });
         toast('Gespeichert.');
       } catch (err) {
-        toast(err && err.code === 'declined' ? 'Nicht gespeichert.' : 'Speichern geht in dieser Ansicht nicht. Öffne die Seite im Browser.');
+        const code = err && err.code;
+        toast(code === 'declined' ? 'Nicht gespeichert.'
+          : code === 'rate_limited' ? 'Gerade zu viele Speicherungen. Versuch es gleich noch einmal.'
+            : 'Speichern geht in dieser Ansicht nicht. Öffne die Seite im Browser.');
       }
       return;
     }
@@ -972,8 +1023,12 @@
           name: name.value.trim(), small: small.value.trim(), cat: cat.value, energy: Number(energy.value),
           minutes: Math.min(600, Math.max(1, Math.round(Number(minutes.value) || 5)))
         };
-        if (existing) Object.assign(existing, next);
-        else state.activities.push({ id: Core.uid(), ...next, on: true });
+        const target = existing && activity(existing.id);
+        if (target) Object.assign(target, next);
+        else if (existing) {
+          recall(existing.id);
+          state.activities.push({ ...existing, ...next });
+        } else state.activities.push({ id: Core.uid(), ...next, on: true });
         save();
         closeSheet();
         render();
@@ -988,13 +1043,14 @@
         existing ? h('button', {
           type: 'button', class: 'link',
           onclick: () => {
-            const at = state.activities.indexOf(existing);
-            state.activities.splice(at, 1);
-            forget(existing.id);
+            const at = state.activities.findIndex((a) => a.id === existing.id);
+            if (at < 0) return closeSheet();
+            const [removed] = state.activities.splice(at, 1);
+            forget(removed.id);
             save();
             closeSheet();
             render();
-            toast('Stück entfernt. Deine alten Platten bleiben.', 'Zurückholen', () => { state.activities.splice(at, 0, existing); recall(existing.id); save(); render(); });
+            toast('Stück entfernt. Deine alten Platten bleiben.', 'Zurückholen', () => { state.activities.splice(at, 0, removed); recall(removed.id); save(); render(); });
           }
         }, 'Stück entfernen') : null);
     });
@@ -1008,6 +1064,7 @@
       ev.preventDefault();
       if (!cue.value.trim() || !act.value) return cue.focus();
       state.anchors.push({ id: Core.uid(), cue: cue.value.trim(), actId: act.value, time: time.value || '09:00' });
+      cue.value = '';
       save();
       render();
     };
@@ -1021,7 +1078,7 @@
           h('div', { class: 'row' },
             h('a', { class: 'link', href: Core.googleCalendarUrl(a, title, Date.now()), target: '_blank', rel: 'noopener' }, 'In Google Kalender'),
             h('button', { type: 'button', class: 'link', onclick: () => saveFile('auftakt-anker.ics', new Blob([Core.icsFor(a, title, Date.now())], { type: 'text/calendar' })) }, 'Kalenderdatei'),
-            h('button', { type: 'button', class: 'link', onclick: () => { state.anchors = state.anchors.filter((x) => x !== a); forget(a.id); save(); render(); } }, 'Entfernen')));
+            h('button', { type: 'button', class: 'link', onclick: () => { state.anchors = state.anchors.filter((x) => x.id !== a.id); forget(a.id); save(); render(); } }, 'Entfernen')));
       })),
       h('form', { class: 'stack', onsubmit: add, style: 'margin-top:12px' },
         h('label', { class: 'field' }, 'Wenn …', cue),
@@ -1048,6 +1105,7 @@
         stopDay();
         next.settings.backup = state.settings.backup; // this device's choice, not the file's
         state = next;
+        applySound();
         save();
         render();
         toast('Sicherung geladen.');
@@ -1078,6 +1136,7 @@
           stopDay();
           eraseBackup();
           state = Core.createState();
+          applySound();
           try {
             localStorage.removeItem(KEY + '.unreadable');
           } catch (err) { /* storage is off */ }
@@ -1156,14 +1215,27 @@
 
   const builders = { heute: viewToday, platten: viewRecords, abgleich: viewCompare, repertoire: viewRepertoire };
 
+  const focusKey = (el) => el.dataset.key || el.id || el.getAttribute('aria-label') || el.textContent;
+
   function render() {
     if (!$('#stage').hidden) return;
+    const view = $('#view');
     const openDetails = [...document.querySelectorAll('#view details')].map((d) => d.open);
-    const sameView = $('#view').dataset.view === ui.view;
+    const sameView = view.dataset.view === ui.view;
+    const typed = sameView ? [...view.querySelectorAll('input[id], select[id]')].map((el) => [el.id, el.value]) : [];
+    const focused = sameView && view.contains(document.activeElement) ? focusKey(document.activeElement) : null;
     painters.forEach((p) => { if (!$('#sheet').contains(p.canvas)) painters.delete(p); });
     $('#view').replaceChildren(builders[ui.view]());
     $('#view').dataset.view = ui.view;
     if (sameView) document.querySelectorAll('#view details').forEach((d, i) => (d.open = openDetails[i] || d.open));
+    for (const [id, value] of typed) {
+      const el = document.getElementById(id);
+      if (el && value && (el.tagName !== 'SELECT' || [...el.options].some((o) => o.value === value))) el.value = value;
+    }
+    if (focused) {
+      const again = [...view.querySelectorAll('button, a, input, select, summary')].find((el) => focusKey(el) === focused);
+      if (again) again.focus({ preventScroll: true });
+    }
     for (const a of document.querySelectorAll('.tabs a')) {
       if (a.hash === '#' + ui.view) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -1193,8 +1265,15 @@
   $('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeSheet(); });
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', (e) => {
-    if (e.key !== KEY || !$('#stage').hidden) return;
+    if (e.key !== KEY) return;
+    const mine = $('#stage').hidden ? null : state.active;
     state = load();
+    applySound();
+    if (mine) {
+      // the other tab may have entered this very session already
+      if (state.entries.some((x) => x.start === mine.startedAt)) return closeStage();
+      state.active = mine;
+    }
     render();
   });
   let resizeTimer = null;
@@ -1211,6 +1290,7 @@
       if (state.settings.backup) pushNow();
       return;
     }
+    if ($('#park') && state.active) keepAwake();
     if (engine.isPlaying()) {
       engine.unlock();
       animate();

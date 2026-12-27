@@ -64,15 +64,17 @@
     (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
   const rating = (x) => (typeof x === 'number' && Number.isFinite(x) ? Math.round(Math.min(10, Math.max(0, x))) : null);
   const list = (x) => (Array.isArray(x) ? x.filter(isObj) : []);
+  const isCat = (x) => typeof x === 'string' && Object.hasOwn(CATS, x);
 
   function cleanActive(a) {
-    if (!isObj(a) || !CATS[a.cat] || !str(a.name, 120)) return null;
+    if (!isObj(a) || !isCat(a.cat) || !str(a.name, 120)) return null;
     const startedAt = num(a.startedAt, 1, 1e14, 0);
     if (!startedAt) return null;
     return {
       actId: str(a.actId, 60), name: str(a.name, 120), cat: a.cat, small: !!a.small,
       minutes: num(a.minutes, 1, 600, 5), predicted: rating(a.predicted), startedAt,
-      endedAt: num(a.endedAt, 1, 1e14, null), finished: a.finished !== false
+      endedAt: num(a.endedAt, 1, 1e14, null), finished: a.finished !== false,
+      energy: Math.round(num(a.energy, 0, 3, 1))
     };
   }
 
@@ -81,14 +83,14 @@
     if (!isObj(raw) || raw.v !== 1) return null;
     const base = createState();
     const activities = list(raw.activities)
-      .filter((a) => str(a.id, 60) && str(a.name, 120) && CATS[a.cat])
+      .filter((a) => str(a.id, 60) && str(a.name, 120) && isCat(a.cat))
       .map((a) => ({
         id: str(a.id, 60), name: str(a.name, 120), small: str(a.small, 120), cat: a.cat,
         energy: Math.round(num(a.energy, 0, 3, 1)), minutes: Math.round(num(a.minutes, 1, 600, 5)),
         on: a.on !== false
       }));
     const entries = list(raw.entries)
-      .filter((e) => str(e.id, 60) && CATS[e.cat] && /^\d{4}-\d{2}-\d{2}$/.test(e.day))
+      .filter((e) => str(e.id, 60) && isCat(e.cat) && /^\d{4}-\d{2}-\d{2}$/.test(e.day))
       .map((e) => ({
         id: str(e.id, 60), actId: str(e.actId, 60), name: str(e.name, 120), cat: e.cat, day: e.day,
         start: num(e.start, 0, 1e14, 0), seconds: Math.round(num(e.seconds, 0, 86400, 0)),
@@ -169,7 +171,8 @@
     const today = dayEntries(state, day);
     const doneCats = new Set(today.map((e) => e.cat));
     let pool = state.activities.filter((a) => a.on && a.energy <= energy);
-    if (!pool.length) pool = state.activities.filter((a) => a.on);
+    const fits = pool.length > 0;
+    if (!fits) pool = state.activities.filter((a) => a.on);
     return pool.map((act) => {
       const times = today.filter((e) => e.actId === act.id).length;
       const f = felt(state, act.id);
@@ -179,6 +182,7 @@
       let reason = `Passt zu „${ENERGY[energy]}“`;
       if (f.n >= 2 && f.mean >= 6) reason = `Hat dir im Schnitt ${fmt(f.mean)} von 10 gegeben (${f.n}×)`;
       else if (fresh && today.length) reason = `Bringt heute erstmals ${CATS[act.cat].instName} dazu`;
+      if (!fits) reason = `Braucht eigentlich mindestens „${ENERGY[act.energy]}“`;
       return { act, score, reason };
     }).sort((a, b) => b.score - a.score || a.act.id.localeCompare(b.act.id));
   }
@@ -193,7 +197,8 @@
       predicted: rating(opts.predicted),
       startedAt: now,
       endedAt: null,
-      finished: true
+      finished: true,
+      energy: Math.round(num(opts.energy, 0, 3, 1))
     };
     return state.active;
   }
@@ -206,7 +211,7 @@
   }
 
   /* Turns the running session into an entry. Starting counts, finished or not. */
-  function logSession(state, actual, now, energy) {
+  function logSession(state, actual, now) {
     const a = state.active;
     if (!a) return null;
     const end = a.endedAt || now;
@@ -214,7 +219,7 @@
       id: uid(), actId: a.actId, name: a.name, cat: a.cat, day: dayKey(a.startedAt), start: a.startedAt,
       seconds: Math.max(0, Math.min(86400, Math.round((end - a.startedAt) / 1000))),
       predicted: a.predicted, actual: rating(actual), small: a.small, finished: a.finished,
-      energy: Math.round(num(energy, 0, 3, 1))
+      energy: a.energy
     };
     state.entries.push(entry);
     state.active = null;
